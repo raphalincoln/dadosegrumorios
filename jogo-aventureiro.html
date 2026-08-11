@@ -1,0 +1,4277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grimório do Aventureiro — RPG</title>
+<meta name="theme-color" content="#1a1411">
+<meta name="description" content="Livro-jogo digital — aventura solo de RPG no estilo Fighting Fantasy.">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grimório">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{
+    --ink: #100c0a;
+    --ink-2: #1a1411;
+    --parchment: #e9dcbd;
+    --parchment-2: #ded0ab;
+    --parchment-line: #b9a877;
+    --text: #2c2013;
+    --text-dim: #5c4c34;
+    --oxblood: #7c2b28;
+    --oxblood-dark: #591e1c;
+    --gold: #b8923f;
+    --gold-bright: #d9b45f;
+    --ember: #c4622f;
+    --success: #4a6b3f;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 120% 80% at 50% -10%, #2a1f18 0%, transparent 55%),
+      radial-gradient(ellipse 100% 60% at 15% 100%, #1f1610 0%, transparent 50%),
+      radial-gradient(ellipse 100% 60% at 85% 100%, #1f1610 0%, transparent 50%),
+      var(--ink);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+  }
+
+  body{
+    padding: 48px 20px 80px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .stage{
+    width:100%;
+    max-width: 1180px;
+  }
+
+  .stage-header{
+    text-align:center;
+    margin-bottom: 40px;
+  }
+
+  .eyebrow{
+    font-family:'Cinzel', serif;
+    letter-spacing: 0.45em;
+    font-size: 11px;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    opacity:0.85;
+  }
+
+  h1{
+    font-family:'Cinzel Decorative', serif;
+    font-weight:900;
+    font-size: clamp(28px, 4.2vw, 46px);
+    color: var(--parchment);
+    margin: 10px 0 6px;
+    text-shadow: 0 0 22px rgba(184,146,63,0.28);
+  }
+
+  h2{
+    font-family:'Cinzel', serif;
+    text-transform:uppercase;
+    letter-spacing:0.2em;
+    font-size:16px;
+    margin-top:0;
+    color: var(--parchment);
+  }
+
+  .subtitle{
+    color: #a99a80;
+    font-size: 17px;
+    font-style: italic;
+  }
+
+  .sheet{
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.10), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(0,0,0,0.10), transparent 45%),
+      linear-gradient(160deg, var(--parchment) 0%, var(--parchment-2) 100%);
+    border-radius: 6px;
+    padding: 38px 34px 32px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.65),
+      0 0 0 1px rgba(0,0,0,0.35),
+      inset 0 0 60px rgba(90,60,20,0.18);
+    border: 1px solid #3a2c1c;
+  }
+
+  .sheet::before{
+    content:"";
+    position:absolute; inset: 10px;
+    border: 1.5px solid rgba(124,43,40,0.55);
+    pointer-events:none;
+    border-radius:3px;
+  }
+
+  .sheet::after{
+    content:"";
+    position:absolute; inset: 14px;
+    border: 1px solid rgba(184,146,63,0.5);
+    pointer-events:none;
+    border-radius:2px;
+  }
+
+  .sheet-inner{ position:relative; }
+
+  .divider{
+    display:flex; align-items:center; gap:12px;
+    margin: 22px 0;
+    color: var(--oxblood);
+    opacity:0.55;
+  }
+  .divider::before, .divider::after{
+    content:""; flex:1; height:1px;
+    background: linear-gradient(90deg, transparent, currentColor, transparent);
+  }
+  .divider span{ font-size:14px; }
+
+  .name-field{
+    margin-bottom: 30px;
+    text-align:center;
+  }
+
+  .name-field label{
+    display:block;
+    font-family:'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color: var(--oxblood);
+    margin-bottom: 10px;
+  }
+
+  #char-name{
+    width:100%;
+    max-width: 480px;
+    background: transparent;
+    border:none;
+    border-bottom: 2px solid var(--oxblood);
+    text-align:center;
+    font-family:'Cinzel Decorative', serif;
+    font-size: 26px;
+    color: var(--text);
+    padding: 6px 10px 10px;
+    outline:none;
+    transition: border-color 0.25s;
+  }
+
+  #char-name:focus{ border-color: var(--gold); }
+
+  .stats-stack{
+    display:flex;
+    flex-direction:column;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card{
+    display:flex;
+    align-items:stretch;
+    background: rgba(255,255,255,0.20);
+    border: 1px solid rgba(124,43,40,0.3);
+    border-radius: 10px;
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 10px 22px -14px rgba(40,26,10,0.55);
+  }
+
+  .stat-info{
+    flex:1;
+    padding: 18px 22px;
+    min-width:0;
+  }
+
+  .stat-name{
+    font-family:'Cinzel', serif;
+    font-size: 13.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--text);
+    font-weight:600;
+  }
+
+  .stat-formula{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap: 6px;
+    margin-top: 6px;
+    min-height: 18px;
+  }
+
+  .dice-face{
+    display:inline-block;
+    font-size: 16px;
+    transform: translateY(1px);
+  }
+
+  .stat-desc{
+    font-size: 12px;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-top: 8px;
+    line-height:1.3;
+  }
+
+  .roll-btn, .btn{
+    font-family:'Cinzel', serif;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--oxblood) 0%, var(--oxblood-dark) 100%);
+    color: var(--parchment);
+    border:none;
+    border-radius: 6px;
+    cursor:pointer;
+    font-size: 12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    font-weight:600;
+    transition: all 0.3s;
+  }
+
+  .roll-btn:hover:not(:disabled), .btn:hover:not(:disabled){
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(124,43,40,0.3);
+  }
+
+  .roll-btn:disabled, .btn:disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .roll-btn.rolled{
+    background: linear-gradient(135deg, var(--success) 0%, #2d4a28 100%);
+  }
+
+  .btn-primary{
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
+    color: var(--ink);
+  }
+
+  .btn-secondary{
+    background: rgba(124,43,40,0.3);
+    color: var(--parchment);
+    border: 1px solid rgba(124,43,40,0.5);
+  }
+
+  .btn-danger{
+    background: linear-gradient(135deg, var(--oxblood) 0%, #2d0000 100%);
+    color: var(--parchment);
+  }
+
+  .btn-success{
+    background: linear-gradient(135deg, var(--success) 0%, #2d4a28 100%);
+    color: var(--parchment);
+  }
+
+  .choice-btn{
+    display:block;
+    width:100%;
+    text-align:left;
+    font-family: 'EB Garamond', serif;
+    font-size: 15.5px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(124,43,40,0.3);
+    border-radius: 8px;
+    padding: 13px 18px;
+    margin-bottom: 10px;
+    cursor:pointer;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+
+  .choice-btn:hover{
+    background: rgba(255,255,255,0.35);
+    border-color: var(--oxblood);
+    transform: translateX(4px);
+  }
+
+  .diario-entrada{
+    border-left: 3px solid rgba(184,146,63,0.4);
+    padding: 10px 0 10px 16px;
+    margin-bottom: 18px;
+  }
+  .diario-entrada:last-child{ margin-bottom: 0; }
+  .diario-num{
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--oxblood);
+    margin-bottom: 6px;
+  }
+  .diario-texto{
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    text-align: justify;
+  }
+
+  .choice-btn.selecionavel.selecionado{
+    background: rgba(74,107,63,0.25);
+    border-color: var(--success);
+  }
+
+  .choice-btn.selecionavel.desabilitado{
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .narrativa-texto{
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: normal;
+    margin-bottom: 20px;
+    text-align: justify;
+  }
+
+  .item-card{
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(124,43,40,0.25);
+    border-radius: 10px;
+    padding: 16px;
+    display:flex;
+    gap: 14px;
+    cursor:pointer;
+    transition: all 0.25s;
+    margin-bottom: 12px;
+  }
+
+  .item-card:hover{
+    background: rgba(255,255,255,0.25);
+    border-color: rgba(124,43,40,0.4);
+  }
+
+  .item-card.selected{
+    background: rgba(74,107,63,0.2);
+    border-color: var(--success);
+    box-shadow: 0 0 12px rgba(74,107,63,0.3);
+  }
+
+  .item-icon{
+    font-size: 32px;
+    line-height:1;
+    flex-shrink:0;
+  }
+
+  .item-body{
+    flex:1;
+  }
+
+  .item-name{
+    font-family:'Cinzel', serif;
+    font-size: 14px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .item-desc{
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .item-effect{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    font-weight:600;
+  }
+
+  .item-check{
+    width:20px; height:20px;
+    border-radius:50%;
+    background: rgba(74,107,63,0.0);
+    border: 2px solid rgba(124,43,40,0.3);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 12px;
+    color: var(--success);
+    opacity:0;
+    transition: all 0.25s;
+    align-self: start;
+  }
+
+  .item-card.selected .item-check{
+    opacity:1;
+    background: var(--success);
+    color: var(--parchment);
+    border-color: var(--success);
+  }
+
+  .equipment-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 10px;
+  }
+
+  .equip-card{
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(184,146,63,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align:center;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .equip-card .equip-icon{
+    font-size: 16px;
+    line-height:1;
+  }
+
+  .equip-name{
+    font-size: 11.5px;
+    font-family:'Cinzel', serif;
+    letter-spacing:0.06em;
+    white-space:nowrap;
+  }
+
+  .choice-btn.choice-inativo{
+    opacity: 0.4;
+    cursor: not-allowed;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-style: dashed;
+  }
+  .choice-btn.choice-inativo:hover{
+    background: rgba(255,255,255,0.2);
+    border-color: rgba(124,43,40,0.3);
+    transform: none;
+  }
+  .choice-falta{
+    font-size: 11px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.05em;
+    color: var(--oxblood);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .actions{
+    display:flex;
+    gap: 12px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+  }
+
+  .actions .btn{
+    flex:1;
+    padding: 14px 24px;
+    font-size: 13px;
+    letter-spacing:0.2em;
+    min-width: 150px;
+  }
+
+  .hint-text{
+    text-align:center;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    min-height: 18px;
+  }
+
+  .intro-text{
+    font-size: 16.5px;
+    line-height: 1.85;
+    color: var(--text);
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .intro-text p{
+    margin: 0 0 20px;
+    text-indent: 2em;
+  }
+
+  .intro-text p::first-letter{
+    font-family:'Cinzel Decorative', serif;
+    font-size: 42px;
+    color: var(--oxblood);
+    float:left;
+    line-height: 0.7;
+    padding-right: 8px;
+    padding-top: 6px;
+  }
+
+  .rules-content{
+    text-align:left;
+    max-height: 60vh;
+    overflow-y: auto;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--text);
+    padding-right: 8px;
+  }
+
+  .rules-content h3{
+    font-family:'Cinzel', serif;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    font-size: 14px;
+    color: var(--oxblood);
+    margin: 22px 0 8px;
+    border-bottom: 1px dashed rgba(124,43,40,0.3);
+    padding-bottom: 6px;
+  }
+
+  .rules-content h3:first-child{
+    margin-top: 0;
+  }
+
+  .rules-content ul{
+    margin: 8px 0;
+    padding-left: 22px;
+  }
+
+  .rules-content li{
+    margin-bottom: 4px;
+  }
+
+  .rules-content p{
+    margin: 8px 0;
+  }
+
+  .rules-content strong{
+    color: var(--oxblood);
+  }
+
+  .screen{
+    display:none;
+  }
+
+  .screen.active{
+    display:block;
+  }
+
+  .char-header{
+    background: linear-gradient(135deg, rgba(184,146,63,0.15) 0%, rgba(124,43,40,0.1) 100%);
+    border: 1px solid rgba(124,43,40,0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    display:grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  @media (max-width: 900px){
+    .char-header{ grid-template-columns: 1fr 1fr; }
+  }
+
+  .stat-display{
+    text-align:center;
+  }
+
+  .stat-label{
+    font-family:'Cinzel', serif;
+    font-size: 8px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--oxblood);
+    margin-bottom: 2px;
+  }
+
+  .stat-value{
+    font-family:'Cinzel Decorative', serif;
+    font-size: 18px;
+    color: var(--ink);
+    text-shadow: none;
+  }
+
+  .battle-log{
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(184,146,63,0.2);
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 200px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--gold-bright);
+    overflow-y: auto;
+    max-height: 400px;
+    margin-bottom: 20px;
+  }
+
+  .battle-log p{
+    margin: 6px 0;
+    line-height: 1.4;
+  }
+
+  .log-enemy{ color: #c4622f; }
+  .log-player{ color: #4a6b3f; }
+  .log-system{ color: var(--gold-bright); }
+  .log-damage{ color: var(--ember); font-weight: bold; }
+  .log-success{ color: var(--success); font-weight: bold; }
+
+  .inventory-section{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(184,146,63,0.2);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  /* popup flutuante de notificação de item/ouro */
+  /* ===== DADO 2D ===== */
+  .dado-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .dado-overlay.visivel{
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .dado-wrap{
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+  }
+  .dado{
+    width: 72px;
+    height: 72px;
+    background: var(--parchment);
+    border-radius: 14px;
+    border: 3px solid var(--oxblood);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 0 8px rgba(124,43,40,0.15);
+    position: relative;
+    display: grid;
+    grid-template-areas:
+      "a . c"
+      "e g f"
+      "d . b";
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    padding: 10px;
+    gap: 4px;
+  }
+  .dado.animando{
+    animation: chacoalhar 0.5s ease-in-out;
+  }
+  @keyframes chacoalhar{
+    0%   { transform: translate(0,0) rotate(0deg); }
+    15%  { transform: translate(-6px, 4px) rotate(-12deg); }
+    30%  { transform: translate(6px, -4px) rotate(10deg); }
+    45%  { transform: translate(-4px, 6px) rotate(-8deg); }
+    60%  { transform: translate(4px, -6px) rotate(6deg); }
+    75%  { transform: translate(-2px, 2px) rotate(-3deg); }
+    90%  { transform: translate(2px, -2px) rotate(2deg); }
+    100% { transform: translate(0,0) rotate(0deg); }
+  }
+  .pip{
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--oxblood);
+    align-self: center;
+    justify-self: center;
+    display: none;
+  }
+  .pip.a{ grid-area: a; }
+  .pip.b{ grid-area: b; }
+  .pip.c{ grid-area: c; }
+  .pip.d{ grid-area: d; }
+  .pip.e{ grid-area: e; }
+  .pip.f{ grid-area: f; }
+  .pip.g{ grid-area: g; }
+
+  /* quais pips aparecem para cada face */
+  .face-1 .pip.g{ display:block; }
+  .face-2 .pip.a,.face-2 .pip.b{ display:block; }
+  .face-3 .pip.a,.face-3 .pip.g,.face-3 .pip.b{ display:block; }
+  .face-4 .pip.a,.face-4 .pip.c,.face-4 .pip.d,.face-4 .pip.f{ display:block; }
+  .face-5 .pip.a,.face-5 .pip.c,.face-5 .pip.g,.face-5 .pip.d,.face-5 .pip.f{ display:block; }
+  .face-6 .pip.a,.face-6 .pip.c,.face-6 .pip.e,.face-6 .pip.f,.face-6 .pip.d,.face-6 .pip.b{ display:block; }
+
+  .dado-label{
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+  }
+  .dado-resultado{
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 28px;
+    color: var(--parchment);
+    text-shadow: 0 0 12px rgba(184,146,63,0.4);
+    opacity: 0;
+    transition: opacity 0.3s 0.1s;
+  }
+  .dado-resultado.visivel{
+    opacity: 1;
+  }
+
+  /* ===== SISTEMA DE NOTIFICAÇÕES ===== */
+  #notif-container{
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3500;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .notif-item{
+    background: linear-gradient(135deg, rgba(20,14,8,0.97) 0%, rgba(10,7,4,0.97) 100%);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+    animation: notifEntrar 0.3s ease forwards, notifSair 0.4s ease 2.4s forwards;
+    max-width: 90vw;
+  }
+
+  @keyframes notifEntrar{
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes notifSair{
+    to{ opacity:0; transform:translateY(-8px) scale(0.95); }
+  }
+  @keyframes notifPulso{
+    0%,100%{ box-shadow: 0 8px 24px rgba(0,0,0,0.7); }
+    50%{ box-shadow: 0 8px 28px rgba(184,146,63,0.35); }
+  }
+
+  .notif-item.positivo{
+    border: 1.5px solid rgba(74,160,74,0.6);
+    color: #8fbf7a;
+    animation: notifEntrar 0.3s ease forwards, notifPulso 0.6s ease 0.3s 2, notifSair 0.4s ease 2.4s forwards;
+  }
+  .notif-item.negativo{
+    border: 1.5px solid rgba(180,60,40,0.6);
+    color: #e07060;
+  }
+  .notif-item.neutro{
+    border: 1.5px solid rgba(184,146,63,0.4);
+    color: var(--gold-bright);
+  }
+  .notif-item .notif-icone{
+    font-size: 18px;
+    line-height: 1;
+  }
+  .notif-item .notif-msg{
+    line-height: 1.3;
+  }
+
+  /* tachado no inventário */
+  .item-descartado{
+    text-decoration: line-through;
+    opacity: 0.45;
+    font-style: italic;
+  }
+
+  .provision-row{
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(184,146,63,0.2);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .provision-info{
+    flex:1;
+  }
+
+  .provision-qty{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--gold-bright);
+    font-weight:600;
+    margin: 0 12px;
+    min-width: 40px;
+    text-align:right;
+  }
+
+  .modal{
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.7);
+    z-index:1000;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .modal.active{
+    display:flex;
+  }
+
+  .modal-content{
+    background: linear-gradient(160deg, var(--parchment) 0%, var(--parchment-2) 100%);
+    border-radius: 10px;
+    padding: 40px;
+    max-width: 600px;
+    text-align:center;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+  }
+
+  .modal-content h2{
+    color: var(--text);
+    margin-top:0;
+    font-size: 28px;
+  }
+
+  .modal-content p{
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 16px 0;
+  }
+
+  .modal-actions{
+    display:flex;
+    gap: 12px;
+    margin-top: 30px;
+    justify-content:center;
+  }
+
+  /* ===== Rodapé com ícones de menu ===== */
+  #app-footer{
+    display:none;
+    position:fixed;
+    bottom:0; left:0; right:0;
+    z-index:900;
+    background: linear-gradient(0deg, var(--ink) 0%, var(--ink-2) 100%);
+    border-top: 2px solid var(--gold);
+    box-shadow: 0 -6px 22px rgba(0,0,0,0.55);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  }
+  #app-footer .footer-inner{
+    max-width: 680px; margin: 0 auto;
+    display:flex; justify-content: space-around; align-items:stretch;
+  }
+  .footer-btn{
+    flex:1;
+    background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding: 6px 2px;
+    color: var(--parchment);
+    font-family:'Cinzel',serif; font-size: 9.5px; letter-spacing:0.05em;
+    opacity:0.82; transition: opacity .15s, transform .15s;
+  }
+  .footer-btn:hover, .footer-btn:focus{ opacity:1; transform: translateY(-2px); }
+  .footer-btn .footer-ico{ font-size: 20px; line-height:1; }
+  .footer-btn.em-construcao .footer-ico{ filter: grayscale(0.4); }
+
+  /* ===== Ficha do personagem deslizante ===== */
+  #sheet-backdrop{ display:none; position:fixed; inset:0; z-index:950; background: rgba(0,0,0,0.55); }
+  #sheet-backdrop.open{ display:block; }
+  #char-sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:960;
+    max-height: 62vh; overflow-y:auto;
+    transform: translateY(100%);
+    transition: transform .32s cubic-bezier(.22,.61,.36,1);
+    background: linear-gradient(160deg, var(--parchment) 0%, var(--parchment-2) 100%);
+    border-top: 3px solid var(--gold);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -18px 40px rgba(0,0,0,0.6);
+    padding: 6px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  #char-sheet.open{ transform: translateY(0); }
+  #story-screen.active{ padding-bottom: 84px; }
+  #char-sheet .sheet-handle{ width:44px; height:5px; border-radius:3px; background: var(--parchment-line); margin: 4px auto 12px; }
+  #char-sheet .sheet-title{ text-align:center; font-family:'Cinzel Decorative',serif; color: var(--oxblood); margin: 0 0 8px; font-size: 14px; }
+
+  /* ===== Animação do Escudo de Ferro ===== */
+  #shield-fx{
+    display:none; position:fixed; inset:0; z-index:1200;
+    align-items:center; justify-content:center; pointer-events:none;
+  }
+  #shield-fx.show{ display:flex; }
+  #shield-fx .shield-emoji{
+    font-size: 96px; line-height:1;
+    animation: shieldPop .9s ease-out forwards;
+  }
+  #shield-fx.sucesso .shield-emoji{ filter: drop-shadow(0 0 24px #57e07a) drop-shadow(0 0 48px #2ecc71); }
+  #shield-fx.falha   .shield-emoji{ filter: drop-shadow(0 0 24px #e05757) drop-shadow(0 0 48px #c0392b); }
+  #shield-fx .shield-aura{
+    position:absolute; width:180px; height:180px; border-radius:50%;
+    animation: auraPulse .9s ease-out forwards;
+  }
+  #shield-fx.sucesso .shield-aura{ box-shadow: 0 0 60px 30px rgba(46,204,113,.6); }
+  #shield-fx.falha   .shield-aura{ box-shadow: 0 0 60px 30px rgba(192,57,43,.6); }
+  @keyframes shieldPop{
+    0%{ transform: scale(.3); opacity:0; }
+    30%{ transform: scale(1.15); opacity:1; }
+    70%{ transform: scale(1); opacity:1; }
+    100%{ transform: scale(1); opacity:0; }
+  }
+  @keyframes auraPulse{
+    0%{ transform: scale(.4); opacity:.9; }
+    100%{ transform: scale(1.6); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ===== TELA 0: INTRODUÇÃO ===== -->
+  <div id="intro-screen" class="screen active">
+    <div class="stage-header">
+      <p class="eyebrow">⬩ Antes da Jornada ⬩</p>
+      <h1>Introdução</h1>
+      <p class="subtitle" id="intro-subtitle">Sua aventura aguarda...</p>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-inner">
+        <div class="intro-text" id="intro-text">
+          <p>Prepare-se: sua aventura está prestes a começar.</p>
+        </div>
+
+        <div class="actions">
+          <button id="btn-goto-creation" class="btn btn-primary">Criar Personagem</button>
+          <button id="btn-open-rules" class="btn btn-secondary">📜 Ver Regras</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA 1: CRIAÇÃO ===== -->
+  <div id="creation-screen" class="screen">
+    <div class="stage-header">
+      <p class="eyebrow">⬩ Bem-vindo ao Grimório ⬩</p>
+      <h1>Criação de Personagem</h1>
+      <p class="subtitle">Traçe o destino de seu aventureiro</p>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-inner">
+        <div class="name-field">
+          <label for="char-name">Nome do Aventureiro</label>
+          <input type="text" id="char-name" placeholder="Digite seu nome..." maxlength="50">
+        </div>
+
+        <div class="divider"><span>⬩</span></div>
+
+        <div class="stats-stack">
+          <!-- HABILIDADE -->
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-name">Habilidade</div>
+              <div class="stat-formula" id="formula-habilidade">Aguardando rolagem...</div>
+              <div class="stat-desc">Sua capacidade em combate. Role 1 dado + 6</div>
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center; padding: 0 20px;">
+              <button class="roll-btn" id="roll-habilidade">ROLAR</button>
+            </div>
+          </div>
+
+          <!-- ENERGIA -->
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-name">Energia</div>
+              <div class="stat-formula" id="formula-energia">Aguardando rolagem...</div>
+              <div class="stat-desc">Sua saúde e resistência. Role 2 dados + 12</div>
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center; padding: 0 20px;">
+              <button class="roll-btn" id="roll-energia">ROLAR</button>
+            </div>
+          </div>
+
+          <!-- SORTE -->
+          <div class="stat-card">
+            <div class="stat-info">
+              <div class="stat-name">Sorte</div>
+              <div class="stat-formula" id="formula-sorte">Aguardando rolagem...</div>
+              <div class="stat-desc">Favor dos deuses. Role 1 dado + 6</div>
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:center; padding: 0 20px;">
+              <button class="roll-btn" id="roll-sorte">ROLAR</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="roll-hint" class="hint-text">Role todos os atributos e escolha uma poção.</div>
+
+        <div class="divider"><span>⬩</span></div>
+
+        <h2>Escolha uma Poção</h2>
+        <div id="potions-list"></div>
+
+        <div class="divider"><span>⬩</span></div>
+
+        <h2>Equipamento Inicial</h2>
+        <div id="equipment-list" class="equipment-row"></div>
+
+        <div class="divider"><span>⬩</span></div>
+
+        <div class="actions">
+          <button id="seal-btn" class="btn btn-primary" disabled>Criar Personagem</button>
+        </div>
+        <div id="seal-hint" class="hint-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA 1.5: ESCOLHA DE ENCANTOS (livros com magia) ===== -->
+  <div id="magia-screen" class="screen">
+    <div class="stage-header">
+      <p class="eyebrow">⬩ Aluno do Grande Mago de Yore ⬩</p>
+      <h1>Encantos Mágicos</h1>
+      <p class="subtitle">Distribua seu poder antes de partir</p>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-inner">
+        <div class="stat-card" style="margin-bottom:18px;">
+          <div class="stat-info">
+            <div class="stat-name">Magia</div>
+            <div class="stat-formula" id="formula-magia">Aguardando rolagem...</div>
+            <div class="stat-desc">Quantos Encantos você pode levar. Role 2 dados + 6</div>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:center; padding: 0 20px;">
+            <button class="roll-btn" id="roll-magia">ROLAR</button>
+          </div>
+        </div>
+
+        <div id="magia-contador" class="hint-text" style="font-size:15px;margin-bottom:8px;"></div>
+
+        <div id="feiticos-list"></div>
+
+        <div class="divider"><span>⬩</span></div>
+
+        <div class="actions">
+          <button id="magia-confirmar" class="btn btn-primary" disabled>Iniciar Aventura</button>
+        </div>
+        <div id="magia-hint" class="hint-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA 2: AVENTURA (motor genérico orientado a dados) ===== -->
+  <div id="story-screen" class="screen">
+    <div class="stage-header">
+      <p class="eyebrow">⬩ Sua Aventura ⬩</p>
+      <h1 id="char-title">Nome do Personagem</h1>
+    </div>
+
+    <div class="char-header">
+      <div class="stat-display">
+        <div class="stat-label">Habilidade</div>
+        <div class="stat-value" id="disp-habilidade">—</div>
+        <div style="font-size:8.5px; color: var(--text); margin-top: 1px;">Max: <span id="disp-habilidade-max">—</span></div>
+      </div>
+      <div class="stat-display">
+        <div class="stat-label">Energia</div>
+        <div class="stat-value" id="disp-energia">—</div>
+        <div style="font-size:8.5px; color: var(--text); margin-top: 1px;">Max: <span id="disp-energia-max">—</span></div>
+      </div>
+      <div class="stat-display">
+        <div class="stat-label">Sorte</div>
+        <div class="stat-value" id="disp-sorte">—</div>
+        <div style="font-size:8.5px; color: var(--text); margin-top: 1px;">Max: <span id="disp-sorte-max">—</span></div>
+      </div>
+      <div class="stat-display">
+        <div class="stat-label">Ouro</div>
+        <div class="stat-value" id="disp-ouro">—</div>
+        <div style="font-size:8.5px; color: var(--text); margin-top: 1px;">Peças</div>
+      </div>
+      <div class="stat-display">
+        <div class="stat-label">Provisões</div>
+        <div class="stat-value" id="disp-provisions">—</div>
+        <div style="font-size:8.5px; color: var(--text); margin-top: 1px;">Restantes</div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:0; margin-bottom: 20px;">
+      <button id="btn-toggle-inventory" class="btn btn-secondary">🎒 Inventário</button>
+      <button id="btn-open-diario" class="btn btn-secondary">📖 Diário</button>
+    </div>
+
+    <!-- PAINEL DE INVENTÁRIO -->
+    <div class="sheet" id="inventory-panel-story" style="display:none; margin-bottom: 24px;">
+      <div class="sheet-inner">
+        <h2>Inventário</h2>
+
+        <div class="inventory-section">
+          <h3 style="font-family:'Cinzel', serif; text-transform:uppercase; letter-spacing:0.15em; font-size:13px; color: var(--gold-bright); margin-top:0; margin-bottom:12px;">Provisões</h3>
+          <div id="provisions-container"></div>
+        </div>
+
+        <div class="inventory-section">
+          <h3 style="font-family:'Cinzel', serif; text-transform:uppercase; letter-spacing:0.15em; font-size:13px; color: var(--gold-bright); margin-top:0; margin-bottom:12px;">Poção Mágica</h3>
+          <div id="potion-container"></div>
+        </div>
+
+        <div class="inventory-section">
+          <h3 style="font-family:'Cinzel', serif; text-transform:uppercase; letter-spacing:0.15em; font-size:13px; color: var(--gold-bright); margin-top:0; margin-bottom:12px;">Itens Encontrados</h3>
+          <div id="items-container" style="font-size:13.5px; color: var(--text-dim);"></div>
+        </div>
+
+        <div class="inventory-section" id="encantos-section" style="display:none;">
+          <h3 style="font-family:'Cinzel', serif; text-transform:uppercase; letter-spacing:0.15em; font-size:13px; color: var(--gold-bright); margin-top:0; margin-bottom:12px;">Encantos Mágicos</h3>
+          <div id="encantos-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL NARRATIVO -->
+    <div class="sheet" id="narrative-panel" style="margin-bottom: 24px;">
+      <div class="sheet-inner">
+        <div id="paragrafo-label" style="text-align:center; font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.25em; text-transform:uppercase; color: var(--oxblood); margin-bottom: 18px; opacity:0.85;"></div>
+        <div id="narrativa" class="narrativa-texto"></div>
+        <div id="opcoes"></div>
+      </div>
+    </div>
+
+    <!-- O combate agora acontece num modal dedicado -->
+  </div>
+
+</div>
+
+<!-- ===== MODAL DE COMBATE ===== -->
+<div id="combat-modal" class="modal" style="align-items:stretch;">
+  <div id="combat-modal-inner" style="
+    width:100%; max-width:700px; margin:auto;
+    background: linear-gradient(160deg,#1a120b 0%,#0e0a07 100%);
+    border:2px solid rgba(184,146,63,0.35);
+    border-radius:12px;
+    padding:20px;
+    display:flex; flex-direction:column; gap:14px;
+    max-height:95vh; overflow-y:auto;
+  ">
+    <!-- topo: nome do inimigo -->
+    <div style="text-align:center;">
+      <p style="font-family:'Cinzel',serif;letter-spacing:0.3em;font-size:10px;color:var(--gold-bright);text-transform:uppercase;margin:0 0 4px;">⚔ Combate</p>
+      <h2 id="enemy-name" style="font-family:'Cinzel Decorative',serif;color:var(--parchment);margin:0;font-size:clamp(18px,3vw,26px);">Inimigo</h2>
+    </div>
+
+    <!-- containers jogador / inimigo -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <!-- JOGADOR -->
+      <div style="background:rgba(74,107,63,0.15);border:1px solid rgba(74,107,63,0.4);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8fbf7a;margin-bottom:6px;">Você</div>
+        <div id="hero-sprite" style="margin:0 auto 8px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:2px;">ENERGIA</div>
+        <div id="battle-player-energy" style="font-family:'Cinzel Decorative',serif;font-size:26px;color:var(--parchment);line-height:1.1;">—</div>
+        <div id="battle-player-max" style="font-size:9px;color:var(--text-dim);">Max: —</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:6px;margin-bottom:2px;">SORTE</div>
+        <div id="battle-player-luck" style="font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--oxblood);">—</div>
+      </div>
+      <!-- INIMIGO -->
+      <div style="background:rgba(124,43,40,0.15);border:1px solid rgba(124,43,40,0.4);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#c4622f;margin-bottom:6px;">Inimigo</div>
+        <div id="enemy-sprite" style="margin:0 auto 8px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:2px;">ENERGIA</div>
+        <div id="battle-enemy-energy" style="font-family:'Cinzel Decorative',serif;font-size:26px;color:var(--parchment);line-height:1.1;">—</div>
+        <div id="battle-enemy-max" style="font-size:9px;color:var(--text-dim);">Max: —</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:6px;margin-bottom:2px;">HABILIDADE</div>
+        <div id="battle-enemy-skill" style="font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--parchment);">—</div>
+      </div>
+    </div>
+
+    <!-- dados: 2 do jogador, 2 do inimigo -->
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;">
+      <div style="text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.1em;color:#8fbf7a;margin-bottom:6px;">SEUS DADOS</div>
+        <div id="combat-dice-player" style="display:flex;gap:8px;justify-content:center;"></div>
+        <div id="combat-force-player" style="font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--parchment);margin-top:6px;min-height:22px;">—</div>
+      </div>
+      <div style="font-size:20px;color:var(--gold-bright);">⚔</div>
+      <div style="text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.1em;color:#c4622f;margin-bottom:6px;">DADOS DO INIMIGO</div>
+        <div id="combat-dice-enemy" style="display:flex;gap:8px;justify-content:center;"></div>
+        <div id="combat-force-enemy" style="font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--parchment);margin-top:6px;min-height:22px;">—</div>
+      </div>
+    </div>
+
+    <!-- resultado da rodada -->
+    <div id="combat-round-result" style="
+      text-align:center;min-height:32px;
+      font-family:'Cinzel',serif;font-size:13px;letter-spacing:0.1em;
+      color:var(--gold-bright);
+    "></div>
+
+    <!-- log compacto (últimas 4 mensagens) -->
+    <div id="battle-log" style="
+      background:rgba(0,0,0,0.4);border:1px solid rgba(184,146,63,0.15);
+      border-radius:8px;padding:10px;font-family:'JetBrains Mono',monospace;
+      font-size:11px;color:var(--gold-bright);max-height:100px;overflow-y:auto;
+    "></div>
+
+    <!-- ações -->
+    <div class="actions" id="combat-main-actions" style="margin-top:0;">
+      <button id="btn-attack" class="btn btn-success">⚔ Atacar</button>
+      <button id="btn-flee" class="btn btn-secondary">🏃 Fugir</button>
+    </div>
+    <div id="luck-decision" class="actions" style="display:none;margin-top:0;">
+      <button id="btn-skip-luck" class="btn btn-secondary">Continuar sem testar</button>
+      <button id="btn-test-luck" class="btn btn-primary">✨ Testar Sorte</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE GAME OVER -->
+<div id="dado-overlay" class="dado-overlay">
+  <div class="dado-label" id="dado-label">Rolando...</div>
+  <div class="dado-wrap" id="dado-wrap"></div>
+  <div class="dado-resultado" id="dado-resultado"></div>
+</div>
+
+<div id="notif-container"></div>
+
+<div id="resultado-modal" class="modal">
+  <div class="modal-content" id="resultado-content">
+    <div id="resultado-icone" style="font-size:44px; margin-bottom:6px;"></div>
+    <h2 id="resultado-titulo"></h2>
+    <p id="resultado-mensagem"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="resultado-continuar-btn">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<div id="game-over-modal" class="modal">
+  <div class="modal-content">
+    <h2 id="modal-title">Sua Aventura Terminou</h2>
+    <p id="modal-message"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="location.reload()">Novo Jogo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE REGRAS -->
+<div id="diario-modal" class="modal">
+  <div class="modal-content" style="max-width:680px;text-align:left;max-height:85vh;display:flex;flex-direction:column;">
+    <h2 style="text-align:center;margin-top:0;">📖 Diário de Aventura</h2>
+    <p style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:-8px;margin-bottom:16px;font-family:'Cinzel',serif;letter-spacing:0.1em;">TRECHOS VISITADOS</p>
+    <div id="diario-conteudo" style="overflow-y:auto;flex:1;padding-right:8px;"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-primary" id="btn-close-diario">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="rules-modal" class="modal">
+  <div class="modal-content" style="max-width: 700px; text-align:left;">
+    <h2 style="text-align:center;">📜 Regras do Jogo</h2>
+    <div class="rules-content" id="rules-content"><!-- preenchido dinamicamente por renderRulesContent(), conforme o livro carregado --></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btn-close-rules">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================================================
+  // CONSTANTES
+  // ==================================================
+  const DICE_FACES = {
+    1: '⚀', 2: '⚁', 3: '⚂', 4: '⚃', 5: '⚄', 6: '⚅'
+  };
+
+  // ==================================================
+  // SPRITES — carregados do JSON do livro em carregarLivro()
+  // Fallback vazio até o livro ser carregado
+  // ==================================================
+  let HERO_SPRITES = [];
+  let SPRITES_MONSTROS = {};
+  let SPRITES_MAPEAMENTO = {};
+
+  function getSpriteInimigo(nome){
+    const n = nome.toLowerCase();
+    for(const [chave, categoria] of Object.entries(SPRITES_MAPEAMENTO)){
+      if(n.includes(chave)){
+        return SPRITES_MONSTROS[categoria] || SPRITES_MONSTROS['generico'] || '';
+      }
+    }
+    return SPRITES_MONSTROS['generico'] || '';
+  }
+
+  // Sprite do herói sorteado ao criar o personagem
+  let heroSpriteIdx = 0;
+
+
+
+
+
+  // Equipamento inicial exibido na criação do personagem.
+  // Sobrescrito por meta.equipamento_inicial do JSON, se presente (fallback: padrão Fighting Fantasy).
+  let INITIAL_EQUIPMENT = [
+    { name: 'Espada', icon: '🗡' },
+    { name: 'Armadura de Couro', icon: '🛡' },
+    { name: 'Escudo', icon: '🛡' },
+    { name: 'Mochila', icon: '🎒' },
+    { name: 'Lampião', icon: '🔦' }
+  ];
+
+  // Poções iniciais. Sobrescritas por meta.pocoes_iniciais do JSON, se presente.
+  // efeito: { atributo: 'habilidade'|'energia'|'sorte', incrementa_max?: N }
+  let POTIONS_LIST = [
+    { id: 'potion-hability', name: 'Poção de Habilidade', icon: '⚔', desc: 'Restaura Habilidade ao máximo', effect: 'Restaura Habilidade', efeito: { atributo: 'habilidade' } },
+    { id: 'potion-vigor', name: 'Poção do Vigor', icon: '❤', desc: 'Restaura Energia ao máximo', effect: 'Restaura Energia', efeito: { atributo: 'energia' } },
+    { id: 'potion-fortune', name: 'Poção da Fortuna', icon: '✨', desc: 'Restaura e aumenta Sorte em +1 permanente', effect: 'Restaura Sorte + 1 permanente', efeito: { atributo: 'sorte', incrementa_max: 1 } }
+  ];
+
+  // ==================================================
+  // CARREGAMENTO DINÂMICO DO LIVRO
+  // O motor não contém mais os dados da aventura embutidos.
+  // Cada livro é um arquivo JSON próprio (ex: livros/<slug>.json),
+  // catalogado em livros/manifesto.json. O livro é escolhido pela
+  // URL (?livro=slug) — assim o mesmo motor roda qualquer aventura
+  // que siga o formato de trechos, sem precisar editar este arquivo.
+  // ==================================================
+  let STORY = null;
+  let livroMeta = null;
+  // "regras" cru do JSON do livro, sem os defaults do motor por cima — usado para
+  // saber o que o livro de fato define (ex: Regras modal só mostra Provisões se o
+  // livro tiver definido regras.provisoes explicitamente).
+  let REGRAS_LIVRO = {};
+  let TEM_POCOES = false; // meta.pocoes_iniciais definido explicitamente pelo livro
+
+  // Regras padrão (Fighting Fantasy) — sobrescritas pelo campo "regras" do JSON do livro
+  let REGRAS = {
+    atributos: {
+      habilidade: { dados: 1, bonus: 6 },
+      energia:    { dados: 2, bonus: 12 },
+      sorte:      { dados: 1, bonus: 6 }
+    },
+    combate: {
+      dano_base:                       2,
+      dano_fuga:                       2,
+      sorte_dano_bonus:                2,
+      sorte_dano_reducao:              1,
+      sorte_dano_recebido_favoravel:   1,
+      sorte_dano_recebido_agravado:    3
+    },
+    // modificadores passivos por item equipado (regras.modificadores_item no JSON)
+    // formato: { "Nome do Item": { ataque: +N, dano_causado: +N, dano_recebido: -N } }
+    modificadores_item: {},
+    provisoes: {
+      inicial: 10,
+      cura:    4
+    },
+    ouro: {
+      inicial: 0
+    }
+  };
+
+  function aplicarDadosLivro(dados){
+    STORY = dados.trechos;
+    // carrega sprites do livro (se existirem), senão usa os do motor
+    if(dados.sprites){
+      if(dados.sprites.herois)   HERO_SPRITES = dados.sprites.herois;
+      if(dados.sprites.monstros) SPRITES_MONSTROS = dados.sprites.monstros;
+      if(dados.sprites.mapeamento) SPRITES_MAPEAMENTO = dados.sprites.mapeamento;
+    }
+    livroMeta = dados.meta || {};
+    REGRAS_LIVRO = dados.regras || {};
+    if(dados.regras){
+      const r = dados.regras;
+      if(r.atributos){
+        Object.assign(REGRAS.atributos.habilidade, r.atributos.habilidade || {});
+        Object.assign(REGRAS.atributos.energia,    r.atributos.energia    || {});
+        Object.assign(REGRAS.atributos.sorte,      r.atributos.sorte      || {});
+      }
+      if(r.combate)   Object.assign(REGRAS.combate,   r.combate);
+      if(r.provisoes) Object.assign(REGRAS.provisoes, r.provisoes);
+      if(r.ouro)      Object.assign(REGRAS.ouro,      r.ouro);
+      if(r.itens_bonus_ataque) REGRAS.modificadores_item = r.itens_bonus_ataque; // retrocompat
+      if(r.modificadores_item) REGRAS.modificadores_item = r.modificadores_item;
+    }
+    if(livroMeta.equipamento_inicial && Array.isArray(livroMeta.equipamento_inicial)){
+      INITIAL_EQUIPMENT = livroMeta.equipamento_inicial;
+    }
+    TEM_POCOES = !!(livroMeta.pocoes_iniciais && Array.isArray(livroMeta.pocoes_iniciais));
+    if(TEM_POCOES){
+      POTIONS_LIST = livroMeta.pocoes_iniciais;
+    }
+    if(livroMeta.titulo){
+      document.title = `${livroMeta.titulo} — Grimório do Aventureiro`;
+      const h1 = document.querySelector('#intro-screen h1');
+      if(h1) h1.textContent = livroMeta.titulo;
+    }
+    // Texto de "Antes da Jornada" — vem do próprio livro (meta.introducao).
+    // Sem isso, evita mostrar a história de outro livro: usa um texto genérico.
+    const subtitleEl = document.getElementById('intro-subtitle');
+    const introTextEl = document.getElementById('intro-text');
+    const intro = livroMeta.introducao;
+    if(intro && Array.isArray(intro.paragrafos) && intro.paragrafos.length){
+      if(subtitleEl) subtitleEl.textContent = intro.subtitulo || '';
+      if(subtitleEl) subtitleEl.style.display = intro.subtitulo ? '' : 'none';
+      if(introTextEl) introTextEl.innerHTML = intro.paragrafos.map(p => `<p>${p}</p>`).join('');
+    } else {
+      if(subtitleEl){ subtitleEl.textContent = 'Sua aventura aguarda...'; subtitleEl.style.display = ''; }
+      if(introTextEl) introTextEl.innerHTML = '<p>Prepare-se: sua aventura está prestes a começar.</p>';
+    }
+    renderRulesContent();
+  }
+
+  // Monta o texto do modal "Ver Regras" a partir do livro carregado — nada fica
+  // hardcoded para um livro específico. Só mostra Poções/Provisões/Magia se o
+  // próprio livro definir isso (REGRAS_LIVRO/meta), e usa os valores reais de
+  // dano/atributos definidos pelo livro (REGRAS), com fallback Fighting Fantasy padrão.
+  function renderRulesContent(){
+    const el = document.getElementById('rules-content');
+    if(!el) return;
+    const A = REGRAS.atributos, C = REGRAS.combate;
+    const magia = livroMeta && livroMeta.magia;
+    const ouroInicial = (REGRAS_LIVRO.ouro && typeof REGRAS_LIVRO.ouro.inicial === 'number')
+      ? REGRAS_LIVRO.ouro.inicial : 0;
+
+    const listaComE = arr => arr.length <= 1 ? arr.join('') : arr.slice(0,-1).join(', ') + ' e ' + arr[arr.length-1];
+
+    let html = '';
+
+    html += `<h3>Objetivo</h3>
+      <p>Você é o herói de uma aventura de fantasia. Antes de iniciar a jornada, crie seu personagem definindo seus atributos de <strong>Habilidade</strong>, <strong>Energia</strong> e <strong>Sorte</strong>${magia ? ', além do seu índice de <strong>Magia</strong>' : ''}. Esses atributos determinarão suas chances de sobrevivência ao longo da aventura.</p>`;
+
+    html += `<h3>Criação do Personagem</h3>
+      <ul>
+        <li><strong>Habilidade:</strong> role ${A.habilidade.dados} dado(s) e some ${A.habilidade.bonus} ao resultado.</li>
+        <li><strong>Energia:</strong> role ${A.energia.dados} dado(s) e some ${A.energia.bonus} ao resultado.</li>
+        <li><strong>Sorte:</strong> role ${A.sorte.dados} dado(s) e some ${A.sorte.bonus} ao resultado.</li>
+        ${magia ? `<li><strong>Magia:</strong> role ${magia.atributo.dados} dados e some ${magia.atributo.bonus} ao resultado — esse total é quantos Encantos Mágicos você poderá levar, distribuídos como quiser entre os disponíveis (pode repetir o mesmo encanto).</li>` : ''}
+      </ul>
+      <p>Os atributos podem variar durante a aventura, porém <strong>nunca ultrapassam seus valores iniciais</strong>, exceto quando uma instrução específica determinar o contrário.</p>`;
+
+    const itensIniciais = [];
+    if(ouroInicial > 0) itensIniciais.push(`<strong>${ouroInicial} Peça${ouroInicial===1?'':'s'} de Ouro</strong>`);
+    if(TEM_POCOES) itensIniciais.push('uma <strong>Poção Mágica</strong> à sua escolha');
+    if(magia) itensIniciais.push('os <strong>Encantos Mágicos</strong> escolhidos na criação');
+    itensIniciais.push('o equipamento padrão do aventureiro');
+    html += `<p>Você inicia a aventura com ${listaComE(itensIniciais)}.</p>`;
+
+    html += `<h3>Combate</h3>
+      <p>Role 2 dados para a criatura e some à Habilidade dela — esta é a <strong>Força de Ataque da criatura</strong>. Role 2 dados para você e some à sua Habilidade — esta é a sua <strong>Força de Ataque</strong>.</p>
+      <ul>
+        <li>Se sua Força de Ataque for maior: você feriu a criatura (ela perde ${C.dano_base} pontos de Energia).</li>
+        <li>Se a Força de Ataque da criatura for maior: você é ferido (perde ${C.dano_base} pontos de Energia).</li>
+        <li>Em caso de empate: ninguém sofre dano e uma nova rodada começa.</li>
+      </ul>
+      <p>O combate termina quando a Energia de um dos participantes chegar a zero.</p>`;
+
+    html += `<h3>Fugindo de um Combate</h3>
+      <p>A fuga só é possível quando a página indica explicitamente essa opção. Ao fugir, a criatura acerta automaticamente um golpe final — você perde <strong>${C.dano_fuga} pontos de Energia</strong>. Você pode testar a Sorte para tentar reduzir esse dano antes de escapar.</p>`;
+
+    html += `<h3>Teste de Sorte</h3>
+      <p>Role 2 dados e compare com sua Sorte atual. Se o resultado for <strong>igual ou menor</strong> à sua Sorte, você foi <strong>sortudo</strong>. Se for maior, foi <strong>azarado</strong>. Independentemente do resultado, reduza sua Sorte em 1 ponto.</p>`;
+
+    const danoCausadoSorte = C.dano_base + C.sorte_dano_bonus;
+    const danoCausadoAzar  = Math.max(C.dano_base - C.sorte_dano_reducao, 0);
+    html += `<h3>Usando a Sorte em Combates</h3>
+      <p><strong>Após causar dano:</strong> se sortudo, o dano aumenta para <strong>${danoCausadoSorte} pontos</strong>; se azarado, diminui para <strong>${danoCausadoAzar} ponto${danoCausadoAzar===1?'':'s'}</strong>.</p>
+      <p><strong>Após sofrer dano:</strong> se sortudo, o dano reduz para <strong>${C.sorte_dano_recebido_favoravel} ponto${C.sorte_dano_recebido_favoravel===1?'':'s'}</strong>; se azarado, aumenta para <strong>${C.sorte_dano_recebido_agravado} pontos</strong>.</p>`;
+
+    if(magia && Array.isArray(magia.feiticos) && magia.feiticos.length){
+      const itensLista = magia.feiticos.map(f => `<li>${f.icon ? f.icon + ' ' : ''}<strong>${f.name}</strong> — ${f.desc || ''}</li>`).join('');
+      html += `<h3>Magia e Encantos</h3>
+        <p>Na criação, distribua seu índice de Magia entre os Encantos abaixo (pode repetir o mesmo encanto quantas vezes quiser). Cada vez que um encanto é usado, uma unidade dele é riscada da sua lista — quando acabar, ele não pode mais ser lançado.</p>
+        <p>Os Encantos de <strong>Sorte</strong> e <strong>Habilidade</strong> podem ser lançados a qualquer momento fora de combate; o de <strong>Energia</strong>, a qualquer momento (inclusive durante uma batalha). Cada um recupera metade do valor Inicial do atributo correspondente.</p>
+        <ul>${itensLista}</ul>`;
+    }
+
+    if(TEM_POCOES && Array.isArray(POTIONS_LIST) && POTIONS_LIST.length){
+      const itensLista = POTIONS_LIST.map(p => `<li><strong>${p.name}:</strong> ${p.desc || p.effect || ''}</li>`).join('');
+      html += `<h3>Poções Mágicas</h3>
+        <p>Escolha uma poção antes de partir. Cada garrafa contém <strong>2 doses</strong> e pode ser usada a qualquer momento durante a aventura:</p>
+        <ul>${itensLista}</ul>`;
+    }
+
+    if(REGRAS_LIVRO.provisoes){
+      const P = REGRAS.provisoes;
+      html += `<h3>Provisões</h3>
+        <p>Você inicia com <strong>${P.inicial} provisões</strong>. Cada refeição restaura <strong>${P.cura} pontos de Energia</strong> e gasta 1 provisão. A Energia nunca ultrapassa seu valor inicial. Provisões só podem ser consumidas quando a página da aventura autorizar explicitamente.</p>`;
+    }
+
+    html += `<h3>Ouro</h3>
+      <p>${ouroInicial > 0 ? `Você inicia com <strong>${ouroInicial} Peça${ouroInicial===1?'':'s'} de Ouro</strong>. O` : 'O'} ouro é coletado e gasto ao longo da aventura conforme as páginas indicarem.</p>`;
+
+    el.innerHTML = html;
+  }
+
+  async function carregarLivro(){
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('livro') || 'feiticeiro-montanha-fogo';
+    try {
+      const manifestoResp = await fetch('livros/manifesto.json');
+      if(!manifestoResp.ok){
+        throw new Error(`livros/manifesto.json retornou HTTP ${manifestoResp.status} (verifique se o arquivo foi publicado nesse caminho exato).`);
+      }
+      const manifesto = await manifestoResp.json();
+      const livro = manifesto.livros.find(l => l.slug === slug && l.status === 'disponivel');
+      if(!livro){
+        console.error('Livro não encontrado ou indisponível:', slug);
+        return false;
+      }
+      const dadosResp = await fetch(livro.arquivo);
+      if(!dadosResp.ok){
+        throw new Error(`${livro.arquivo} retornou HTTP ${dadosResp.status} (verifique se o arquivo foi publicado nesse caminho exato).`);
+      }
+      const dados = await dadosResp.json();
+      aplicarDadosLivro(dados);
+      return true;
+    } catch(err){
+      console.error('Erro ao carregar aventura:', err);
+      return false;
+    }
+  }
+
+  const livroCarregado = carregarLivro();
+
+  // ==================================================
+  // FUNÇÕES UTILITÁRIAS
+  // ==================================================
+  function rollDie(){
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
+  function rollDice(qty){
+    let sum = 0;
+    for(let i = 0; i < qty; i++) sum += rollDie();
+    return sum;
+  }
+
+  // ==================================================
+  // CLASSE PERSONAGEM
+  // ==================================================
+  class Personagem {
+    constructor(nome = ''){
+      this.nome = nome;
+      this.habilidadeBase = null;
+      this.energiaMax = null;
+      this.sorteMax = null;
+      this.sorteAtual = null;
+      this.habilidadeAtual = null;
+      this.energiaAtual = null;
+      this.provisoes = REGRAS.provisoes.inicial;
+      this.ouro = REGRAS.ouro.inicial;
+      this.itens = [];
+      this.itensPerdidos = []; // mantidos na lista mas exibidos com tachado
+      this.conhecimentos = []; // informações/feitiços aprendidos durante a aventura
+      this.monstrosMortos = []; // ids de monstros já derrotados (para salas que ficam vazias na revisita)
+      this.pocao = null;
+      this.pocaoDoses = 2;
+      this.magiaMax = null;      // índice de MAGIA (2d6+6), se o livro tiver magia
+      this.feiticos = {};        // inventário de encantos: { id: quantidade }
+      this.rolled = { habilidade: false, energia: false, sorte: false };
+    }
+
+    rolarHabilidade(){
+      if(this.rolled.habilidade) return null;
+      const cfg = REGRAS.atributos.habilidade;
+      const vals = Array.from({length: cfg.dados}, () => rollDie());
+      const total = vals.reduce((s,v)=>s+v,0) + cfg.bonus;
+      this.habilidadeBase = total;
+      this.habilidadeAtual = total;
+      this.rolled.habilidade = true;
+      return vals;
+    }
+
+    rolarEnergia(){
+      if(this.rolled.energia) return null;
+      const cfg = REGRAS.atributos.energia;
+      const vals = Array.from({length: cfg.dados}, () => rollDie());
+      const total = vals.reduce((s,v)=>s+v,0) + cfg.bonus;
+      this.energiaMax = total;
+      this.energiaAtual = total;
+      this.rolled.energia = true;
+      return vals;
+    }
+
+    rolarSorte(){
+      if(this.rolled.sorte) return null;
+      const cfg = REGRAS.atributos.sorte;
+      const vals = Array.from({length: cfg.dados}, () => rollDie());
+      const total = vals.reduce((s,v)=>s+v,0) + cfg.bonus;
+      this.sorteMax = total;
+      this.sorteAtual = total;
+      this.rolled.sorte = true;
+      return vals;
+    }
+
+    escolherPocao(id){
+      this.pocao = (this.pocao === id) ? null : id;
+    }
+
+    usarPocao(){
+      if(this.pocaoDoses <= 0 || !this.pocao) return null;
+      this.pocaoDoses--;
+      const potion = POTIONS_LIST.find(p => p.id === this.pocao);
+      const dosesRestantes = this.pocaoDoses > 0 ? ` (${this.pocaoDoses} dose${this.pocaoDoses > 1 ? 's' : ''} restante)` : ' (esgotada)';
+
+      // efeito declarativo vindo do JSON: { atributo: 'habilidade'|'energia'|'sorte', incrementa_max?: N }
+      const ef = potion.efeito || {};
+      const inc = ef.incrementa_max || 0;
+      if(ef.atributo === 'habilidade'){
+        if(inc){ this.habilidadeBase += inc; }
+        this.habilidadeAtual = this.habilidadeBase;
+        return `${potion.name}: Habilidade restaurada para ${this.habilidadeBase}${inc ? '!' : ''}${dosesRestantes}`;
+      } else if(ef.atributo === 'energia'){
+        if(inc){ this.energiaMax += inc; }
+        this.energiaAtual = this.energiaMax;
+        return `${potion.name}: Energia restaurada para ${this.energiaMax}${inc ? '!' : ''}${dosesRestantes}`;
+      } else if(ef.atributo === 'sorte'){
+        if(inc){ this.sorteMax += inc; }
+        this.sorteAtual = this.sorteMax;
+        return `${potion.name}: Sorte restaurada para ${this.sorteMax}${inc ? '!' : ''}${dosesRestantes}`;
+      }
+      return null;
+    }
+
+    consumirProvision(){
+      if(this.provisoes > 0){
+        this.provisoes--;
+        const cura = REGRAS.provisoes.cura;
+        this.energiaAtual = Math.min(this.energiaAtual + cura, this.energiaMax);
+        return { sucess: true, cura, energia: this.energiaAtual };
+      }
+      return { success: false };
+    }
+
+    testarSorte(){
+      if(this.sorteAtual <= 0) return null;
+      const d1 = rollDie(), d2 = rollDie();
+      const resultado = d1 + d2;
+      const sucesso = resultado <= this.sorteAtual;
+      this.sorteAtual--;
+      return { dados: resultado, sucesso, sorteAtual: this.sorteAtual };
+    }
+
+    tomarDano(dano){
+      this.energiaAtual = Math.max(0, this.energiaAtual - dano);
+      return this.energiaAtual;
+    }
+
+    get vivo(){
+      return this.energiaAtual > 0;
+    }
+
+    get pronto(){
+      return !!this.nome &&
+        this.habilidadeBase !== null &&
+        this.energiaMax !== null &&
+        this.sorteMax !== null &&
+        this.pocao !== null;
+    }
+  }
+
+  // ==================================================
+  // ESTADO GLOBAL
+  // ==================================================
+  const personagem = new Personagem();
+  let combateAtual = null; // { monstros:[...], idx, fuga_destino, vitoria_destino, pendingLuck }
+  let nodeAtual = null;
+  let trechoAtualNum = null;    // nó do trecho em exibição no momento
+  let historico = [];      // [{num, texto}] em ordem de visita
+
+  // Provisão só pode ser consumida quando o trecho autoriza explicitamente
+  // (campo permite_provisao: true) ou durante/após combate (pela tradição do sistema)
+  function trechoPermiteProvisao(){
+    if(combateAtual) return false; // nunca durante combate ativo
+    if(!nodeAtual) return false;
+    return nodeAtual.permite_provisao === true;
+  }
+
+  // ==================================================
+  // FUNÇÕES DE RENDERIZAÇÃO
+  // ==================================================
+  // Cria o HTML de um dado mostrando uma face (1-6)
+  function criarDadoHTML(face, tamanho){
+    const sz = tamanho || 72;
+    const pip = Math.max(6, Math.round(sz * 0.14));
+    const pad = Math.max(6, Math.round(sz * 0.13));
+    const rad = Math.max(8, Math.round(sz * 0.18));
+    return `<div class="dado face-${face}" style="width:${sz}px;height:${sz}px;padding:${pad}px;border-radius:${rad}px;">
+      <div class="pip a" style="width:${pip}px;height:${pip}px;"></div>
+      <div class="pip b" style="width:${pip}px;height:${pip}px;"></div>
+      <div class="pip c" style="width:${pip}px;height:${pip}px;"></div>
+      <div class="pip d" style="width:${pip}px;height:${pip}px;"></div>
+      <div class="pip e" style="width:${pip}px;height:${pip}px;"></div>
+      <div class="pip f" style="width:${pip}px;height:${pip}px;"></div>
+      <div class="pip g" style="width:${pip}px;height:${pip}px;"></div>
+    </div>`;
+  }
+
+  // Anima N dados, chama onFim(valores[]) quando termina.
+  // label: texto exibido acima dos dados
+  // mostrarSoma: se true, exibe a soma final abaixo dos dados
+  function rolarDados(qtd, label, mostrarSoma, onFim){
+    const overlay  = document.getElementById('dado-overlay');
+    const wrap     = document.getElementById('dado-wrap');
+    const labelEl  = document.getElementById('dado-label');
+    const resultEl = document.getElementById('dado-resultado');
+
+    labelEl.textContent = label || 'Rolando...';
+    resultEl.textContent = '';
+    resultEl.classList.remove('visivel');
+    wrap.innerHTML = '';
+
+    // sorteia valores finais
+    const valores = Array.from({length: qtd}, () => rollDie());
+
+    // cria os dados na face 6 inicialmente
+    const dadoEls = valores.map(() => {
+      const div = document.createElement('div');
+      div.innerHTML = criarDadoHTML(6);
+      wrap.appendChild(div);
+      return div.firstChild;
+    });
+
+    overlay.classList.add('visivel');
+
+    // fases de animação: 3 "agitadas" com faces aleatórias, depois face final
+    let fase = 0;
+    const totalFases = 5;
+    const intervalo = setInterval(() => {
+      fase++;
+      dadoEls.forEach((dado, i) => {
+        const faceTemp = fase < totalFases ? rollDie() : valores[i];
+        dado.className = `dado animando face-${faceTemp}`;
+        // remove classe animando após a animação CSS terminar
+        setTimeout(() => dado.classList.remove('animando'), 500);
+      });
+
+      if(fase >= totalFases){
+        clearInterval(intervalo);
+        // exibe resultado
+        setTimeout(() => {
+          const soma = valores.reduce((s, v) => s + v, 0);
+          if(mostrarSoma && qtd > 1){
+            resultEl.textContent = `${valores.join(' + ')} = ${soma}`;
+          } else {
+            resultEl.textContent = valores.join('  ');
+          }
+          resultEl.classList.add('visivel');
+
+          // fecha overlay e chama callback
+          setTimeout(() => {
+            overlay.classList.remove('visivel');
+            resultEl.classList.remove('visivel');
+            onFim(valores);
+          }, 900);
+        }, 150);
+      }
+    }, 300);
+  }
+
+  // Versão legada mantida para não quebrar código existente
+  function animarBotao(btn, valor){
+    btn.disabled = true;
+    btn.textContent = valor;
+    btn.classList.add('rolled');
+    if(!btn.id.includes('roll')) btn.disabled = false;
+  }
+
+  function renderEquipment(){
+    const list = document.getElementById('equipment-list');
+    list.innerHTML = '';
+    INITIAL_EQUIPMENT.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'equip-card';
+      card.innerHTML = `<span class="equip-icon">${item.icon}</span><span class="equip-name">${item.name}</span>`;
+      list.appendChild(card);
+    });
+  }
+
+  function renderPotions(){
+    const list = document.getElementById('potions-list');
+    list.innerHTML = '';
+    POTIONS_LIST.forEach(potion => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-icon">${potion.icon}</div>
+        <div class="item-body">
+          <div class="item-name">${potion.name}</div>
+          <div class="item-desc">${potion.desc}</div>
+          <div class="item-effect">${potion.effect}</div>
+        </div>
+        <div class="item-check">✓</div>
+      `;
+      card.addEventListener('click', () => {
+        personagem.escolherPocao(potion.id);
+        document.querySelectorAll('#potions-list .item-card').forEach(c => c.classList.remove('selected'));
+        if(personagem.pocao === potion.id) card.classList.add('selected');
+        atualizarDica();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function atualizarDica(){
+    const hint = document.getElementById('roll-hint');
+    const sealBtn = document.getElementById('seal-btn');
+    const allRolled = personagem.rolled.habilidade && personagem.rolled.energia && personagem.rolled.sorte;
+    const hasPotion = personagem.pocao !== null;
+    const hasName = document.getElementById('char-name').value.trim() !== '';
+
+    if(!allRolled){
+      hint.textContent = 'Role todos os atributos.';
+    } else if(!hasPotion){
+      hint.textContent = 'Escolha uma poção mágica.';
+    } else if(!hasName){
+      hint.textContent = 'Dê um nome ao seu aventureiro.';
+    } else {
+      hint.textContent = '✓ Pronto para começar a aventura!';
+    }
+
+    sealBtn.disabled = !personagem.pronto;
+  }
+
+  function exibirTela(screen){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screen).classList.add('active');
+  }
+
+  function atualizarExibicaoPersonagem(){
+    document.getElementById('char-title').textContent = personagem.nome;
+    document.getElementById('disp-habilidade').textContent = personagem.habilidadeAtual;
+    document.getElementById('disp-habilidade-max').textContent = personagem.habilidadeBase;
+    document.getElementById('disp-energia').textContent = personagem.energiaAtual;
+    document.getElementById('disp-energia-max').textContent = personagem.energiaMax;
+    document.getElementById('disp-sorte').textContent = personagem.sorteAtual;
+    document.getElementById('disp-sorte-max').textContent = personagem.sorteMax;
+    document.getElementById('disp-ouro').textContent = personagem.ouro;
+    document.getElementById('disp-provisions').textContent = personagem.provisoes;
+    renderInventarioAdventure();
+  }
+
+  function renderInventarioAdventure(){
+    const provContainer = document.getElementById('provisions-container');
+    provContainer.innerHTML = `
+      <div class="provision-row">
+        <div class="provision-info">
+          <div class="item-name">Pão e Carne Seca</div>
+          <div class="item-desc">Restaura 4 pontos de Energia</div>
+        </div>
+        <div class="provision-qty">${personagem.provisoes}</div>
+        <button class="btn btn-success" onclick="consumirProvision()" ${personagem.provisoes === 0 || !trechoPermiteProvisao() ? 'disabled' : ''}>Consumir</button>
+      </div>
+    `;
+
+    const potContainer = document.getElementById('potion-container');
+    potContainer.innerHTML = '';
+    if(personagem.pocao){
+      const potion = POTIONS_LIST.find(p => p.id === personagem.pocao);
+      const usada = personagem.pocaoDoses <= 0;
+      const doses = personagem.pocaoDoses;
+      potContainer.innerHTML = `
+        <div class="provision-row">
+          <div class="provision-info">
+            <div class="item-name${usada ? ' item-descartado' : ''}">${potion.name}</div>
+            <div class="item-desc">${usada ? 'Esgotada' : potion.effect + ` — ${doses} dose${doses > 1 ? 's' : ''} restante`}</div>
+          </div>
+          <button class="btn btn-success" onclick="usarPocaoAdventure()" ${usada ? 'disabled' : ''}>Usar</button>
+        </div>
+      `;
+    }
+
+    const itemsContainer = document.getElementById('items-container');
+    const ativos = personagem.itens.map(i => `<div>• ${i}</div>`);
+    const perdidos = personagem.itensPerdidos.map(i => `<div class="item-descartado">• ${i}</div>`);
+    const todos = [...ativos, ...perdidos];
+    itemsContainer.innerHTML = todos.length ? todos.join('') : 'Nenhum item encontrado ainda.';
+
+    renderEncantosInventario();
+  }
+
+  // Renderiza a lista de encantos no inventário. Feitiços de recuperação
+  // (sorte/habilidade/energia) ganham botão "Usar" (recuperam ½ do inicial,
+  // exceto em combate). Os demais são consumidos apenas via escolhas do livro.
+  const FEITICOS_RECUPERACAO = {
+    sorte:      { attr:'sorteAtual',      max:'sorteMax',      metade_de:'sorteMax',      icon:'🍀', rot:'Sorte',      emCombate:false },
+    habilidade: { attr:'habilidadeAtual', max:'habilidadeBase', metade_de:'habilidadeBase', icon:'⚔', rot:'Habilidade', emCombate:false },
+    energia:    { attr:'energiaAtual',    max:'energiaMax',    metade_de:'energiaMax',    icon:'❤', rot:'Energia',    emCombate:true }
+  };
+
+  function renderEncantosInventario(){
+    const secao = document.getElementById('encantos-section');
+    const cont = document.getElementById('encantos-container');
+    if(!secao || !cont) return;
+    const magia = livroMeta && livroMeta.magia;
+    const temMagia = magia && personagem.feiticos && Object.keys(personagem.feiticos).length > 0;
+    if(!magia){ secao.style.display = 'none'; return; }
+    secao.style.display = 'block';
+
+    const ids = Object.keys(personagem.feiticos).filter(id => personagem.feiticos[id] > 0);
+    if(ids.length === 0){
+      cont.innerHTML = '<div style="font-size:13.5px;color:var(--text-dim);">Todos os encantos foram usados.</div>';
+      return;
+    }
+    cont.innerHTML = '';
+    ids.forEach(id => {
+      const qtd = personagem.feiticos[id];
+      const info = (magia.feiticos || []).find(f => f.id === id) || { name:id, icon:'✨' };
+      const rec = FEITICOS_RECUPERACAO[id];
+      const row = document.createElement('div');
+      row.className = 'provision-row';
+      const podeUsar = rec && (rec.emCombate || !combateAtual);
+      row.innerHTML = `
+        <div class="provision-info">
+          <div class="item-name">${info.icon || '✨'} ${info.name}</div>
+          <div class="item-desc">${rec ? 'Recupera metade do valor inicial' : (info.desc || 'Usado em situações específicas')}</div>
+        </div>
+        <div class="provision-qty">×${qtd}</div>
+        ${rec ? `<button class="btn btn-success btn-usar-encanto" data-fid="${id}" ${podeUsar?'':'disabled'}>Usar</button>` : ''}
+      `;
+      cont.appendChild(row);
+    });
+    cont.querySelectorAll('.btn-usar-encanto').forEach(b => {
+      b.addEventListener('click', () => usarFeiticoRecuperacao(b.dataset.fid));
+    });
+  }
+
+  // Feitiços de recuperação: restauram metade do valor INICIAL do atributo,
+  // sem ultrapassar o máximo. Consomem 1 do encanto.
+  function usarFeiticoRecuperacao(id){
+    const rec = FEITICOS_RECUPERACAO[id];
+    if(!rec) return;
+    if(!rec.emCombate && combateAtual){ notificar('⚠', 'Este encanto não pode ser usado em combate'); return; }
+    if(!(personagem.feiticos[id] > 0)) return;
+
+    const inicial = personagem[rec.metade_de];
+    const metade = Math.ceil(inicial / 2);
+    const antes = personagem[rec.attr];
+    personagem[rec.attr] = clamp(personagem[rec.attr] + metade, personagem[rec.max]);
+    const ganho = personagem[rec.attr] - antes;
+
+    personagem.feiticos[id]--;
+    if(personagem.feiticos[id] === 0) delete personagem.feiticos[id];
+
+    notificar(rec.icon, `${rec.rot}: +${ganho} (encanto usado)`);
+    atualizarExibicaoPersonagem();
+    if(combateAtual && typeof atualizarExibicaoBatalha === 'function') atualizarExibicaoBatalha();
+  }
+
+  function consumirProvision(){
+    const result = personagem.consumirProvision();
+    if(result.success !== false){
+      notificar('🍖', `Provisão usada: +${result.cura} Energia (${result.energia}/${personagem.energiaMax})`);
+      document.getElementById('disp-energia').textContent = personagem.energiaAtual;
+      document.getElementById('disp-provisions').textContent = personagem.provisoes;
+      renderInventarioAdventure();
+      if(combateAtual) atualizarExibicaoBatalha();
+    }
+  }
+
+  function usarPocaoAdventure(){
+    const msg = personagem.usarPocao();
+    if(msg){
+      notificar('🧪', msg);
+      atualizarExibicaoPersonagem();
+    }
+  }
+
+  document.getElementById('btn-toggle-inventory').addEventListener('click', () => {
+    const panel = document.getElementById('inventory-panel-story');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  });
+
+  function addLog(msg){
+    const log = document.getElementById('battle-log');
+    const p = document.createElement('p');
+    p.innerHTML = msg;
+    log.appendChild(p);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // ==================================================
+  // MOTOR DE NARRATIVA — genérico, dirigido pelos dados
+  // de STORY. Nenhuma destas funções conhece a aventura
+  // específica: elas só interpretam os campos do trecho.
+  // ==================================================
+  function irPara(n){
+    const node = STORY[n];
+    if(!node){
+      console.error('Trecho não encontrado:', n);
+      return;
+    }
+
+    // encerra qualquer combate anterior ao navegar para um novo trecho.
+    // (evita que combateAtual "pendurado" bloqueie provisões e outras checagens)
+    combateAtual = null;
+
+    trechoAtualNum = n;
+    nodeAtual = node;
+    if(typeof salvarJogo === 'function') salvarJogo();
+    // registra no diário apenas trechos com texto narrativo real
+    if(node.texto && String(n).length <= 6){
+      historico.push({ num: n, texto: node.texto });
+    }
+    aplicarEfeitosImediatos(node);
+    atualizarExibicaoPersonagem();
+    atualizarRotuloParagrafo(n);
+
+    document.getElementById('combat-modal').classList.remove('active');
+
+    if(node.fim){
+      mostrarFim(node.fim);
+      return;
+    }
+    if(node.combate){
+      // sala com monstro já derrotado numa passagem anterior: fica vazia.
+      if(node.combate.id_monstro && node.combate.destino_se_morto
+         && personagem.monstrosMortos.includes(node.combate.id_monstro)){
+        irPara(node.combate.destino_se_morto);
+        return;
+      }
+      renderPreCombate(node);
+      return;
+    }
+    if(node.teste_sorte){
+      renderTesteSorte(node);
+      return;
+    }
+    if(node.teste_sorte_repetido){
+      renderTesteSorteRepetido(node);
+      return;
+    }
+    if(node.rolagem_dado){
+      renderRolagemDado(node);
+      return;
+    }
+    if(node.custo_ouro){
+      renderCustoOuro(node);
+      return;
+    }
+    if(node.fuga){
+      renderFugaPadrao(node);
+      return;
+    }
+    if(node.combinar_chaves){
+      renderCombinarChaves(node);
+      return;
+    }
+    if(node.descartar_item){
+      renderDescartarItem(node);
+      return;
+    }
+    if(node.escolher_itens){
+      renderEscolherItens(node);
+      return;
+    }
+    if(node.teste_sorte_efeito_falha){
+      renderTesteSorteComEfeitoFalha(node);
+      return;
+    }
+    if(node.jogo_azar){
+      renderJogoAzar(node);
+      return;
+    }
+    renderNarrativa(node);
+  }
+
+  // ===== Salvamento automático (localStorage) =====
+  const SAVE_KEY = 'livrojogo-feiticeiro-save';
+  function salvarJogo(){
+    try{
+      const p = personagem;
+      const estado = {
+        v: 1, trecho: trechoAtualNum,
+        nome: p.nome,
+        habilidadeBase: p.habilidadeBase, habilidadeAtual: p.habilidadeAtual,
+        energiaMax: p.energiaMax, energiaAtual: p.energiaAtual,
+        sorteMax: p.sorteMax, sorteAtual: p.sorteAtual,
+        provisoes: p.provisoes, ouro: p.ouro,
+        itens: p.itens, itensPerdidos: p.itensPerdidos,
+        conhecimentos: p.conhecimentos, monstrosMortos: p.monstrosMortos,
+        pocao: p.pocao, pocaoDoses: p.pocaoDoses,
+        magiaMax: p.magiaMax, feiticos: p.feiticos,
+        heroSpriteIdx: (typeof heroSpriteIdx !== 'undefined' ? heroSpriteIdx : 0),
+        historico: historico
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(estado));
+    }catch(e){ /* localStorage indisponível: ignora */ }
+  }
+  function temSaveSalvo(){
+    try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; }
+  }
+  function apagarSave(){
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  }
+  function carregarJogo(){
+    try{
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return false;
+      const s = JSON.parse(raw);
+      const p = personagem;
+      p.nome=s.nome; p.habilidadeBase=s.habilidadeBase; p.habilidadeAtual=s.habilidadeAtual;
+      p.energiaMax=s.energiaMax; p.energiaAtual=s.energiaAtual; p.sorteMax=s.sorteMax; p.sorteAtual=s.sorteAtual;
+      p.provisoes=s.provisoes; p.ouro=s.ouro; p.itens=s.itens||[]; p.itensPerdidos=s.itensPerdidos||[];
+      p.conhecimentos=s.conhecimentos||[]; p.monstrosMortos=s.monstrosMortos||[];
+      p.pocao=s.pocao; p.pocaoDoses=s.pocaoDoses;
+      p.magiaMax=s.magiaMax!=null?s.magiaMax:null; p.feiticos=s.feiticos||{};
+      p.rolled = { habilidade:true, energia:true, sorte:true };
+      if(typeof heroSpriteIdx !== 'undefined' && s.heroSpriteIdx != null) heroSpriteIdx = s.heroSpriteIdx;
+      if(Array.isArray(s.historico)) { historico.length=0; s.historico.forEach(x=>historico.push(x)); }
+      exibirTela('story-screen');
+      atualizarExibicaoPersonagem();
+      irPara(s.trecho);
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function atualizarRotuloParagrafo(n){
+    const label = document.getElementById('paragrafo-label');
+    const numero = String(n);
+    // Números puros ganham zero à esquerda (ex: "Parágrafo 01"); nós
+    // sintéticos gerados na conversão (ex: ids com hífen) exibem como estão.
+    const exibicao = /^\d+$/.test(numero) ? numero.padStart(2, '0') : numero;
+    label.textContent = `Parágrafo ${exibicao}`;
+  }
+
+  function clamp(valor, max){
+    return Math.max(0, Math.min(max, valor));
+  }
+
+  function aplicarEfeitosImediatos(node){
+    // restaurar atributos ao valor inicial (Habilidade, Energia ou Sorte)
+    if(node.restaurar_inicial){
+      const lista = Array.isArray(node.restaurar_inicial) ? node.restaurar_inicial : [node.restaurar_inicial];
+      lista.forEach(attr => {
+        if(attr === 'habilidade' || attr === 'habilidade_atual'){
+          personagem.habilidadeAtual = personagem.habilidadeBase;
+          notificar('⚔', `Habilidade restaurada para ${personagem.habilidadeBase}`);
+        }
+        if(attr === 'energia' || attr === 'energia_atual'){
+          personagem.energiaAtual = personagem.energiaMax;
+          notificar('❤', `Energia restaurada para ${personagem.energiaMax}`);
+        }
+        if(attr === 'sorte' || attr === 'sorte_atual'){
+          personagem.sorteAtual = personagem.sorteMax;
+          notificar('✨', `Sorte restaurada para ${personagem.sorteMax}`);
+        }
+      });
+    }
+    // restaurar_ajustado: eleva um atributo até (inicial + offset), sem nunca reduzir.
+    // Ex.: { "energia_atual": { "offset": -2 }, "habilidade_atual": { "offset": -1 } }
+    if(node.restaurar_ajustado){
+      const mapa = {
+        habilidade_atual: { atual: 'habilidadeAtual', inicial: 'habilidadeBase', icone: '⚔', rotulo: 'Habilidade' },
+        energia_atual:    { atual: 'energiaAtual',    inicial: 'energiaMax',     icone: '❤', rotulo: 'Energia' },
+        sorte_atual:      { atual: 'sorteAtual',      inicial: 'sorteMax',       icone: '✨', rotulo: 'Sorte' }
+      };
+      Object.keys(node.restaurar_ajustado).forEach(chave => {
+        const m = mapa[chave];
+        if(!m) return;
+        const offset = node.restaurar_ajustado[chave].offset || 0;
+        const alvo = personagem[m.inicial] + offset;
+        if(personagem[m.atual] < alvo){
+          personagem[m.atual] = alvo;
+          notificar(m.icone, `${m.rotulo} elevada para ${alvo}`);
+        }
+      });
+    }
+    if(node.ouro){
+      personagem.ouro += node.ouro;
+      if(node.ouro > 0)
+        notificar('💰', `+${node.ouro} Peças de Ouro`);
+      else
+        notificar('💸', `${node.ouro} Peças de Ouro`);
+    }
+    if(node.conhecimento_ganho){
+      const lista = Array.isArray(node.conhecimento_ganho) ? node.conhecimento_ganho : [node.conhecimento_ganho];
+      lista.forEach(c => {
+        if(!personagem.conhecimentos.includes(c)){
+          personagem.conhecimentos.push(c);
+          notificar('📖', `Aprendido: ${c}`);
+        }
+      });
+    }
+    if(node.item_ganho){
+      const itens = Array.isArray(node.item_ganho) ? node.item_ganho : [node.item_ganho];
+      itens.forEach(item => {
+        if(!personagem.itens.includes(item)){
+          personagem.itens.push(item);
+          notificar('🎒', `Item obtido: ${item}`);
+        }
+      });
+    }
+    if(node.item_perdido){
+      const itens = Array.isArray(node.item_perdido) ? node.item_perdido : [node.item_perdido];
+      itens.forEach(item => {
+        personagem.itensPerdidos.push(item);
+        personagem.itens = personagem.itens.filter(i => i !== item);
+        notificar('🗑', `Item perdido: ${item}`);
+      });
+    }
+    // alterar_atributos: formato unificado com sufixo explícito.
+    if(node.alterar_atributos && !(node.alterar_atributos.uma_vez && personagem.conhecimentos.includes(node.alterar_atributos.uma_vez))){
+      const a = node.alterar_atributos;
+      // uma_vez: aplica o efeito só uma vez; registra a marca em conhecimentos
+      if(a.uma_vez && !personagem.conhecimentos.includes(a.uma_vez)){
+        personagem.conhecimentos.push(a.uma_vez);
+      }
+
+      // SORTE
+      if(a.sorte_max !== undefined){
+        personagem.sorteMax  = Math.max(0, personagem.sorteMax + a.sorte_max);
+        personagem.sorteAtual = clamp(personagem.sorteAtual + a.sorte_max, personagem.sorteMax);
+        notificar(a.sorte_max > 0 ? '⬆' : '⬇', `${a.sorte_max > 0 ? '+' : ''}${a.sorte_max} Sorte Máxima`);
+      }
+      if(a.sorte_atual !== undefined){
+        personagem.sorteAtual = clamp(personagem.sorteAtual + a.sorte_atual, personagem.sorteMax);
+        notificar(a.sorte_atual > 0 ? '✨' : '💔', `${a.sorte_atual > 0 ? '+' : ''}${a.sorte_atual} de Sorte`);
+      }
+
+      // ENERGIA
+      if(a.energia_max !== undefined){
+        personagem.energiaMax   = Math.max(0, personagem.energiaMax + a.energia_max);
+        personagem.energiaAtual = clamp(personagem.energiaAtual + a.energia_max, personagem.energiaMax);
+        notificar(a.energia_max > 0 ? '⬆' : '⬇', `${a.energia_max > 0 ? '+' : ''}${a.energia_max} Energia Máxima`);
+      }
+      if(a.energia_atual !== undefined){
+        personagem.energiaAtual = clamp(personagem.energiaAtual + a.energia_atual, personagem.energiaMax);
+        notificar(a.energia_atual > 0 ? '❤' : '💔', `${a.energia_atual > 0 ? '+' : ''}${a.energia_atual} de Energia`);
+      }
+
+      // HABILIDADE
+      if(a.habilidade_max !== undefined){
+        personagem.habilidadeBase  = Math.max(0, personagem.habilidadeBase + a.habilidade_max);
+        personagem.habilidadeAtual = clamp(personagem.habilidadeAtual + a.habilidade_max, personagem.habilidadeBase);
+        notificar(a.habilidade_max > 0 ? '⬆' : '⬇', `${a.habilidade_max > 0 ? '+' : ''}${a.habilidade_max} Habilidade Máxima`);
+      }
+      if(a.habilidade_atual !== undefined){
+        personagem.habilidadeAtual = clamp(personagem.habilidadeAtual + a.habilidade_atual, personagem.habilidadeBase);
+        notificar(a.habilidade_atual > 0 ? '⚔' : '💔', `${a.habilidade_atual > 0 ? '+' : ''}${a.habilidade_atual} de Habilidade`);
+      }
+    }
+    if(node.provisao_delta){
+      personagem.provisoes = Math.max(0, personagem.provisoes + node.provisao_delta);
+      notificar(node.provisao_delta > 0 ? '🍖' : '💔', `${node.provisao_delta > 0 ? '+' : ''}${node.provisao_delta} Provisão`);
+    }
+    // restaurar_inicial: restaura atributos ao valor máximo (inicial) atual
+    if(node.restaurar_inicial){
+      const lista = Array.isArray(node.restaurar_inicial) ? node.restaurar_inicial : [node.restaurar_inicial];
+      lista.forEach(attr => {
+        if(attr === 'habilidade'){ personagem.habilidadeAtual = personagem.habilidadeBase;  notificar('⚔', 'Habilidade restaurada ao nível inicial'); }
+        if(attr === 'energia')   { personagem.energiaAtual    = personagem.energiaMax;       notificar('❤', 'Energia restaurada ao nível inicial'); }
+        if(attr === 'sorte')     { personagem.sorteAtual      = personagem.sorteMax;         notificar('✨', 'Sorte restaurada ao nível inicial'); }
+      });
+    }
+  }
+
+  // ==================================================
+  // JOGOS DE AZAR (A Cidadela do Caos §171/§278/§365)
+  // Interpretador genérico do bloco node.jogo_azar.
+  // Reutiliza a UI nativa do motor (#narrativa, #opcoes, rolarDados,
+  // notificar, mostrarResultado). Feitiços (Ouro dos Tolos, Ilusão) são
+  // opcionais: se o motor não tiver sistema de magia, as opções que
+  // dependem deles simplesmente não aparecem (degradação graciosa).
+  // ==================================================
+
+  // Acesso defensivo ao inventário de feitiços (pode não existir neste livro).
+  function _qtdFeitico(id){
+    if(!personagem.feiticos) return 0;
+    return personagem.feiticos[id] || 0;
+  }
+  // Traduz id do feitiço para o nome legível (lê meta.magia do livro).
+  function _nomeFeitico(id){
+    const magia = livroMeta && livroMeta.magia;
+    if(magia && Array.isArray(magia.feiticos)){
+      const f = magia.feiticos.find(x => x.id === id);
+      if(f) return f.name;
+    }
+    return id;
+  }
+  function _consumirFeitico(id){
+    if(personagem.feiticos && personagem.feiticos[id] > 0){ personagem.feiticos[id]--; return true; }
+    return false;
+  }
+
+  // Renderiza as escolhas de saída do trecho (mesma lógica visual da narrativa),
+  // opcionalmente só depois que o jogo permite sair.
+  function _renderSaidasJogo(node, habilitado){
+    const opcoes = document.getElementById('opcoes');
+    // remove saídas antigas para não duplicar
+    opcoes.querySelectorAll('.choice-btn.saida-jogo').forEach(e => e.remove());
+    (node.escolhas || []).forEach(esc => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn saida-jogo' + (habilitado ? '' : ' choice-inativo');
+      btn.textContent = esc.texto;
+      if(habilitado){
+        btn.addEventListener('click', () => irPara(esc.destino));
+      }
+      opcoes.appendChild(btn);
+    });
+  }
+
+  function renderJogoAzar(node){
+    const cfg = node.jogo_azar;
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    if(cfg.tipo === 'escolha_de_seis') jogoEscolhaDeSeis(node, cfg);
+    else if(cfg.tipo === 'pedras_magicas') jogoPedrasMagicas(node, cfg);
+    else if(cfg.tipo === 'faca_faquinha') jogoFacaFaquinha(node, cfg);
+    else renderNarrativa(node); // tipo desconhecido: cai na narrativa comum
+  }
+
+  // ---------- ESCOLHA DE SEIS (§171) ----------
+  function jogoEscolhaDeSeis(node, cfg){
+    const opcoes = document.getElementById('opcoes');
+    const mult = cfg.multiplicador_premio || 5;
+    const conversao = cfg.conversao_ouro_dos_tolos || 10;
+    const apostaMin = cfg.requer_aposta_minima || 1;
+    let jogou = false;
+    const apostas = {};
+
+    const painel = document.createElement('div');
+    painel.className = 'jogo-azar';
+    opcoes.appendChild(painel);
+
+    function podeConverter(){ return personagem.ouro < apostaMin && _qtdFeitico('ouro_dos_tolos') > 0; }
+
+    function pintar(){
+      painel.innerHTML = '';
+      // grade de números 1..6
+      const grade = document.createElement('div');
+      grade.style.cssText = 'display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px;';
+      for(let n=1;n<=6;n++){
+        const b = document.createElement('button');
+        b.className = 'btn' + (apostas[n] ? ' btn-primary' : '');
+        b.style.cssText = 'aspect-ratio:1;font-size:18px;font-weight:700;padding:0;';
+        b.innerHTML = apostas[n] ? `${n}<br><small style="font-size:11px;">♦${apostas[n]}</small>` : `${n}`;
+        b.addEventListener('click', () => {
+          const tot = Object.values(apostas).reduce((s,x)=>s+x,0);
+          if(tot < personagem.ouro){ apostas[n] = (apostas[n]||0)+1; pintar(); }
+          else notificar('⚠', 'Ouro insuficiente para apostar mais');
+        });
+        grade.appendChild(b);
+      }
+      painel.appendChild(grade);
+
+      const info = document.createElement('p');
+      info.className = 'hint-text';
+      const totApostado = Object.values(apostas).reduce((s,x)=>s+x,0);
+      info.textContent = `Apostado: ${totApostado} · Ouro: ${personagem.ouro} · Acerto paga ${mult}×`;
+      painel.appendChild(info);
+
+      // botão converter (só se aplicável)
+      if(podeConverter()){
+        const conv = document.createElement('button');
+        conv.className = 'btn';
+        conv.textContent = `✨ Converter Ouro dos Tolos (+${conversao})`;
+        conv.addEventListener('click', () => {
+          if(_consumirFeitico('ouro_dos_tolos')){
+            personagem.ouro += conversao;
+            notificar('💰', `+${conversao} Peças de Ouro`);
+            atualizarExibicaoPersonagem(); pintar();
+          }
+        });
+        painel.appendChild(conv);
+      }
+
+      // rolar
+      const rolar = document.createElement('button');
+      rolar.className = 'btn btn-primary';
+      rolar.textContent = '🎲 Rolar o dado';
+      rolar.style.marginTop = '8px';
+      rolar.addEventListener('click', () => {
+        const total = Object.values(apostas).reduce((s,x)=>s+x,0);
+        if(total < apostaMin){ notificar('⚠', `Aposta mínima: ${apostaMin}`); return; }
+        if(total > personagem.ouro){ notificar('⚠', 'Ouro insuficiente'); return; }
+        personagem.ouro -= total; // debita apostas
+        rolarDados(1, 'Escolha de Seis', false, (valores) => {
+          const dado = valores[0];
+          const premio = (apostas[dado] || 0) * mult;
+          if(premio > 0){ personagem.ouro += premio; }
+          jogou = true;
+          for(const k in apostas) delete apostas[k];
+          atualizarExibicaoPersonagem();
+          mostrarResultado(premio > 0, premio > 0 ? `✓ Saiu ${dado}!` : `✗ Saiu ${dado}`,
+            premio > 0 ? `Você ganha ${premio} Peças de Ouro!` : `Nenhuma aposta no ${dado}.`,
+            () => { pintar(); _renderSaidasJogo(node, true); });
+        });
+      });
+      painel.appendChild(rolar);
+    }
+    pintar();
+    // saídas começam bloqueadas até jogar 1 vez (se tiver como apostar)
+    const podeJogar = personagem.ouro >= apostaMin || _qtdFeitico('ouro_dos_tolos') > 0;
+    _renderSaidasJogo(node, !podeJogar); // se não pode jogar, libera sair já
+  }
+
+  // ---------- PEDRAS MÁGICAS (§278) ----------
+  function jogoPedrasMagicas(node, cfg){
+    const opcoes = document.getElementById('opcoes');
+    const premio = cfg.premio_vitoria || 36;
+    const efDerrota = cfg.efeito_derrota || { habilidade_atual: -2, energia_atual: -4 };
+    let jogou = false;
+
+    const painel = document.createElement('div');
+    painel.className = 'jogo-azar';
+    opcoes.appendChild(painel);
+
+    function simular(){
+      // nº de oponentes = 1d6; jogadores = você (A) + oponentes
+      const nOp = rollDie();
+      let jogadores = ['A'];
+      for(let i=0;i<nOp;i++) jogadores.push('Op'+(i+1));
+      // maior 1d6 começa
+      let inicio=0, melhor=-1;
+      jogadores.forEach((j,i)=>{ const r=rollDie(); if(r>melhor){melhor=r;inicio=i;} });
+      let idx=inicio, limite=12;
+      const LIM0=12;
+      while(jogadores.length>1){
+        const atual = jogadores[idx % jogadores.length];
+        const r = rollDie()+rollDie();
+        if(r===limite){ continue; } // explode na passagem: repete
+        if(r>limite){
+          const saiuA = atual==='A';
+          jogadores.splice(idx % jogadores.length, 1);
+          limite=LIM0;
+          if(saiuA) return { vitoria:false };
+          idx = idx % Math.max(jogadores.length,1);
+          continue;
+        }
+        limite--; if(limite<2) limite=LIM0; idx++;
+      }
+      return { vitoria: jogadores[0]==='A' };
+    }
+
+    const palco = document.createElement('p');
+    palco.className = 'hint-text';
+    palco.textContent = 'Os jogadores se posicionam. Pronto para entrar na roda?';
+    painel.appendChild(palco);
+
+    const jogar = document.createElement('button');
+    jogar.className = 'btn btn-primary';
+    jogar.textContent = '💥 Entrar na roda';
+    jogar.addEventListener('click', () => {
+      const res = simular();
+      jogou = true;
+      if(res.vitoria){
+        personagem.ouro += premio;
+        notificar('💰', `+${premio} Peças de Ouro`);
+        atualizarExibicaoPersonagem();
+        mostrarResultado(true, '✓ Você sobreviveu!', `A pedra explodiu com outro. Você leva ${premio} Peças de Ouro.`,
+          () => { palco.textContent='Jogar de novo?'; _renderSaidasJogo(node, true); });
+      } else {
+        if(efDerrota.habilidade_atual) personagem.habilidadeAtual = clamp(personagem.habilidadeAtual + efDerrota.habilidade_atual, personagem.habilidadeBase);
+        if(efDerrota.energia_atual) personagem.energiaAtual = clamp(personagem.energiaAtual + efDerrota.energia_atual, personagem.energiaMax);
+        notificar('💥', `${efDerrota.habilidade_atual||0} Habilidade, ${efDerrota.energia_atual||0} Energia`);
+        atualizarExibicaoPersonagem();
+        if(personagem.energiaAtual <= 0){
+          mostrarResultado(false, '✗ A pedra explodiu!', 'Ferido demais, você não resiste.',
+            () => mostrarFim({ tipo:'morte', texto:'A pedra explodiu em suas mãos. Sua aventura termina aqui.' }));
+          return;
+        }
+        mostrarResultado(false, '✗ A pedra explodiu!', 'Você perde 2 de Habilidade e 4 de Energia.',
+          () => { palco.textContent='Tentar de novo?'; _renderSaidasJogo(node, true); });
+      }
+    });
+    painel.appendChild(jogar);
+    _renderSaidasJogo(node, false); // bloqueadas até jogar
+  }
+
+  // ---------- FACA-FAQUINHA (§365) ----------
+  function jogoFacaFaquinha(node, cfg){
+    const opcoes = document.getElementById('opcoes');
+    const fatal = cfg.valor_fatal || 6;
+    const premios = cfg.premios || [];
+    let jogou = false;
+
+    const painel = document.createElement('div');
+    painel.className = 'jogo-azar';
+    opcoes.appendChild(painel);
+
+    const palco = document.createElement('p');
+    palco.className = 'hint-text';
+    palco.textContent = 'Seis punhais sobre a mesa. O adversário escolhe primeiro.';
+    painel.appendChild(palco);
+
+    // fugir com Ilusão (se disponível)
+    if(_qtdFeitico('ilusao') > 0){
+      const fug = document.createElement('button');
+      fug.className = 'btn';
+      fug.textContent = '✨ Fugir com Encanto da Ilusão';
+      fug.addEventListener('click', () => {
+        _consumirFeitico('ilusao');
+        notificar('✨', 'Você lança a Ilusão e escapa');
+        irPara(9);
+      });
+      painel.appendChild(fug);
+    }
+
+    const jogar = document.createElement('button');
+    jogar.className = 'btn btn-primary';
+    jogar.textContent = '🔪 Começar';
+    jogar.addEventListener('click', () => {
+      // alterna adversário/você até alguém tirar o fatal
+      let vez = 'adv';
+      (function proximaLamina(){
+        rolarDados(1, vez === 'adv' ? 'Adversário escolhe...' : 'Sua vez...', false, (v) => {
+          const dado = v[0];
+          if(dado === fatal){
+            const vitoria = (vez === 'adv');
+            jogou = true;
+            if(vitoria){
+              jogar.disabled = true;
+              mostrarResultado(true, '✓ Você venceu!', 'O adversário cravou a lâmina verdadeira. Escolha seu prêmio.',
+                () => oferecerPremios());
+            } else {
+              mostrarResultado(false, '✗ A lâmina era real', 'Você cravou o punhal verdadeiro no próprio peito.',
+                () => mostrarFim({ tipo:'morte', texto:'A lâmina verdadeira encontrou seu coração. Fim da aventura.' }));
+            }
+            return;
+          }
+          vez = (vez === 'adv') ? 'voce' : 'adv';
+          proximaLamina();
+        });
+      })();
+    });
+    painel.appendChild(jogar);
+
+    function oferecerPremios(){
+      painel.innerHTML = '';
+      const t = document.createElement('p'); t.className='hint-text'; t.textContent='Escolha seu prêmio:';
+      painel.appendChild(t);
+      premios.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-primary';
+        b.textContent = p.name;
+        b.style.marginBottom = '6px';
+        b.addEventListener('click', () => {
+          const ef = p.efeito || {};
+          if(ef.ouro){ personagem.ouro += ef.ouro; notificar('💰', `+${ef.ouro} Peças de Ouro`); }
+          if(ef.item){ if(!personagem.itens.includes(ef.item)){ personagem.itens.push(ef.item); notificar('🎒', `Item: ${ef.item}`); } }
+          if(ef.encantos_extras){
+            // se houver sistema de magia, credita; senão, vira conhecimento informativo
+            if(personagem.feiticos){ notificar('✨', `${ef.encantos_extras} encantos extras a escolher`); }
+            else notificar('✨', 'Encantos extras (requer sistema de magia)');
+          }
+          atualizarExibicaoPersonagem();
+          painel.innerHTML = `<p class="hint-text">Você recebe: ${p.name}.</p>`;
+          _renderSaidasJogo(node, true);
+        });
+        painel.appendChild(b);
+      });
+    }
+
+    _renderSaidasJogo(node, false); // bloqueadas até resolver o jogo
+  }
+
+  function renderNarrativa(node){
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    (node.escolhas || []).forEach(esc => {
+      const temItem = esc.requer_item ? personagem.itens.includes(esc.requer_item) : true;
+      const temConhecimento = esc.requer_conhecimento ? personagem.conhecimentos.includes(esc.requer_conhecimento) : true;
+      const semConhecimento = esc.requer_ausencia_conhecimento ? !personagem.conhecimentos.includes(esc.requer_ausencia_conhecimento) : true;
+      const temOuro = esc.requer_ouro ? personagem.ouro >= esc.requer_ouro : true;
+      const temFeitico = esc.requer_feitico ? (personagem.feiticos && personagem.feiticos[esc.requer_feitico] > 0) : true;
+      const disponivel = temItem && temConhecimento && semConhecimento && temOuro && temFeitico;
+
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn' + (disponivel ? '' : ' choice-inativo');
+
+      if(!disponivel){
+        // escolhas bloqueadas por conhecimento (presença/ausência) são desvios de
+        // fluxo: simplesmente não aparecem. Item/ouro/feitiço faltando mostram cadeado.
+        if(!temConhecimento || !semConhecimento){
+          return;
+        }
+        let faltando;
+        if(!temFeitico){
+          const nomeF = _nomeFeitico(esc.requer_feitico);
+          faltando = `Encanto: ${nomeF}`;
+        } else if(!temItem){
+          faltando = esc.requer_item;
+        } else {
+          faltando = `${esc.requer_ouro} Peças de Ouro`;
+        }
+        btn.innerHTML = `<span>${esc.texto}</span><span class="choice-falta">🔒 ${faltando}</span>`;
+        opcoes.appendChild(btn);
+        return;
+      }
+
+      btn.textContent = esc.texto;
+      btn.addEventListener('click', () => {
+        // consome o encanto ao escolher (risca da lista, mesmo sem efeito garantido)
+        if(esc.consome_feitico && personagem.feiticos && personagem.feiticos[esc.consome_feitico] > 0){
+          personagem.feiticos[esc.consome_feitico]--;
+          if(personagem.feiticos[esc.consome_feitico] === 0) delete personagem.feiticos[esc.consome_feitico];
+          notificar('✨', `Encanto usado: ${_nomeFeitico(esc.consome_feitico)}`);
+          atualizarExibicaoPersonagem();
+        }
+        // escolha que dispara um teste de sorte embutido (em vez de navegar direto)
+        if(esc.teste_sorte){
+          const teste = personagem.testarSorte();
+          atualizarExibicaoPersonagem();
+          const sucesso = !!(teste && teste.sucesso);
+          const destino = sucesso ? esc.teste_sorte.sucesso : esc.teste_sorte.falha;
+          mostrarResultado(
+            sucesso, sucesso ? '✓ Sortudo!' : '✗ Azarado!',
+            sucesso ? 'A sorte esteve ao seu lado.' : 'Dessa vez a sorte não ajudou.',
+            () => irPara(destino)
+          );
+          return;
+        }
+        // efeitos imediatos na própria escolha (ex: deduzir ouro ao pagar)
+        if(esc.alterar_atributos){
+          const a = esc.alterar_atributos;
+          if(a.ouro !== undefined){ personagem.ouro = Math.max(0, personagem.ouro + a.ouro); if(a.ouro < 0) notificar('💸', `${a.ouro} Peças de Ouro`); else notificar('💰', `+${a.ouro} Peças de Ouro`); }
+          if(a.energia_atual !== undefined) personagem.energiaAtual = clamp(personagem.energiaAtual + a.energia_atual, personagem.energiaMax);
+          if(a.sorte_atual !== undefined)   personagem.sorteAtual   = clamp(personagem.sorteAtual   + a.sorte_atual,   personagem.sorteMax);
+          if(a.habilidade_atual !== undefined) personagem.habilidadeAtual = clamp(personagem.habilidadeAtual + a.habilidade_atual, personagem.habilidadeBase);
+          atualizarExibicaoPersonagem();
+        }
+        // item_ganho na própria escolha (mesma lógica de node.item_ganho)
+        if(esc.item_ganho){
+          const itensEsc = Array.isArray(esc.item_ganho) ? esc.item_ganho : [esc.item_ganho];
+          itensEsc.forEach(item => {
+            if(!personagem.itens.includes(item)){
+              personagem.itens.push(item);
+              notificar('🎒', `Item obtido: ${item}`);
+            }
+          });
+          atualizarExibicaoPersonagem();
+        }
+        irPara(esc.destino);
+      });
+      opcoes.appendChild(btn);
+    });
+  }
+
+  function renderTesteSorte(node){
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = '✨ Testar Sorte';
+    btn.addEventListener('click', () => {
+      const teste = personagem.testarSorte();
+      atualizarExibicaoPersonagem();
+      const sucesso = !!(teste && teste.sucesso);
+      // efeito opcional por ramo: aplica alteração de atributo conforme o resultado
+      const efeito = sucesso ? node.teste_sorte.efeito_sucesso : node.teste_sorte.efeito_falha;
+      if(efeito){
+        aplicarEfeitosImediatos({ alterar_atributos: efeito });
+        atualizarExibicaoPersonagem();
+      }
+      const destino = sucesso ? node.teste_sorte.sucesso : node.teste_sorte.falha;
+      mostrarResultado(
+        sucesso, sucesso ? '✓ Sortudo!' : '✗ Azarado!',
+        sucesso ? 'A sorte esteve ao seu lado.' : 'Dessa vez a sorte não ajudou.',
+        () => irPara(destino)
+      );
+    });
+    opcoes.appendChild(btn);
+  }
+
+  // Teste de Sorte repetido N vezes seguidas: precisa ser sortudo em TODAS
+  // as tentativas pra alcançar o sucesso; a primeira falha já leva à falha.
+  function renderTesteSorteRepetido(node){
+    const cfg = node.teste_sorte_repetido;
+    let tentativa = 1;
+
+    function renderTentativa(){
+      document.getElementById('narrativa').textContent = node.texto || '';
+      const opcoes = document.getElementById('opcoes');
+      opcoes.innerHTML = '';
+
+      const info = document.createElement('p');
+      info.className = 'hint-text';
+      info.textContent = `Tentativa ${tentativa} de ${cfg.vezes}`;
+      opcoes.appendChild(info);
+
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '✨ Testar Sorte';
+      btn.addEventListener('click', () => {
+        const teste = personagem.testarSorte();
+        atualizarExibicaoPersonagem();
+        if(!teste || !teste.sucesso){
+          mostrarResultado(false, '✗ Azarado!', 'A sorte se esgotou nesta tentativa.', () => irPara(cfg.falha));
+          return;
+        }
+        if(tentativa >= cfg.vezes){
+          mostrarResultado(true, '✓ Sortudo!', 'Você teve sorte em todas as tentativas!', () => irPara(cfg.sucesso));
+        } else {
+          mostrarResultado(true, '✓ Sortudo!', `Sucesso na tentativa ${tentativa} de ${cfg.vezes}. Siga tentando.`, () => {
+            tentativa++;
+            renderTentativa();
+          });
+        }
+      });
+      opcoes.appendChild(btn);
+    }
+
+    renderTentativa();
+  }
+
+  // --------------------------------------------------------
+  // ROLAGEM DE DADO — resultado variável ou comparado com
+  // atributo do personagem. Reutilizável em qualquer livro.
+  // --------------------------------------------------------
+  function renderRolagemDado(node){
+    const cfg = node.rolagem_dado;
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = `🎲 Jogar ${cfg.qtd === 1 ? '1 dado' : cfg.qtd + ' dados'}`;
+
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      const label = cfg.label || `Jogando ${cfg.qtd} dado${cfg.qtd > 1 ? 's' : ''}...`;
+
+      // --- Modo: aposta — pede o valor antes de rolar ---
+      if(cfg.tipo === 'aposta'){
+        btn.remove();
+        const maxAposta = Math.min(cfg.max_aposta || 20, personagem.ouro);
+        if(maxAposta <= 0){
+          const aviso = document.createElement('p');
+          aviso.className = 'hint-text';
+          aviso.style.color = 'var(--oxblood)';
+          aviso.textContent = '⚠ Você não tem ouro para apostar.';
+          opcoes.appendChild(aviso);
+          return;
+        }
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;';
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = cfg.min_aposta || 1;
+        input.max = maxAposta;
+        input.value = 1;
+        input.style.cssText = 'width:80px;font-family:\'Cinzel\',serif;font-size:16px;padding:8px;border:2px solid var(--oxblood);border-radius:6px;background:rgba(255,255,255,0.2);color:var(--text);';
+        const btnApostar = document.createElement('button');
+        btnApostar.className = 'btn btn-primary';
+        btnApostar.textContent = '🎲 Jogar';
+        btnApostar.addEventListener('click', () => {
+          const aposta = Math.max(1, Math.min(parseInt(input.value)||1, maxAposta));
+          cfg._aposta_atual = aposta;
+          wrap.remove();
+          rolarDados(cfg.qtd, label, cfg.qtd > 1, (valores) => {
+            const soma = valores.reduce((s,v) => s+v, 0);
+
+            // --- Modo: aposta por paridade (par = perde ouro; ímpar = ganha ouro) ---
+            if(cfg.tipo === 'aposta_paridade'){
+              const ganhou = (soma % 2 !== 0);
+              if(ganhou){
+                personagem.ouro += soma;
+                notificar('💰', `Ímpar! +${soma} Peças de Ouro`);
+              } else {
+                const perdido = Math.min(soma, personagem.ouro);
+                personagem.ouro -= perdido;
+                notificar('💸', `Par! -${perdido} Peças de Ouro`);
+              }
+              atualizarExibicaoPersonagem();
+              mostrarResultado(ganhou, ganhou ? `✓ Ímpar (${soma})` : `✗ Par (${soma})`,
+                ganhou ? `Você ganhou ${soma} Peças de Ouro!` : `Você perdeu ouro.`,
+                () => irPara(cfg.destino));
+              return;
+            }
+
+            // --- Modo: aposta com Sorte (sucesso = ganha ouro; falha = perde; +efeito no sucesso) ---
+            if(cfg.tipo === 'aposta_sorte'){
+              const teste = personagem.testarSorte();
+              const sucesso = !!(teste && teste.sucesso);
+              if(sucesso){
+                personagem.ouro += soma;
+                notificar('💰', `Sortudo! +${soma} Peças de Ouro`);
+                if(cfg.efeito_sucesso) aplicarEfeitosImediatos({ alterar_atributos: cfg.efeito_sucesso });
+              } else {
+                const perdido = Math.min(soma, personagem.ouro);
+                personagem.ouro -= perdido;
+                notificar('💸', `Azarado! -${perdido} Peças de Ouro`);
+              }
+              atualizarExibicaoPersonagem();
+              mostrarResultado(sucesso, sucesso ? '✓ Sortudo!' : '✗ Azarado!',
+                sucesso ? `Você ganhou ${soma} Peças de Ouro!` : `Você perdeu ouro.`,
+                () => irPara(cfg.destino));
+              return;
+            }
+
+            const somaOponente = Array.from({length: cfg.qtd}, () => rollDie()).reduce((s,v)=>s+v,0);
+            const ganhou = soma > somaOponente;
+            if(ganhou){
+              personagem.ouro += aposta;
+              notificar('💰', `+${aposta} Peças de Ouro (vitória na aposta!)`);
+              // efeito_vitoria: efeito aplicado ao vencer (ex.: bônus de atributo).
+              // Suporta uma_vez (via alterar_atributos) para não repetir a cada rodada.
+              if(cfg.efeito_vitoria) aplicarEfeitosImediatos({ alterar_atributos: cfg.efeito_vitoria });
+            } else {
+              personagem.ouro = Math.max(0, personagem.ouro - aposta);
+              notificar('💸', `-${aposta} Peças de Ouro (derrota na aposta)`);
+            }
+            atualizarExibicaoPersonagem();
+            // repetivel: permite continuar apostando enquanto houver ouro.
+            const podeRepetir = cfg.repetivel && personagem.ouro > 0;
+            mostrarResultado(
+              ganhou,
+              ganhou ? `✓ Você: ${soma} × Velho: ${somaOponente}` : `✗ Você: ${soma} × Velho: ${somaOponente}`,
+              ganhou ? `Você ganhou ${aposta} Peças de Ouro!` : `Você perdeu ${aposta} Peças de Ouro.`,
+              () => {
+                if(podeRepetir){
+                  renderRolagemDado(node); // nova rodada de aposta
+                } else {
+                  irPara(cfg.destino_continuar);
+                }
+              }
+            );
+          });
+        });
+        wrap.appendChild(document.createTextNode('Apostar: '));
+        wrap.appendChild(input);
+        wrap.appendChild(document.createTextNode(' Peças de Ouro'));
+        wrap.appendChild(btnApostar);
+        opcoes.appendChild(wrap);
+        return;
+      }
+
+      rolarDados(cfg.qtd, label, cfg.qtd > 1, (valores) => {
+        const soma = valores.reduce((s,v) => s + v, 0);
+
+        // --- Modo: comparar com atributo do personagem ---
+        if(cfg.comparar_com){
+          const attrs = Array.isArray(cfg.comparar_com) ? cfg.comparar_com : [cfg.comparar_com];
+          const mapa = {
+            habilidade: personagem.habilidadeAtual,
+            energia:    personagem.energiaAtual,
+            sorte:      personagem.sorteAtual
+          };
+          // sucesso = soma <= TODOS os atributos listados
+          const sucesso = attrs.every(a => soma <= (mapa[a] || 0));
+          const ramo = sucesso ? cfg.sucesso : cfg.falha;
+          if(ramo.efeito) aplicarEfeitosImediatos({ alterar_atributos: ramo.efeito });
+          atualizarExibicaoPersonagem();
+
+          const nomeAttr = attrs.map(a => a.charAt(0).toUpperCase() + a.slice(1)).join(' e ');
+          mostrarResultado(
+            sucesso,
+            sucesso ? `✓ ${soma} ≤ ${nomeAttr}` : `✗ ${soma} > ${nomeAttr}`,
+            sucesso ? cfg.sucesso.mensagem || 'Você conseguiu!' : cfg.falha.mensagem || 'Não foi desta vez.',
+            () => irPara(ramo.destino)
+          );
+          return;
+        }
+
+        // --- Modo: dano variável = resultado do dado ---
+        // O dado determina quantos pontos de Energia o jogador perde.
+        // Ex: dardo envenenado, armadilha com dano aleatório.
+        if(cfg.tipo === 'dano_dado'){
+          personagem.tomarDano(soma);
+          atualizarExibicaoPersonagem();
+          const vivo = personagem.vivo;
+          if(!vivo){
+            mostrarResultado(false, `✗ ${soma} pontos de dano!`, 'O veneno foi letal. Sua aventura termina aqui.', () => {
+              mostrarFim({ tipo: 'morte', texto: cfg.mensagem_morte || 'Você sucumbiu ao veneno.' });
+            });
+          } else {
+            mostrarResultado(false, `✗ ${soma} pontos de dano!`, cfg.mensagem || `Você perde ${soma} pontos de Energia.`, () => irPara(cfg.destino));
+          }
+          return;
+        }
+
+        // --- Modo: ganho de ouro pela soma dos dados ---
+        if(cfg.tipo === 'ganho_ouro'){
+          personagem.ouro += soma;
+          notificar('💰', `+${soma} Peças de Ouro`);
+          atualizarExibicaoPersonagem();
+          mostrarResultado(true, `✓ ${soma} Peças de Ouro!`, `Você embolsa ${soma} moedas.`, () => irPara(cfg.destino));
+          return;
+        }
+
+        // --- Modo: faixas de resultado ---
+        if(cfg.resultado){
+          const match = cfg.resultado.find(r => {
+            if(r.condicao === 'par')   return soma % 2 === 0;
+            if(r.condicao === 'impar') return soma % 2 !== 0;
+            if(r.faixa) return soma >= r.faixa[0] && soma <= r.faixa[1];
+            if(r.valor !== undefined) return soma === r.valor;
+            return false;
+          });
+          if(!match){
+            console.error('Nenhuma faixa correspondeu ao resultado', soma, cfg.resultado);
+            return;
+          }
+          if(match.efeito) aplicarEfeitosImediatos({ alterar_atributos: match.efeito });
+          atualizarExibicaoPersonagem();
+          const sucesso = match.tipo !== 'falha';
+          mostrarResultado(
+            sucesso,
+            `Resultado: ${soma}`,
+            match.mensagem || '',
+            () => irPara(match.destino)
+          );
+          return;
+        }
+      });
+    });
+
+    opcoes.appendChild(btn);
+  }
+
+  // --------------------------------------------------------
+  // CUSTO DE OURO — verifica se o jogador tem ouro suficiente
+  // antes de permitir avançar. Reutilizável em qualquer livro.
+  // --------------------------------------------------------
+  function renderCustoOuro(node){
+    const cfg = node.custo_ouro;
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+
+    const temOuro = personagem.ouro >= cfg.valor;
+
+    if(temOuro){
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn';
+      btn.textContent = `💰 Pagar ${cfg.valor} Peças de Ouro`;
+      btn.addEventListener('click', () => {
+        personagem.ouro -= cfg.valor;
+        notificar('💸', `-${cfg.valor} Peças de Ouro`);
+        atualizarExibicaoPersonagem();
+        irPara(cfg.destino_pago);
+      });
+      opcoes.appendChild(btn);
+    }
+
+    if(cfg.destino_sem_ouro !== undefined){
+      const btn2 = document.createElement('div');
+      btn2.className = 'choice-btn';
+      btn2.textContent = temOuro
+        ? cfg.texto_alternativo || 'Recusar o pagamento'
+        : `⚠ Sem ouro suficiente — ${cfg.texto_alternativo || 'outra opção'}`;
+      btn2.addEventListener('click', () => irPara(cfg.destino_sem_ouro));
+      opcoes.appendChild(btn2);
+    }
+
+    if(!temOuro && cfg.destino_sem_ouro === undefined){
+      const aviso = document.createElement('p');
+      aviso.className = 'hint-text';
+      aviso.style.color = 'var(--oxblood)';
+      aviso.textContent = `⚠ Você não tem ${cfg.valor} Peças de Ouro. Necessário para continuar.`;
+      opcoes.appendChild(aviso);
+    }
+  }
+
+  // Fuga fora de combate
+  function renderFugaPadrao(node){
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-secondary';
+    btn.textContent = '🏃 Fugir';
+    btn.addEventListener('click', () => {
+      const dano = node.fuga.dano || 2;
+      personagem.tomarDano(dano);
+      atualizarExibicaoPersonagem();
+      if(!personagem.vivo){
+        mostrarFim({ tipo: 'morte', texto: `${personagem.nome} não resistiu ao perigo enfrentado.` });
+        return;
+      }
+      irPara(node.fuga.destino);
+    });
+    opcoes.appendChild(btn);
+  }
+
+  // Descarte obrigatório de item (ou ouro) para avançar (trecho 119 etc.)
+  // Seleção de até N itens de uma lista (trecho 313 etc.)
+  function renderEscolherItens(node){
+    const cfg = node.escolher_itens;
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+
+    const max = cfg.max || 1;
+    const selecionados = [];
+
+    const info = document.createElement('p');
+    info.className = 'hint-text';
+    info.textContent = `Escolha até ${max} item${max > 1 ? 'ns' : ''} para levar:`;
+    opcoes.appendChild(info);
+
+    const btnConfirmar = document.createElement('button');
+    btnConfirmar.className = 'btn btn-primary';
+    btnConfirmar.textContent = 'Confirmar e continuar';
+    btnConfirmar.style.marginTop = '14px';
+
+    cfg.itens.forEach(item => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn selecionavel';
+      btn.textContent = item;
+      btn.addEventListener('click', () => {
+        const idx = selecionados.indexOf(item);
+        if(idx >= 0){
+          selecionados.splice(idx, 1);
+          btn.classList.remove('selecionado');
+        } else if(selecionados.length < max){
+          selecionados.push(item);
+          btn.classList.add('selecionado');
+        }
+        // desabilita os não selecionados quando atingir o limite
+        document.querySelectorAll('.choice-btn.selecionavel').forEach(b => {
+          if(!b.classList.contains('selecionado')){
+            b.classList.toggle('desabilitado', selecionados.length >= max);
+          }
+        });
+        btnConfirmar.textContent = `Confirmar e continuar (${selecionados.length}/${max})`;
+      });
+      opcoes.appendChild(btn);
+    });
+
+    btnConfirmar.addEventListener('click', () => {
+      // aplica itens selecionados
+      selecionados.forEach(item => {
+        if(!personagem.itens.includes(item)){
+          personagem.itens.push(item);
+          notificar('🎒', `Item obtido: ${item}`);
+        }
+      });
+      // aplica efeitos extras do trecho (ouro, atributos)
+      if(cfg.ouro){ personagem.ouro += cfg.ouro; notificar('💰', `+${cfg.ouro} Peças de Ouro`); }
+      if(cfg.alterar_atributos) aplicarEfeitosImediatos({ alterar_atributos: cfg.alterar_atributos });
+      atualizarExibicaoPersonagem();
+      irPara(cfg.destino);
+    });
+
+    opcoes.appendChild(btnConfirmar);
+  }
+
+  function renderDescartarItem(node){
+    const cfg = node.descartar_item;
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+
+    const itensDisponiveis = [...personagem.itens];
+    // ouro_alternativo: só habilita a alternativa em ouro quando um valor
+    // numérico é definido no JSON. null/ausente = descartar item é obrigatório.
+    const custoOuro = (typeof cfg.ouro_alternativo === 'number') ? cfg.ouro_alternativo : null;
+    const temOuro = custoOuro !== null && personagem.ouro >= custoOuro;
+
+    if(itensDisponiveis.length === 0 && !temOuro){
+      const aviso = document.createElement('p');
+      aviso.className = 'hint-text';
+      aviso.style.color = 'var(--oxblood)';
+      aviso.textContent = 'Você não tem itens nem ouro para descartar. Não é possível continuar por este caminho.';
+      opcoes.appendChild(aviso);
+      return;
+    }
+
+    const info = document.createElement('p');
+    info.className = 'hint-text';
+    info.textContent = 'Escolha um item para descartar:';
+    opcoes.appendChild(info);
+
+    itensDisponiveis.forEach(item => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn';
+      btn.textContent = `🗑 Descartar: ${item}`;
+      btn.addEventListener('click', () => {
+        personagem.itensPerdidos.push(item);
+        personagem.itens = personagem.itens.filter(i => i !== item);
+        notificar('🗑', `${item} descartado`);
+        atualizarExibicaoPersonagem();
+        irPara(cfg.destino);
+      });
+      opcoes.appendChild(btn);
+    });
+
+    if(temOuro){
+      const btnOuro = document.createElement('div');
+      btnOuro.className = 'choice-btn';
+      btnOuro.textContent = `💸 Jogar ${custoOuro} Peça de Ouro`;
+      btnOuro.addEventListener('click', () => {
+        personagem.ouro -= custoOuro;
+        notificar('💸', `-${custoOuro} Peça de Ouro`);
+        atualizarExibicaoPersonagem();
+        irPara(cfg.destino);
+      });
+      opcoes.appendChild(btnOuro);
+    }
+
+    // destino_recusar: opção de NÃO pegar o item (sai sem descartar nada)
+    if(cfg.destino_recusar){
+      const btnRecusar = document.createElement('div');
+      btnRecusar.className = 'choice-btn';
+      btnRecusar.textContent = 'Deixar o item e seguir em frente';
+      btnRecusar.addEventListener('click', () => irPara(cfg.destino_recusar));
+      opcoes.appendChild(btnRecusar);
+    }
+  }
+
+  // Teste de sorte repetido com efeito a cada falha (trecho 125 — corda animada)
+  // Equivale ao teste_sorte_repetido mas aplica efeito antes de tentar de novo
+  function renderTesteSorteComEfeitoFalha(node){
+    const cfg = node.teste_sorte_efeito_falha;
+
+    function renderTentativa(){
+      document.getElementById('narrativa').textContent = node.texto || '';
+      const opcoes = document.getElementById('opcoes');
+      opcoes.innerHTML = '';
+
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary';
+      btn.textContent = '✨ Testar Sorte';
+      btn.addEventListener('click', () => {
+        const teste = personagem.testarSorte();
+        atualizarExibicaoPersonagem();
+        if(!teste || !teste.sucesso){
+          // aplica efeito da falha e tenta de novo
+          if(cfg.efeito_falha) aplicarEfeitosImediatos({ alterar_atributos: cfg.efeito_falha });
+          atualizarExibicaoPersonagem();
+          mostrarResultado(false, '✗ Azarado!', cfg.mensagem_falha || 'Não conseguiu. Tente novamente.', () => {
+            if(!personagem.vivo){
+              derrota();
+            } else {
+              renderTentativa();
+            }
+          });
+        } else {
+          mostrarResultado(true, '✓ Sortudo!', cfg.mensagem_sucesso || 'Você conseguiu!', () => irPara(cfg.sucesso));
+        }
+      });
+      opcoes.appendChild(btn);
+    }
+
+    renderTentativa();
+  }
+
+  // Combinação de chaves numeradas
+  function renderCombinarChaves(node){
+    const prefixo = node.combinar_chaves.prefixo || 'Chave';
+    const necessarias = node.combinar_chaves.precisa || 3;
+
+    const chavesPosuidas = personagem.itens
+      .map(item => {
+        const m = item.match(new RegExp('^' + prefixo + '.*\\((\\d+)\\)$'));
+        return m ? { nome: item, valor: parseInt(m[1], 10) } : null;
+      })
+      .filter(Boolean);
+
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+
+    if(chavesPosuidas.length < necessarias){
+      const aviso = document.createElement('p');
+      aviso.className = 'hint-text';
+      aviso.textContent = `Você precisa de pelo menos ${necessarias} chaves numeradas para tentar abrir a arca. Chaves numeradas encontradas até agora: ${chavesPosuidas.length}.`;
+      opcoes.appendChild(aviso);
+      const btnFim = document.createElement('button');
+      btnFim.className = 'btn btn-secondary';
+      btnFim.textContent = 'Encerrar esta tentativa';
+      btnFim.addEventListener('click', () => {
+        mostrarFim({ tipo: 'morte', texto: 'Sem chaves suficientes, você se senta junto à arca e chora, sabendo que terá que explorar a montanha mais uma vez para encontrar as chaves que faltam.' });
+      });
+      opcoes.appendChild(btnFim);
+      return;
+    }
+
+    const selecionadas = [];
+    const botoes = [];
+
+    const btnConfirmar = document.createElement('button');
+    btnConfirmar.className = 'btn btn-primary';
+    btnConfirmar.textContent = `Testar estas chaves (0/${necessarias})`;
+    btnConfirmar.disabled = true;
+    btnConfirmar.style.marginTop = '14px';
+
+    chavesPosuidas.forEach(chave => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-btn selecionavel';
+      btn.textContent = chave.nome;
+      btn.addEventListener('click', () => {
+        const idx = selecionadas.indexOf(chave);
+        if(idx >= 0){
+          selecionadas.splice(idx, 1);
+          btn.classList.remove('selecionado');
+        } else if(selecionadas.length < necessarias){
+          selecionadas.push(chave);
+          btn.classList.add('selecionado');
+        }
+        btnConfirmar.textContent = `Testar estas chaves (${selecionadas.length}/${necessarias})`;
+        btnConfirmar.disabled = selecionadas.length !== necessarias;
+        botoes.forEach(b => {
+          if(!selecionadas.includes(b.chave)){
+            b.el.classList.toggle('desabilitado', selecionadas.length >= necessarias);
+          }
+        });
+      });
+      botoes.push({ el: btn, chave });
+      opcoes.appendChild(btn);
+    });
+
+    btnConfirmar.addEventListener('click', () => {
+      const soma = selecionadas.reduce((acc, c) => acc + c.valor, 0);
+      irPara(soma);
+    });
+    opcoes.appendChild(btnConfirmar);
+  }
+
+  // Detecta automaticamente o tipo pelo ícone/conteúdo
+  function notificar(icone, texto, tipo){
+    const container = document.getElementById('notif-container');
+
+    // detecta tipo pelo ícone se não informado
+    if(!tipo){
+      if(['💰','🎒','⬆','✨','🍖','🧪','❤'].some(i => icone.includes(i))) tipo = 'positivo';
+      else if(['💸','🗑','⬇','✗','💔'].some(i => icone.includes(i))) tipo = 'negativo';
+      else tipo = 'neutro';
+    }
+
+    const item = document.createElement('div');
+    item.className = `notif-item ${tipo}`;
+    item.innerHTML = `<span class="notif-icone">${icone}</span><span class="notif-msg">${texto}</span>`;
+    container.appendChild(item);
+
+    // remove após animação terminar (2.8s total)
+    setTimeout(() => {
+      item.remove();
+    }, 2900);
+  }
+
+  function mostrarFim(fim){
+    const titulos = {
+      vitoria: '🏆 Vitória!',
+      morte: 'Sua Aventura Terminou',
+      // "desistir" no Fase.py original era um campo vestigial (setado mas
+      // nunca lido pela engine em Tkinter). Aqui damos a ele um uso real:
+      // um final para quando o jogador escolhe abandonar a jornada.
+      desistencia: '🚪 Jornada Abandonada'
+    };
+    document.getElementById('modal-title').textContent = titulos[fim.tipo] || 'Fim de Trecho';
+    document.getElementById('modal-message').textContent = fim.texto || '';
+    document.getElementById('game-over-modal').classList.add('active');
+  }
+
+  // Modal genérico de resultado — usado para comunicar claramente o
+  // desfecho de um teste de sorte (sucesso/falha) ou de um combate
+  // (vitória). Só avança a história quando o jogador clica "Continuar".
+  function mostrarResultado(sucesso, titulo, mensagem, aoContinuar){
+    const tituloEl = document.getElementById('resultado-titulo');
+    tituloEl.textContent = titulo;
+    tituloEl.style.color = sucesso ? 'var(--success)' : 'var(--oxblood)';
+    document.getElementById('resultado-icone').textContent = sucesso ? '✓' : '✗';
+    document.getElementById('resultado-icone').style.color = sucesso ? 'var(--success)' : 'var(--oxblood)';
+    document.getElementById('resultado-mensagem').textContent = mensagem || '';
+    document.getElementById('resultado-modal').classList.add('active');
+
+    const btn = document.getElementById('resultado-continuar-btn');
+    const handler = () => {
+      document.getElementById('resultado-modal').classList.remove('active');
+      btn.removeEventListener('click', handler);
+      aoContinuar();
+    };
+    btn.addEventListener('click', handler);
+  }
+
+  // --- combate (genérico, dirigido pelos dados do trecho) ---
+  // Tela intermediária: mostra o texto do trecho e um botão "Lutar".
+  // O combate só começa quando o jogador aciona o botão (leitura antes da luta).
+  function renderPreCombate(node){
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    const btnLutar = document.createElement('div');
+    btnLutar.className = 'choice-btn';
+    btnLutar.innerHTML = '<span>⚔ Lutar</span>';
+    btnLutar.addEventListener('click', () => iniciarCombate(node));
+    opcoes.appendChild(btnLutar);
+  }
+
+  // Após vencer: fecha o modal de combate e mostra o botão de avançar
+  // na própria narrativa (no lugar do antigo botão "Lutar").
+  function mostrarAvancoPosVitoria(destino){
+    document.getElementById('combat-modal').classList.remove('active');
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    const btnAvancar = document.createElement('div');
+    btnAvancar.className = 'choice-btn';
+    btnAvancar.innerHTML = '<span>➤ Avançar</span>';
+    btnAvancar.addEventListener('click', () => irPara(destino));
+    opcoes.appendChild(btnAvancar);
+  }
+
+  function iniciarCombate(node){
+    // Encontro com monstro sorteado: em vez de uma sequência fixa de
+    // monstros, sorteia UM único monstro dentre uma lista de possibilidades
+    // (mecânica de "monstro errante" — role o dado e consulte a tabela).
+    let listaMonstros;
+    if(node.combate.monstros_aleatorios){
+      const sorteado = node.combate.monstros_aleatorios[Math.floor(Math.random() * node.combate.monstros_aleatorios.length)];
+      listaMonstros = [sorteado];
+    } else {
+      listaMonstros = node.combate.monstros;
+    }
+
+    combateAtual = {
+      monstros: listaMonstros.map(m => ({ nome: m.nome, habilidade: m.habilidade, energiaMax: m.energia, energia: m.energia, dupla: m.dupla != null ? m.dupla : null, efeito_ao_derrotar: m.efeito_ao_derrotar || null })),
+      idx: 0,
+      fuga_destino: node.combate.fuga_destino || null,
+      fuga_apos_rodadas: node.combate.fuga_apos_rodadas || 0,
+      fuga_efeito: node.combate.fuga_efeito || null,
+      vitoria_destino: node.combate.vitoria_destino,
+      pendingLuck: null,
+      extraConfig: node.combate.ataque_extra || null,
+      // campos de mecânicas especiais
+      bonus_ataque:         node.combate.bonus_ataque         || 0,
+      parar_apos_ferimento: node.combate.parar_apos_ferimento || null,
+      max_rodadas:          node.combate.max_rodadas          || null,
+      rodadas:              0,
+      ferimentos_causados:  0,
+      ferimentos_recebidos: 0,
+      modo_especial:        node.combate.modo_especial        || null,
+      id_monstro:           node.combate.id_monstro           || null,
+      derrota_por_ferimentos: node.combate.derrota_por_ferimentos || null,
+      destino_parcial:      node.combate.destino_parcial      || null,
+      conhecimento_se_feriu: node.combate.conhecimento_se_feriu || null,
+      // a cada N ferimentos recebidos, reduz 1 de habilidade permanentemente
+      habilidade_dano_progressivo: node.combate.habilidade_dano_progressivo || null
+    };
+
+    document.getElementById('narrativa').textContent = node.texto || '';
+    document.getElementById('opcoes').innerHTML = '';
+    document.getElementById('combat-modal').classList.add('active');
+    document.getElementById('battle-log').innerHTML = '';
+    document.getElementById('combat-round-result').textContent = '';
+    document.getElementById('combat-dice-player').innerHTML = '';
+    document.getElementById('combat-dice-enemy').innerHTML = '';
+    document.getElementById('combat-force-player').textContent = '—';
+    document.getElementById('combat-force-enemy').textContent = '—';
+
+    // insere sprites imediatamente após o modal abrir
+    document.getElementById('hero-sprite').innerHTML = HERO_SPRITES[heroSpriteIdx] || HERO_SPRITES[0];
+    const monstroInicial = listaMonstros[0];
+    document.getElementById('enemy-sprite').innerHTML = getSpriteInimigo(monstroInicial.nome);
+    document.getElementById('enemy-name').textContent = monstroInicial.nome;
+
+    const btnFugir = document.getElementById('btn-flee');
+    if(combateAtual.fuga_destino){
+      btnFugir.style.display = 'inline-block';
+      btnFugir.disabled = combateAtual.fuga_apos_rodadas > 0;
+      btnFugir.title = combateAtual.fuga_apos_rodadas > 0
+        ? `Fuga disponível após ${combateAtual.fuga_apos_rodadas} rodadas`
+        : '';
+    } else {
+      btnFugir.style.display = 'none';
+    }
+
+    atualizarExibicaoBatalha();
+    addLog(`<span class="log-system">${inimigoAtual().nome} aparece!</span>`);
+    setControlesCombate(true);
+  }
+
+  function inimigoAtual(){
+    return combateAtual.monstros[combateAtual.idx];
+  }
+
+  function atualizarExibicaoBatalha(){
+    document.getElementById('battle-player-energy').textContent = personagem.energiaAtual;
+    document.getElementById('battle-player-max').textContent = `Max: ${personagem.energiaMax}`;
+    document.getElementById('battle-player-luck').textContent = personagem.sorteAtual;
+    document.getElementById('hero-sprite').innerHTML = HERO_SPRITES[heroSpriteIdx] || HERO_SPRITES[0];
+
+    const m = inimigoAtual();
+    document.getElementById('enemy-name').textContent = m.nome;
+    document.getElementById('battle-enemy-energy').textContent = m.energia;
+    document.getElementById('battle-enemy-max').textContent = `Max: ${m.energiaMax}`;
+    document.getElementById('battle-enemy-skill').textContent = m.habilidade;
+    document.getElementById('enemy-sprite').innerHTML = getSpriteInimigo(m.nome);
+  }
+
+  function setControlesCombate(liberado){
+    document.getElementById('btn-attack').disabled = !liberado;
+    document.getElementById('btn-flee').disabled = !liberado;
+    document.getElementById('combat-main-actions').style.display = liberado ? 'flex' : 'none';
+    document.getElementById('luck-decision').style.display = liberado ? 'none' : 'flex';
+  }
+
+  function mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus){
+    const labelBonus = bonus ? `+${bonus} ` : '';
+    // dados do jogador
+    const diceP = document.getElementById('combat-dice-player');
+    diceP.innerHTML = criarDadoHTML(d1,40) + criarDadoHTML(d2,40);
+    document.getElementById('combat-force-player').textContent = `${labelBonus}+ ${personagem.habilidadeAtual} = ${forçaJogador}`;
+    // dados do inimigo
+    const diceE = document.getElementById('combat-dice-enemy');
+    diceE.innerHTML = criarDadoHTML(de1,40) + criarDadoHTML(de2,40);
+    document.getElementById('combat-force-enemy').textContent = `+ ${inimigoAtual().habilidade} = ${forçaInimigo}`;
+    // resultado
+    const res = document.getElementById('combat-round-result');
+    if(forçaJogador > forçaInimigo)      { res.textContent = '✓ Você acertou!'; res.style.color = 'var(--success)'; }
+    else if(forçaInimigo > forçaJogador) { res.textContent = '✗ Você foi atingido!'; res.style.color = 'var(--oxblood)'; }
+    else                                  { res.textContent = '⟲ Empate!'; res.style.color = 'var(--gold-bright)'; }
+  }
+
+  // modo_especial "duplas": o parceiro vivo da mesma dupla ataca junto na
+  // Série, mas não pode ser ferido nesta troca (só o alvo atual é ferível).
+  // Se a Força de Ataque do parceiro for maior, ele fere o jogador.
+  function ataqueParceiroDupla(){
+    if(!combateAtual || combateAtual.modo_especial !== 'duplas') return;
+    const alvo = inimigoAtual();
+    if(!alvo || alvo.dupla == null) return;
+    // procura outro monstro vivo com a mesma dupla (o parceiro não-alvo)
+    const parceiro = combateAtual.monstros.find((m, i) =>
+      i !== combateAtual.idx && m.dupla === alvo.dupla && m.energia > 0);
+    if(!parceiro) return;
+    const p1 = rollDie(), p2 = rollDie();
+    const forçaParceiro = p1 + p2 + parceiro.habilidade;
+    const de1 = rollDie(), de2 = rollDie();
+    const forçaJogador = de1 + de2 + personagem.habilidadeAtual;
+    addLog(`<span class="log-enemy">${parceiro.nome} (parceiro) ataca: ${p1}+${p2} + ${parceiro.habilidade} = ${forçaParceiro}</span>`);
+    addLog(`<span class="log-player">Sua defesa: ${de1}+${de2} + ${personagem.habilidadeAtual} = ${forçaJogador}</span>`);
+    if(forçaParceiro > forçaJogador){
+      addLog(`<span class="log-damage">✗ O parceiro te feriu! -${REGRAS.combate.dano_base} Energia.</span>`);
+      aplicarDanoRecebido(REGRAS.combate.dano_base);
+    } else {
+      addLog(`<span class="log-success">Você defendeu o golpe do parceiro.</span>`);
+    }
+  }
+
+  function atacarInimigo(){
+    if(!combateAtual || combateAtual.idx >= combateAtual.monstros.length) return;
+    setControlesCombate(false);
+
+    combateAtual.rodadas++;
+    // ataque simultâneo do parceiro da dupla (não-ferível nesta troca)
+    ataqueParceiroDupla();
+    if(!personagem.vivo){ return; }
+
+    rolarDados(2, `Atacando ${inimigoAtual().nome}`, true, ([d1, d2]) => {
+      const m = inimigoAtual();
+      // bônus passivo de ataque por item (regras.modificadores_item no JSON)
+      const bonusItens = modificadorItens('ataque');
+      const bonus = (combateAtual.bonus_ataque || 0) + bonusItens;
+      const forçaJogador = d1 + d2 + personagem.habilidadeAtual + bonus;
+      const de1 = rollDie(), de2 = rollDie();
+      const forçaInimigo = de1 + de2 + m.habilidade;
+
+      mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus);
+
+      const labelBonus = bonus ? ` +${bonus} (bônus)` : '';
+      addLog(`<span class="log-player">Você: ${d1}+${d2}${labelBonus} + ${personagem.habilidadeAtual} = ${forçaJogador}</span>`);
+      addLog(`<span class="log-enemy">${m.nome}: ${de1}+${de2} + ${m.habilidade} = ${forçaInimigo}</span>`);
+
+      // --- modo invisibilidade ---
+      if(combateAtual.modo_especial === 'invisibilidade'){
+        combateAtual._invisivel_hits = (combateAtual._invisivel_hits || 0);
+        if(forçaJogador > forçaInimigo){
+          // dano fixo 3 (não pode defender)
+          addLog(`<span class="log-damage">✓ Acertou invisível! Dano: 3 pontos.</span>`);
+          if(aplicarDanoCausado(3)) verificarAtaqueExtra();
+        } else if(forçaInimigo > forçaJogador){
+          // joga 1 dado: ímpar = dano real; 2/4 = 1 ponto; 6 = evitou
+          const dParidade = rollDie();
+          let danoRec = 0;
+          if(dParidade % 2 !== 0){ danoRec = 2; addLog(`<span class="log-damage">✗ Ferimento real! (dado: ${dParidade}) -2 Energia.</span>`); }
+          else if(dParidade === 6){ addLog(`<span class="log-success">✓ Você evitou o golpe! (dado: ${dParidade})</span>`); }
+          else { danoRec = 1; addLog(`<span class="log-damage">✗ Golpe parcial! (dado: ${dParidade}) -1 Energia.</span>`); }
+          if(danoRec > 0){
+            if(!aplicarDanoRecebido(danoRec)) return;
+          } else {
+            verificarAtaqueExtra();
+          }
+        } else {
+          addLog(`<span class="log-system">⟲ Empate!</span>`);
+          verificarAtaqueExtra();
+        }
+        return;
+      }
+
+      if(forçaJogador > forçaInimigo){
+        combateAtual.ferimentos_causados++;
+        // parar após N ferimentos causados
+        if(combateAtual.parar_apos_ferimento && combateAtual.ferimentos_causados >= combateAtual.parar_apos_ferimento){
+          addLog(`<span class="log-success">✓ Você causou o ferimento decisivo!</span>`);
+          setControlesCombate(false);
+          vitoria();
+          return;
+        }
+        addLog(`<span class="log-damage">✓ Você acertou! Dano base: ${REGRAS.combate.dano_base} pontos de Energia.</span>`);
+        // só propõe sorte se o inimigo SOBREVIVER ao dano base (senão o golpe já o mata)
+        if(personagem.sorteAtual > 0 && inimigoAtual().energia > REGRAS.combate.dano_base){
+          addLog(`<span class="log-system">Deseja testar a Sorte para tentar aumentar o dano causado?</span>`);
+          combateAtual.pendingLuck = 'causado';
+          setControlesCombate(false);
+        } else {
+          if(aplicarDanoCausado(REGRAS.combate.dano_base)) pós_rodada();
+        }
+      } else if(forçaInimigo > forçaJogador){
+        addLog(`<span class="log-damage">✗ ${m.nome} acertou! Dano base: ${REGRAS.combate.dano_base} pontos de Energia.</span>`);
+        // só propõe sorte se o jogador ainda estiver vivo
+        if(personagem.sorteAtual > 0 && personagem.energiaAtual > 0){
+          addLog(`<span class="log-system">Deseja testar a Sorte para tentar reduzir o dano recebido?</span>`);
+          combateAtual.pendingLuck = 'recebido';
+          setControlesCombate(false);
+        } else {
+          if(aplicarDanoRecebido(REGRAS.combate.dano_base)) pós_rodada();
+        }
+      } else {
+        addLog(`<span class="log-system">⟲ Empate! Ninguém sofre dano.</span>`);
+        atualizarExibicaoBatalha();
+        pós_rodada();
+      }
+    });
+  }
+
+  // Pós-rodada: verifica limite de rodadas e ataque extra
+  function pós_rodada(){
+    if(!combateAtual) return;
+
+    // desbloquear fuga após N rodadas (61, 143)
+    if(combateAtual.fuga_apos_rodadas > 0 && combateAtual.rodadas >= combateAtual.fuga_apos_rodadas){
+      const btnFugir = document.getElementById('btn-flee');
+      if(btnFugir.disabled){
+        btnFugir.disabled = false;
+        btnFugir.title = '';
+        addLog(`<span class="log-system">Você pode agora tentar Fugir.</span>`);
+      }
+    }
+
+    // limite de rodadas (86 — crocodilo): após N rodadas, oferecer pausa
+    if(combateAtual.max_rodadas && combateAtual.rodadas >= combateAtual.max_rodadas){
+      addLog(`<span class="log-system">Fim das ${combateAtual.max_rodadas} rodadas. Você pode continuar ou interromper.</span>`);
+      const opcoes = document.getElementById('opcoes');
+      opcoes.innerHTML = '';
+      const btnCont = document.createElement('div');
+      btnCont.className = 'choice-btn';
+      btnCont.textContent = 'Continuar lutando';
+      btnCont.addEventListener('click', () => {
+        combateAtual.max_rodadas = null;
+        opcoes.innerHTML = '';
+        setControlesCombate(true);
+      });
+      const btnPara = document.createElement('div');
+      btnPara.className = 'choice-btn';
+      btnPara.textContent = 'Interromper e seguir em frente';
+      btnPara.addEventListener('click', () => {
+        // se o jogador feriu o inimigo antes de interromper, registra o conhecimento
+        if(combateAtual.conhecimento_se_feriu && combateAtual.ferimentos_causados > 0
+           && !personagem.conhecimentos.includes(combateAtual.conhecimento_se_feriu)){
+          personagem.conhecimentos.push(combateAtual.conhecimento_se_feriu);
+        }
+        irPara(combateAtual.destino_parcial || combateAtual.vitoria_destino);
+      });
+      opcoes.appendChild(btnCont);
+      opcoes.appendChild(btnPara);
+      return;
+    }
+    verificarAtaqueExtra();
+  }
+
+  // Ataque secundário que pode ocorrer a cada rodada, independente do
+  // resultado do combate normal (ex: jato de fogo de um cão infernal).
+  // Rola 1 dado; se cair na faixa configurada, aplica dano extra (com
+  // chance de testar Sorte pra tentar evitá-lo, se permitido).
+  function verificarAtaqueExtra(){
+    const cfg = combateAtual && combateAtual.extraConfig;
+    if(!combateAtual || !cfg || !personagem.vivo){
+      if(combateAtual) setControlesCombate(true);
+      return;
+    }
+    const d = rollDie();
+    if(cfg.chance.includes(d)){
+      addLog(`<span class="log-enemy">${cfg.descricao || 'Ataque especial'}! (dado: ${d})</span>`);
+      if(cfg.permite_sorte && personagem.sorteAtual > 0 && personagem.energiaAtual > 0){
+        combateAtual.pendingLuck = 'extra';
+        addLog(`<span class="log-system">Deseja testar a Sorte contra isso?</span>`);
+        setControlesCombate(false);
+      } else {
+        if(aplicarDanoRecebido(cfg.dano)) setControlesCombate(true);
+      }
+    } else {
+      addLog(`<span class="log-system">Você escapa ileso do ${cfg.descricao || 'ataque especial'} (dado: ${d}).</span>`);
+      setControlesCombate(true);
+    }
+  }
+
+  // soma os modificadores de um dado tipo ('ataque', 'dano_causado', 'dano_recebido')
+  // para todos os itens que o jogador possui. Tabela vem de regras.modificadores_item (JSON).
+  function modificadorItens(tipo){
+    const tabela = REGRAS.modificadores_item || {};
+    let total = 0;
+    Object.keys(tabela).forEach(nomeItem => {
+      if(personagem.itens.includes(nomeItem) && typeof tabela[nomeItem][tipo] === 'number'){
+        total += tabela[nomeItem][tipo];
+      }
+    });
+    return total;
+  }
+
+  function aplicarDanoCausado(dano){
+    // modificador de dano causado por itens (ex.: espada +1, maldição -1), piso 0
+    dano = Math.max(0, dano + modificadorItens('dano_causado'));
+    const m = inimigoAtual();
+    m.energia = Math.max(0, m.energia - dano);
+    atualizarExibicaoBatalha();
+
+    if(m.energia <= 0){
+      addLog(`<span class="log-success">${m.nome} foi derrotado!</span>`);
+      // efeito ao derrotar ESTE monstro (ex.: bônus ao vencer o primeiro da fila)
+      if(m.efeito_ao_derrotar){
+        aplicarEfeitosImediatos({ alterar_atributos: m.efeito_ao_derrotar });
+        atualizarExibicaoPersonagem();
+      }
+      combateAtual.idx++;
+      if(combateAtual.idx < combateAtual.monstros.length){
+        addLog(`<span class="log-system">${inimigoAtual().nome} aparece!</span>`);
+        atualizarExibicaoBatalha();
+        return true; // combate continua com o próximo monstro
+      } else {
+        setControlesCombate(false);
+        vitoria();
+        return false; // combate encerrado (vitória)
+      }
+    }
+    return true;
+  }
+
+  function mostrarEscudoFx(sucesso){
+    const fx = document.getElementById('shield-fx');
+    if(!fx) return;
+    fx.classList.remove('sucesso','falha','show');
+    void fx.offsetWidth; // reinicia animação
+    fx.classList.add(sucesso ? 'sucesso' : 'falha', 'show');
+    setTimeout(() => fx.classList.remove('show'), 900);
+  }
+
+  function aplicarDanoRecebido(dano){
+    // Escudo circular de ferro (trecho 155): se o jogador tiver o item
+    // "Escudo de Ferro" no inventário, rola 1d6 — se der 6, reduz 1 ponto
+    // do dano (mínimo 0). Mecânica do próprio livro, literal.
+    const ITEM_ESCUDO = 'Escudo de Ferro';
+    if(personagem.itens.includes(ITEM_ESCUDO) && dano > 0){
+      const d = rollDie();
+      mostrarEscudoFx(d === 6);
+      if(d === 6){
+        const reducao = Math.min(1, dano);
+        dano = Math.max(0, dano - reducao);
+        addLog(`<span class="log-success">🛡 Escudo! (dado: 6) — dano reduzido em ${reducao} ponto${reducao > 1 ? 's' : ''}.</span>`);
+      } else {
+        addLog(`<span class="log-damage">🛡 Escudo falhou (dado: ${d}).</span>`);
+      }
+    }
+
+    // modificador de dano recebido por item (ex.: escudo genérico -1), piso 0
+    if(dano > 0){
+      dano = Math.max(0, dano + modificadorItens('dano_recebido'));
+    }
+
+    personagem.tomarDano(dano);
+
+    // conta 1 ferimento por golpe que efetivamente causa dano
+    if(combateAtual && dano > 0){
+      combateAtual.ferimentos_recebidos++;
+    }
+
+    // dano progressivo de habilidade (ex: trecho 24 — Monstro mágico)
+    if(combateAtual && combateAtual.habilidade_dano_progressivo && dano > 0){
+      const cfg = combateAtual.habilidade_dano_progressivo;
+      if(combateAtual.ferimentos_recebidos % cfg.a_cada === 0){
+        personagem.habilidadeAtual = Math.max(1, personagem.habilidadeAtual + cfg.valor);
+        addLog(`<span class="log-damage">⚡ Poder mágico! Habilidade reduzida para ${personagem.habilidadeAtual}.</span>`);
+        atualizarExibicaoPersonagem();
+      }
+    }
+
+    atualizarExibicaoBatalha();
+    if(!personagem.vivo){
+      setControlesCombate(false);
+      derrota();
+      return false;
+    }
+    // derrota_por_ferimentos: desfecho alternativo (ex.: paralisia/captura)
+    // ao atingir N ferimentos recebidos, sem que isso seja "morte".
+    if(combateAtual && combateAtual.derrota_por_ferimentos
+       && combateAtual.ferimentos_recebidos >= combateAtual.derrota_por_ferimentos.limite){
+      setControlesCombate(false);
+      const destino = combateAtual.derrota_por_ferimentos.destino;
+      addLog(`<span class="log-damage">${combateAtual.derrota_por_ferimentos.mensagem || 'Você foi derrotado!'}</span>`);
+      const cfgDpf = combateAtual.derrota_por_ferimentos;
+      combateAtual = null;
+      mostrarResultado(false, '✗ Derrotado!', cfgDpf.mensagem || 'Você foi vencido.', () => irPara(destino));
+      return false;
+    }
+    return true;
+  }
+
+  function testarSorteCombate(){
+    if(!combateAtual || !combateAtual.pendingLuck) return;
+    const teste = personagem.testarSorte();
+    if(!teste) return;
+
+    addLog(`<span class="log-player">Teste de Sorte: ${teste.dados} (Sorte restante: ${teste.sorteAtual})</span>`);
+
+    const tipoResolvido = combateAtual.pendingLuck;
+    let combateContinua = true;
+    if(tipoResolvido === 'causado'){
+      if(teste.sucesso){
+        addLog(`<span class="log-success">✓ Sortudo! Dano causado aumenta para 4 pontos!</span>`);
+        combateContinua = aplicarDanoCausado(REGRAS.combate.dano_base + REGRAS.combate.sorte_dano_bonus);
+      } else {
+        addLog(`<span class="log-damage">✗ Azarado! Dano causado diminui para 1 ponto!</span>`);
+        combateContinua = aplicarDanoCausado(REGRAS.combate.sorte_dano_reducao);
+      }
+    } else if(tipoResolvido === 'recebido'){
+      if(teste.sucesso){
+        addLog(`<span class="log-success">✓ Sortudo! Dano recebido reduz para 1 ponto!</span>`);
+        combateContinua = aplicarDanoRecebido(REGRAS.combate.sorte_dano_recebido_favoravel);
+      } else {
+        addLog(`<span class="log-damage">✗ Azarado! Dano recebido aumenta para 3 pontos!</span>`);
+        combateContinua = aplicarDanoRecebido(REGRAS.combate.sorte_dano_recebido_agravado);
+      }
+    } else if(tipoResolvido === 'extra'){
+      if(teste.sucesso){
+        addLog(`<span class="log-success">✓ Sortudo! Você evita o ataque especial!</span>`);
+        combateContinua = true;
+      } else {
+        addLog(`<span class="log-damage">✗ Azarado! O ataque especial o atinge!</span>`);
+        combateContinua = aplicarDanoRecebido(combateAtual.extraConfig.dano);
+      }
+    } else if(tipoResolvido === 'fuga'){
+      if(teste.sucesso){
+        addLog(`<span class="log-success">✓ Sortudo! O dano da fuga reduz para 1 ponto!</span>`);
+        personagem.tomarDano(REGRAS.combate.sorte_dano_recebido_favoravel - REGRAS.combate.dano_fuga);
+        atualizarExibicaoBatalha();
+      } else {
+        addLog(`<span class="log-damage">✗ Azarado! O dano da fuga aumenta para 3 pontos!</span>`);
+        personagem.tomarDano(REGRAS.combate.sorte_dano_recebido_agravado - REGRAS.combate.dano_fuga);
+        atualizarExibicaoBatalha();
+      }
+      if(!personagem.vivo){ derrota(); return; }
+      const dest = combateAtual._fuga_destino_pendente;
+      document.getElementById('battle-player-luck').textContent = personagem.sorteAtual;
+      if(combateAtual) combateAtual.pendingLuck = null;
+      addLog(`<span class="log-system">Você escapou do combate!</span>`);
+      setTimeout(() => irPara(dest), 800);
+      return;
+    }
+
+    document.getElementById('battle-player-luck').textContent = personagem.sorteAtual;
+    if(combateAtual) combateAtual.pendingLuck = null;
+    if(combateContinua){
+      if(tipoResolvido === 'extra'){
+        setControlesCombate(true);
+      } else {
+        pós_rodada();
+      }
+    }
+  }
+
+  function continuarSemSorte(){
+    if(!combateAtual || !combateAtual.pendingLuck) return;
+    const tipoResolvido = combateAtual.pendingLuck;
+    let combateContinua;
+    if(tipoResolvido === 'causado'){
+      combateContinua = aplicarDanoCausado(REGRAS.combate.dano_base);
+    } else if(tipoResolvido === 'recebido'){
+      combateContinua = aplicarDanoRecebido(REGRAS.combate.dano_base);
+    } else if(tipoResolvido === 'extra'){
+      combateContinua = aplicarDanoRecebido(combateAtual.extraConfig.dano);
+    } else if(tipoResolvido === 'fuga'){
+      // não testou sorte — aceita o dano original e escapa
+      const dest = combateAtual._fuga_destino_pendente;
+      if(combateAtual) combateAtual.pendingLuck = null;
+      addLog(`<span class="log-system">Você escapou do combate!</span>`);
+      setTimeout(() => irPara(dest), 800);
+      return;
+    }
+    if(combateAtual) combateAtual.pendingLuck = null;
+    if(combateContinua){
+      if(tipoResolvido === 'extra'){
+        setControlesCombate(true);
+      } else {
+        pós_rodada();
+      }
+    }
+  }
+
+  function fugir(){
+    const dano = REGRAS.combate.dano_fuga;
+    const destino = combateAtual.fuga_destino;
+    setControlesCombate(false);
+    personagem.tomarDano(dano);
+    addLog(`<span class="log-damage">Você corre! ${inimigoAtual().nome} acerta um golpe: -${dano} Energia</span>`);
+
+    if(combateAtual.fuga_efeito){
+      aplicarEfeitosImediatos({ alterar_atributos: combateAtual.fuga_efeito.alterar_atributos, provisao_delta: combateAtual.fuga_efeito.provisao_delta });
+      if(combateAtual.fuga_efeito.provisao_delta){
+        addLog(`<span class="log-damage">Você perdeu ${Math.abs(combateAtual.fuga_efeito.provisao_delta)} provisão ao escapar.</span>`);
+      }
+      atualizarExibicaoPersonagem();
+    }
+
+    if(!personagem.vivo){ derrota(); return; }
+
+    atualizarExibicaoBatalha();
+
+    // Regra oficial: pode usar Sorte no ferimento da fuga
+    if(personagem.sorteAtual > 0){
+      addLog(`<span class="log-system">Deseja testar a Sorte para tentar reduzir o dano da fuga?</span>`);
+      combateAtual.pendingLuck = 'fuga';
+      combateAtual._fuga_destino_pendente = destino;
+      setControlesCombate(false);
+      document.getElementById('luck-decision').style.display = 'flex';
+      document.getElementById('combat-main-actions').style.display = 'none';
+    } else {
+      addLog(`<span class="log-system">Você escapou do combate!</span>`);
+      setTimeout(() => irPara(destino), 800);
+    }
+  }
+
+  function vitoria(){
+    addLog(`<span class="log-success">✓ Combate vencido!</span>`);
+    // registra o monstro como morto (salas que ficam vazias na revisita)
+    if(combateAtual.id_monstro && !personagem.monstrosMortos.includes(combateAtual.id_monstro)){
+      personagem.monstrosMortos.push(combateAtual.id_monstro);
+    }
+    const destino = combateAtual.vitoria_destino;
+    const lista = combateAtual.monstros || [];
+    const alvo = lista[combateAtual.idx] || lista[lista.length - 1];
+    const nomeInimigo = (alvo && alvo.nome) ? alvo.nome : 'Adversário';
+    mostrarResultado(true, '⚔ Adversário derrotado!', `${nomeInimigo} foi vencido!`, () => mostrarAvancoPosVitoria(destino));
+  }
+
+  function derrota(){
+    document.getElementById('modal-title').textContent = `${personagem.nome} caiu em combate...`;
+    document.getElementById('modal-message').textContent = `Sua aventura terminou com honra. Você foi vencido por ${inimigoAtual().nome}.`;
+    document.getElementById('game-over-modal').classList.add('active');
+  }
+
+  // ==================================================
+  // EVENT LISTENERS - CRIAÇÃO
+  // ==================================================
+  document.getElementById('roll-habilidade').addEventListener('click', function(){
+    const btn = this;
+    if(personagem.rolled.habilidade){ btn.textContent = '⚔ JÁ ROLADO'; btn.disabled = true; return; }
+    btn.disabled = true;
+    const cfg = REGRAS.atributos.habilidade;
+    rolarDados(cfg.dados, 'Rolando Habilidade', cfg.dados > 1, (vals) => {
+      const soma = vals.reduce((s,v)=>s+v,0);
+      const total = soma + cfg.bonus;
+      personagem.habilidadeBase  = total;
+      personagem.habilidadeAtual = total;
+      personagem.rolled.habilidade = true;
+      btn.textContent = total;
+      btn.classList.add('rolled');
+      const formula = vals.join(' + ') + ` + ${cfg.bonus} = ${total}`;
+      document.getElementById('formula-habilidade').innerHTML = `Resultado: <span style="font-weight:bold;">${formula}</span>`;
+      atualizarDica();
+    });
+  });
+
+  document.getElementById('roll-energia').addEventListener('click', function(){
+    const btn = this;
+    if(personagem.rolled.energia){ btn.textContent = '❤ JÁ ROLADO'; btn.disabled = true; return; }
+    btn.disabled = true;
+    const cfg = REGRAS.atributos.energia;
+    rolarDados(cfg.dados, 'Rolando Energia', cfg.dados > 1, (vals) => {
+      const soma = vals.reduce((s,v)=>s+v,0);
+      const total = soma + cfg.bonus;
+      personagem.energiaMax    = total;
+      personagem.energiaAtual  = total;
+      personagem.rolled.energia = true;
+      btn.textContent = total;
+      btn.classList.add('rolled');
+      const formula = vals.join(' + ') + ` + ${cfg.bonus} = ${total}`;
+      document.getElementById('formula-energia').innerHTML = `Resultado: <span style="font-weight:bold;">${formula}</span>`;
+      atualizarDica();
+    });
+  });
+
+  document.getElementById('roll-sorte').addEventListener('click', function(){
+    const btn = this;
+    if(personagem.rolled.sorte){ btn.textContent = '☆ JÁ ROLADO'; btn.disabled = true; return; }
+    btn.disabled = true;
+    const cfg = REGRAS.atributos.sorte;
+    rolarDados(cfg.dados, 'Rolando Sorte', cfg.dados > 1, (vals) => {
+      const soma = vals.reduce((s,v)=>s+v,0);
+      const total = soma + cfg.bonus;
+      personagem.sorteMax    = total;
+      personagem.sorteAtual  = total;
+      personagem.rolled.sorte = true;
+      btn.textContent = total;
+      btn.classList.add('rolled');
+      const formula = vals.join(' + ') + ` + ${cfg.bonus} = ${total}`;
+      document.getElementById('formula-sorte').innerHTML = `Resultado: <span style="font-weight:bold;">${formula}</span>`;
+      atualizarDica();
+    });
+  });
+
+  document.getElementById('char-name').addEventListener('input', function(){
+    personagem.nome = this.value.trim();
+    atualizarDica();
+  });
+
+  // ==================================================
+  // TELA DE MAGIA — seleção de encantos (livros com meta.magia)
+  // Fluxo: após "Criar Personagem" e carregar o livro, se houver
+  // meta.magia, exibimos esta tela antes de irPara(inicio).
+  // ==================================================
+  let _magiaRolada = false;
+
+  function distribuidosTotal(){
+    return Object.values(personagem.feiticos).reduce((s,q)=>s+q, 0);
+  }
+
+  function renderTelaMagia(){
+    const magia = livroMeta && livroMeta.magia;
+    if(!magia) return false;
+
+    _magiaRolada = false;
+    personagem.feiticos = {};
+    personagem.magiaMax = null;
+
+    const rollBtn = document.getElementById('roll-magia');
+    const formula = document.getElementById('formula-magia');
+    const confirmar = document.getElementById('magia-confirmar');
+    const contador = document.getElementById('magia-contador');
+    const lista = document.getElementById('feiticos-list');
+
+    rollBtn.disabled = false;
+    rollBtn.classList.remove('rolled');
+    rollBtn.textContent = 'ROLAR';
+    formula.textContent = 'Aguardando rolagem...';
+    confirmar.disabled = true;
+    contador.textContent = '';
+    lista.innerHTML = '';
+
+    function pintarContador(){
+      const total = personagem.magiaMax || 0;
+      const usados = distribuidosTotal();
+      const restam = total - usados;
+      contador.innerHTML = `Encantos escolhidos: <strong>${usados}/${total}</strong>` +
+        (restam > 0 ? ` — faltam ${restam}` : ' — completo ✓');
+      confirmar.disabled = !(_magiaRolada && usados === total && total > 0);
+    }
+
+    function pintarLista(){
+      lista.innerHTML = '';
+      const total = personagem.magiaMax || 0;
+      const podeMais = distribuidosTotal() < total;
+      (magia.feiticos || []).forEach(f => {
+        const qtd = personagem.feiticos[f.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'item-card' + (qtd > 0 ? ' selected' : '');
+        card.style.cursor = 'default';
+        card.innerHTML = `
+          <div class="item-icon">${f.icon || '✨'}</div>
+          <div class="item-body">
+            <div class="item-name">${f.name}</div>
+            <div class="item-desc">${f.desc || ''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;align-self:center;">
+            <button class="btn btn-secondary btn-fmenos" style="padding:6px 12px;" ${qtd<=0?'disabled':''}>−</button>
+            <span style="font-family:'Cinzel Decorative',serif;font-size:20px;min-width:24px;text-align:center;">${qtd}</span>
+            <button class="btn btn-secondary btn-fmais" style="padding:6px 12px;" ${(!_magiaRolada || !podeMais)?'disabled':''}>+</button>
+          </div>`;
+        card.querySelector('.btn-fmais').addEventListener('click', () => {
+          if(!_magiaRolada) return;
+          if(distribuidosTotal() < (personagem.magiaMax||0)){
+            personagem.feiticos[f.id] = (personagem.feiticos[f.id]||0) + 1;
+            pintarLista(); pintarContador();
+          }
+        });
+        card.querySelector('.btn-fmenos').addEventListener('click', () => {
+          if((personagem.feiticos[f.id]||0) > 0){
+            personagem.feiticos[f.id]--;
+            if(personagem.feiticos[f.id] === 0) delete personagem.feiticos[f.id];
+            pintarLista(); pintarContador();
+          }
+        });
+        lista.appendChild(card);
+      });
+    }
+
+    rollBtn.addEventListener('click', function rolar(){
+      if(_magiaRolada) return;
+      const cfg = magia.atributo || { dados: 2, bonus: 6 };
+      rolarDados(cfg.dados, 'Índice de Magia', cfg.dados > 1, (valores) => {
+        const soma = valores.reduce((s,v)=>s+v,0) + (cfg.bonus||0);
+        personagem.magiaMax = soma;
+        _magiaRolada = true;
+        formula.innerHTML = `${valores.join(' + ')} + ${cfg.bonus} = <strong>${soma}</strong> encantos`;
+        rollBtn.disabled = true;
+        rollBtn.classList.add('rolled');
+        rollBtn.textContent = String(soma);
+        pintarLista(); pintarContador();
+      });
+    }, { once: true });
+
+    pintarLista();
+    pintarContador();
+    return true;
+  }
+
+  // confirmar seleção de encantos → inicia a aventura
+  document.getElementById('magia-confirmar').addEventListener('click', () => {
+    const total = personagem.magiaMax || 0;
+    if(distribuidosTotal() !== total || total <= 0){
+      document.getElementById('magia-hint').textContent = '⚠ Distribua todos os encantos.';
+      document.getElementById('magia-hint').style.color = '#c4622f';
+      return;
+    }
+    atualizarExibicaoPersonagem();
+    exibirTela('story-screen');
+    irPara((livroMeta && livroMeta.trecho_inicial) || 1);
+  });
+
+
+  document.getElementById('seal-btn').addEventListener('click', async () => {
+    const nomeDigitado = document.getElementById('char-name').value.trim();
+    personagem.nome = nomeDigitado;
+
+    if(!personagem.pronto){
+      document.getElementById('seal-hint').textContent = '⚠ Verifique os requisitos.';
+      document.getElementById('seal-hint').style.color = '#c4622f';
+      return;
+    }
+
+    const sealBtn = document.getElementById('seal-btn');
+    sealBtn.disabled = true;
+    document.getElementById('seal-hint').style.color = '';
+    document.getElementById('seal-hint').textContent = 'Carregando aventura...';
+
+    const ok = await livroCarregado;
+
+    if(!ok || !STORY){
+      document.getElementById('seal-hint').textContent = '⚠ Não foi possível carregar esta aventura. Verifique se o site está sendo servido por um servidor web (não abra o arquivo diretamente).';
+      document.getElementById('seal-hint').style.color = '#c4622f';
+      sealBtn.disabled = false;
+      return;
+    }
+
+    // aplica valores que dependem de REGRAS (só resolvidas após fetch do livro)
+    personagem.ouro = REGRAS.ouro.inicial;
+    personagem.provisoes = REGRAS.provisoes.inicial;
+
+    heroSpriteIdx = Math.floor(Math.random() * HERO_SPRITES.length);
+
+    // Livro com sistema de magia? Passa pela tela de escolha de encantos antes.
+    if(livroMeta && livroMeta.magia){
+      exibirTela('magia-screen');
+      renderTelaMagia();
+      return;
+    }
+
+    atualizarExibicaoPersonagem();
+    exibirTela('story-screen');
+    irPara((livroMeta && livroMeta.trecho_inicial) || 1);
+  });
+
+  // ==================================================
+  // EVENT LISTENERS - INTRODUÇÃO / REGRAS
+  // ==================================================
+  document.getElementById('btn-goto-creation').addEventListener('click', () => {
+    exibirTela('creation-screen');
+  });
+  document.getElementById('btn-open-rules').addEventListener('click', () => {
+    document.getElementById('rules-modal').classList.add('active');
+  });
+  document.getElementById('btn-close-rules').addEventListener('click', () => {
+    document.getElementById('rules-modal').classList.remove('active');
+  });
+
+  document.getElementById('btn-open-diario').addEventListener('click', () => {
+    const conteudo = document.getElementById('diario-conteudo');
+    if(historico.length === 0){
+      conteudo.innerHTML = '<p style="color:var(--text-dim);font-style:italic;">Nenhum trecho visitado ainda.</p>';
+    } else {
+      conteudo.innerHTML = historico.map((h, i) => `
+        <div class="diario-entrada">
+          <div class="diario-num">⬩ Parágrafo ${/^\d+$/.test(String(h.num)) ? h.num : '—'} &nbsp;·&nbsp; Entrada ${i + 1}</div>
+          <div class="diario-texto">${h.texto}</div>
+        </div>
+      `).join('');
+      // rola para o final (último trecho visitado)
+      setTimeout(() => conteudo.scrollTop = conteudo.scrollHeight, 50);
+    }
+    document.getElementById('diario-modal').classList.add('active');
+  });
+
+  document.getElementById('btn-close-diario').addEventListener('click', () => {
+    document.getElementById('diario-modal').classList.remove('active');
+  });
+
+  // ==================================================
+  // EVENT LISTENERS - COMBATE (genérico)
+  // ==================================================
+  document.getElementById('btn-attack').addEventListener('click', atacarInimigo);
+  document.getElementById('btn-test-luck').addEventListener('click', testarSorteCombate);
+  document.getElementById('btn-skip-luck').addEventListener('click', continuarSemSorte);
+  document.getElementById('btn-flee').addEventListener('click', fugir);
+
+  // ==================================================
+  // INICIALIZAR
+  // ==================================================
+  renderEquipment();
+  renderPotions();
+  atualizarDica();
+</script>
+
+<!-- ===== FX ESCUDO DE FERRO ===== -->
+<div id="shield-fx"><div class="shield-aura"></div><div class="shield-emoji">🛡️</div></div>
+
+<!-- ===== FICHA DESLIZANTE (preenchida via JS com o inventário existente) ===== -->
+<div id="sheet-backdrop"></div>
+<div id="char-sheet">
+  <div class="sheet-handle"></div>
+  <h2 class="sheet-title">⬩ Ficha do Aventureiro ⬩</h2>
+  <div id="char-sheet-body"></div>
+</div>
+
+<!-- ===== RODAPÉ COM ÍCONES DE MENU ===== -->
+<div id="app-footer">
+  <div class="footer-inner">
+    <button class="footer-btn" id="foot-ficha"><span class="footer-ico">🎒</span><span>Ficha</span></button>
+    <button class="footer-btn" id="foot-diario"><span class="footer-ico">📖</span><span>Diário</span></button>
+    <button class="footer-btn" id="foot-regras"><span class="footer-ico">📜</span><span>Regras</span></button>
+    <button class="footer-btn em-construcao" id="foot-salvos"><span class="footer-ico">💾</span><span>Salvos</span></button>
+    <button class="footer-btn em-construcao" id="foot-mapas"><span class="footer-ico">🗺️</span><span>Mapas</span></button>
+  </div>
+</div>
+
+<!-- ===== MODAL "EM CONSTRUÇÃO" ===== -->
+<div id="wip-modal" class="modal">
+  <div class="modal-content" style="max-width:420px;">
+    <h2 id="wip-title" style="margin-top:0;">Em construção</h2>
+    <p id="wip-msg" style="color:var(--text-dim);">Este recurso ainda está sendo forjado. Volte em breve!</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="wip-close">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // move o painel de inventário existente para dentro da ficha deslizante
+  const invPanel = document.getElementById('inventory-panel-story');
+  const header = document.querySelector('#story-screen .char-header');
+  const body = document.getElementById('char-sheet-body');
+  if(header) body.appendChild(header);
+  if(invPanel){ invPanel.style.display='block'; invPanel.style.marginBottom='0'; body.appendChild(invPanel); }
+
+  const sheet = document.getElementById('char-sheet');
+  const backdrop = document.getElementById('sheet-backdrop');
+  function abrirFicha(){ atualizarExibicaoPersonagem(); backdrop.classList.add('open'); sheet.classList.add('open'); }
+  function fecharFicha(){ backdrop.classList.remove('open'); sheet.classList.remove('open'); }
+  backdrop.addEventListener('click', fecharFicha);
+  document.querySelector('#char-sheet .sheet-handle').addEventListener('click', fecharFicha);
+
+  // WIP modal
+  const wip = document.getElementById('wip-modal');
+  function mostrarWIP(titulo, msg){
+    document.getElementById('wip-title').textContent = titulo;
+    document.getElementById('wip-msg').textContent = msg;
+    const acts = wip.querySelector('.modal-actions');
+    acts.innerHTML = '<button class="btn btn-primary" id="wip-close">Entendido</button>';
+    acts.querySelector('#wip-close').addEventListener('click', () => wip.classList.remove('active'));
+    wip.classList.add('active');
+  }
+  document.getElementById('wip-close').addEventListener('click', () => wip.classList.remove('active'));
+
+  // ligações do rodapé
+  document.getElementById('foot-ficha').addEventListener('click', abrirFicha);
+  document.getElementById('foot-diario').addEventListener('click', () => document.getElementById('btn-open-diario').click());
+  document.getElementById('foot-regras').addEventListener('click', () => {
+    const r=document.getElementById('rules-modal'); if(r) r.classList.add('active');
+  });
+  document.getElementById('foot-salvos').addEventListener('click', () => {
+    if(typeof temSaveSalvo === 'function' && temSaveSalvo()){
+      document.getElementById('wip-title').textContent = '💾 Jogo Salvo';
+      document.getElementById('wip-msg').textContent = 'Seu progresso é salvo automaticamente a cada parágrafo. Deseja continuar a partir do último ponto salvo?';
+      const wip = document.getElementById('wip-modal');
+      const acts = wip.querySelector('.modal-actions');
+      acts.innerHTML = '';
+      const bCont = document.createElement('button'); bCont.className='btn btn-primary'; bCont.textContent='Continuar';
+      bCont.addEventListener('click', () => { wip.classList.remove('active'); carregarJogo(); });
+      const bDel = document.createElement('button'); bDel.className='btn btn-secondary'; bDel.textContent='Apagar save';
+      bDel.addEventListener('click', () => { apagarSave(); wip.classList.remove('active'); });
+      const bClose = document.createElement('button'); bClose.className='btn btn-secondary'; bClose.textContent='Fechar';
+      bClose.addEventListener('click', () => wip.classList.remove('active'));
+      acts.appendChild(bCont); acts.appendChild(bDel); acts.appendChild(bClose);
+      wip.classList.add('active');
+    } else {
+      mostrarWIP('💾 Jogos Salvos', 'Ainda não há progresso salvo. O jogo salva automaticamente a cada parágrafo.');
+    }
+  });
+  document.getElementById('foot-mapas').addEventListener('click', () => mostrarWIP('🗺️ Mapas e Rotas', 'O mapa da Montanha de Fogo e o registro de rotas estão em construção.'));
+
+  // mostra o rodapé apenas na tela de história
+  const footer = document.getElementById('app-footer');
+  const _exibir = window.exibirTela;
+  if(typeof _exibir === 'function'){
+    window.exibirTela = function(screen){
+      _exibir(screen);
+      footer.style.display = (screen === 'story-screen') ? 'block' : 'none';
+      if(screen !== 'story-screen') fecharFicha();
+    };
+  }
+  // caso já esteja na story ao carregar
+  if(document.getElementById('story-screen').classList.contains('active')) footer.style.display='block';
+
+  // esconde os botões antigos redundantes (agora no rodapé)
+  const old1=document.getElementById('btn-toggle-inventory'); if(old1) old1.style.display='none';
+  const old2=document.getElementById('btn-open-diario'); if(old2) old2.style.display='none';
+
+  // (Removido: upload manual de livro em JSON pela tela inicial. Os livros são
+  // carregados exclusivamente pelo catálogo em livros/manifesto.json.)
+
+  // ===== Registro do Service Worker (PWA / offline) =====
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => {
+        console.warn('Service Worker não registrado:', err);
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

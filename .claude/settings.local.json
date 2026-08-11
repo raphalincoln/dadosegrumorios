@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/rlmreis/Desktop/**)",
+      "Read(//c/Users/rlmreis/**)",
+      "Bash(python -c ' *)",
+      "Bash(cp \"/c/Users/rlmreis/Downloads/cidadela-do-caos.json\" \"livros/cidadela-do-caos.json\")",
+      "Bash(cp \"jogo-aventureiro.html\" \"jogo-aventureiro.html.bak-$\\(date +%Y%m%d-%H%M%S\\)\")",
+      "Bash(cp \"/c/Users/rlmreis/Downloads/jogo-aventureiro_2.html\" \"jogo-aventureiro.html\")",
+      "Bash(python -c \"import docx; print\\('ok'\\)\")",
+      "Bash(python3 -c ' *)"
+    ]
+  }
+}
