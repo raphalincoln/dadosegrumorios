@@ -2425,20 +2425,35 @@
     return false;
   }
 
-  // Renderiza as escolhas de saída do trecho (mesma lógica visual da narrativa),
-  // opcionalmente só depois que o jogo permite sair.
+  // Renderiza as escolhas de saída do trecho, só depois que o jogo permite sair.
+  // Reaproveita renderListaEscolhas (requer_item/feitico/ouro, consome_feitico
+  // etc.) em vez de navegar direto — senão escolhas como "Fugir com Encanto da
+  // Ilusão" (§365) apareceriam clicáveis mesmo sem o jogador ter o encanto.
   function _renderSaidasJogo(node, habilitado){
     const opcoes = document.getElementById('opcoes');
-    // remove saídas antigas para não duplicar
-    opcoes.querySelectorAll('.choice-btn.saida-jogo').forEach(e => e.remove());
-    (node.escolhas || []).forEach(esc => {
-      const btn = document.createElement('div');
-      btn.className = 'choice-btn saida-jogo' + (habilitado ? '' : ' choice-inativo');
-      btn.textContent = esc.texto;
-      if(habilitado){
-        btn.addEventListener('click', () => irPara(esc.destino));
-      }
-      opcoes.appendChild(btn);
+    let wrap = opcoes.querySelector('.saida-jogo-wrap');
+    if(!wrap){
+      wrap = document.createElement('div');
+      wrap.className = 'saida-jogo-wrap';
+      opcoes.appendChild(wrap);
+    }
+    wrap.innerHTML = '';
+    if(!habilitado){
+      (node.escolhas || []).forEach(esc => {
+        const btn = document.createElement('div');
+        btn.className = 'choice-btn choice-inativo';
+        btn.textContent = esc.texto;
+        wrap.appendChild(btn);
+      });
+      return;
+    }
+    const opcoesOriginal = document.getElementById('opcoes');
+    // renderListaEscolhas usa document.getElementById('opcoes') internamente —
+    // troca temporariamente o alvo criando as escolhas direto dentro do wrap.
+    const antigos = new Set(Array.from(opcoesOriginal.children));
+    renderListaEscolhas(node.escolhas || []);
+    Array.from(opcoesOriginal.children).forEach(el => {
+      if(!antigos.has(el) && el !== wrap) wrap.appendChild(el);
     });
   }
 
@@ -2542,6 +2557,7 @@
   function jogoPedrasMagicas(node, cfg){
     const opcoes = document.getElementById('opcoes');
     const premio = cfg.premio_vitoria || 36;
+    const custoEntrada = cfg.custo_entrada || 0;
     const efDerrota = cfg.efeito_derrota || { habilidade_atual: -2, energia_atual: -4 };
     let jogou = false;
 
@@ -2583,8 +2599,20 @@
 
     const jogar = document.createElement('button');
     jogar.className = 'btn btn-primary';
-    jogar.textContent = '💥 Entrar na roda';
+    jogar.textContent = custoEntrada ? `💥 Entrar na roda (${custoEntrada} Peças de Ouro)` : '💥 Entrar na roda';
+    function atualizarBotaoJogar(){
+      const temOuro = personagem.ouro >= custoEntrada;
+      jogar.disabled = !temOuro;
+      jogar.title = temOuro ? '' : `Você precisa de ${custoEntrada} Peças de Ouro para entrar.`;
+    }
+    atualizarBotaoJogar();
     jogar.addEventListener('click', () => {
+      if(personagem.ouro < custoEntrada){ notificar('⚠', `Você precisa de ${custoEntrada} Peças de Ouro`); return; }
+      if(custoEntrada){
+        personagem.ouro -= custoEntrada;
+        notificar('💸', `-${custoEntrada} Peças de Ouro (entrada)`);
+        atualizarExibicaoPersonagem();
+      }
       const res = simular();
       jogou = true;
       if(res.vitoria){
@@ -2592,7 +2620,7 @@
         notificar('💰', `+${premio} Peças de Ouro`);
         atualizarExibicaoPersonagem();
         mostrarResultado(true, '✓ Você sobreviveu!', `A pedra explodiu com outro. Você leva ${premio} Peças de Ouro.`,
-          () => { palco.textContent='Jogar de novo?'; _renderSaidasJogo(node, true); });
+          () => { palco.textContent='Jogar de novo?'; atualizarBotaoJogar(); _renderSaidasJogo(node, true); });
       } else {
         if(efDerrota.habilidade_atual) personagem.habilidadeAtual = clamp(personagem.habilidadeAtual + efDerrota.habilidade_atual, personagem.habilidadeBase);
         if(efDerrota.energia_atual) personagem.energiaAtual = clamp(personagem.energiaAtual + efDerrota.energia_atual, personagem.energiaMax);
@@ -2604,7 +2632,7 @@
           return;
         }
         mostrarResultado(false, '✗ A pedra explodiu!', 'Você perde 2 de Habilidade e 4 de Energia.',
-          () => { palco.textContent='Tentar de novo?'; _renderSaidasJogo(node, true); });
+          () => { palco.textContent='Tentar de novo?'; atualizarBotaoJogar(); _renderSaidasJogo(node, true); });
       }
     });
     painel.appendChild(jogar);
@@ -2669,6 +2697,65 @@
     });
     painel.appendChild(jogar);
 
+    // Prêmio "N Encantos extras" (§365): deixa escolher de verdade entre os
+    // feitiços do livro, distribuindo N pontos entre eles (com repetição,
+    // igual à criação de personagem) — não é só um aviso, credita mesmo.
+    function escolherEncantosExtras(qtd, aoConcluir){
+      const listaFeiticos = livroMeta.magia.feiticos || [];
+      const escolhidos = {};
+      let restantes = qtd;
+      painel.innerHTML = '';
+      const titulo = document.createElement('p');
+      titulo.className = 'hint-text';
+      painel.appendChild(titulo);
+      const lista = document.createElement('div');
+      lista.style.cssText = 'display:flex;flex-direction:column;gap:6px;';
+      painel.appendChild(lista);
+      const btnConfirmar = document.createElement('button');
+      btnConfirmar.className = 'btn btn-primary';
+      btnConfirmar.style.marginTop = '10px';
+      btnConfirmar.disabled = true;
+
+      function pintar(){
+        titulo.textContent = `Escolha ${qtd} Encanto${qtd>1?'s':''} extra${qtd>1?'s':''} (restam ${restantes}):`;
+        lista.innerHTML = '';
+        listaFeiticos.forEach(f => {
+          const qtdAtual = escolhidos[f.id] || 0;
+          const row = document.createElement('div');
+          row.className = 'provision-row';
+          row.innerHTML = `
+            <div class="provision-info">
+              <div class="item-name">${f.icon || '✨'} ${f.name}</div>
+            </div>
+            <button class="btn" data-acao="menos" ${qtdAtual<=0?'disabled':''}>−</button>
+            <div class="provision-qty">${qtdAtual}</div>
+            <button class="btn" data-acao="mais" ${restantes<=0?'disabled':''}>+</button>
+          `;
+          row.querySelector('[data-acao="menos"]').addEventListener('click', () => {
+            if(qtdAtual>0){ escolhidos[f.id] = qtdAtual-1; restantes++; pintar(); }
+          });
+          row.querySelector('[data-acao="mais"]').addEventListener('click', () => {
+            if(restantes>0){ escolhidos[f.id] = qtdAtual+1; restantes--; pintar(); }
+          });
+          lista.appendChild(row);
+        });
+        btnConfirmar.textContent = restantes === 0 ? 'Confirmar' : `Distribua os ${restantes} restante${restantes>1?'s':''}`;
+        btnConfirmar.disabled = restantes !== 0;
+      }
+      btnConfirmar.addEventListener('click', () => {
+        Object.keys(escolhidos).forEach(id => {
+          if(escolhidos[id] > 0){
+            personagem.feiticos[id] = (personagem.feiticos[id] || 0) + escolhidos[id];
+          }
+        });
+        notificar('✨', `${qtd} Encanto${qtd>1?'s':''} extra${qtd>1?'s':''} adicionado${qtd>1?'s':''}`);
+        atualizarExibicaoPersonagem();
+        aoConcluir();
+      });
+      pintar();
+      painel.appendChild(btnConfirmar);
+    }
+
     function oferecerPremios(){
       painel.innerHTML = '';
       const t = document.createElement('p'); t.className='hint-text'; t.textContent='Escolha seu prêmio:';
@@ -2682,10 +2769,15 @@
           const ef = p.efeito || {};
           if(ef.ouro){ personagem.ouro += ef.ouro; notificar('💰', `+${ef.ouro} Peças de Ouro`); }
           if(ef.item){ if(!personagem.itens.includes(ef.item)){ personagem.itens.push(ef.item); notificar('🎒', `Item: ${ef.item}`); } }
-          if(ef.encantos_extras){
-            // se houver sistema de magia, credita; senão, vira conhecimento informativo
-            if(personagem.feiticos){ notificar('✨', `${ef.encantos_extras} encantos extras a escolher`); }
-            else notificar('✨', 'Encantos extras (requer sistema de magia)');
+          if(ef.encantos_extras && personagem.feiticos && livroMeta && livroMeta.magia){
+            atualizarExibicaoPersonagem();
+            escolherEncantosExtras(ef.encantos_extras, () => {
+              painel.innerHTML = `<p class="hint-text">Você recebe: ${p.name}.</p>`;
+              _renderSaidasJogo(node, true);
+            });
+            return;
+          } else if(ef.encantos_extras){
+            notificar('✨', 'Encantos extras (requer sistema de magia)');
           }
           atualizarExibicaoPersonagem();
           painel.innerHTML = `<p class="hint-text">Você recebe: ${p.name}.</p>`;
