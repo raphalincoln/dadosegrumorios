@@ -1543,7 +1543,7 @@
     const params = new URLSearchParams(location.search);
     const slug = params.get('livro') || 'feiticeiro-montanha-fogo';
     try {
-      const manifestoResp = await fetch('livros/manifesto.json');
+      const manifestoResp = await fetch('livros/manifesto.json', { cache: 'no-store' });
       if(!manifestoResp.ok){
         throw new Error(`livros/manifesto.json retornou HTTP ${manifestoResp.status} (verifique se o arquivo foi publicado nesse caminho exato).`);
       }
@@ -1553,7 +1553,7 @@
         console.error('Livro não encontrado ou indisponível:', slug);
         return false;
       }
-      const dadosResp = await fetch(livro.arquivo);
+      const dadosResp = await fetch(livro.arquivo, { cache: 'no-store' });
       if(!dadosResp.ok){
         throw new Error(`${livro.arquivo} retornou HTTP ${dadosResp.status} (verifique se o arquivo foi publicado nesse caminho exato).`);
       }
