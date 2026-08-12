@@ -1245,6 +1245,7 @@
     <div class="actions" id="combat-main-actions" style="margin-top:0;">
       <button id="btn-attack" class="btn btn-success">⚔ Atacar</button>
       <button id="btn-combat-spell" class="btn btn-secondary" style="display:none;">🪄 Usar Feitiço</button>
+      <button id="btn-combat-item" class="btn btn-secondary" style="display:none;">🗡 Usar Item</button>
       <button id="btn-flee" class="btn btn-secondary">🏃 Fugir</button>
     </div>
     <div id="luck-decision" class="actions" style="display:none;margin-top:0;">
@@ -1253,6 +1254,8 @@
     </div>
     <!-- lista de feitiços de combate disponíveis (§73/§246/§275) -->
     <div id="combat-spell-list" class="actions" style="display:none;margin-top:0;flex-direction:column;gap:6px;"></div>
+    <!-- lista de itens de combate consumíveis disponíveis (§15 — Adaga de Arremesso) -->
+    <div id="combat-item-list" class="actions" style="display:none;margin-top:0;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
@@ -1594,6 +1597,9 @@
       this.ouro = REGRAS.ouro.inicial;
       this.itens = [];
       this.itensPerdidos = []; // mantidos na lista mas exibidos com tachado
+      this.itensUsos = {}; // itens com usos limitados (ex.: Poção de Magik: 2 usos) — { "Nome do Item": restante }
+      this.magiaBloqueadaProxima = false; // estado_temporario (Fruta do Silêncio, §313)
+      this.ultimoFeiticoConsumido = null; // p/ Poção de Magik "desfazer" o último encanto usado
       this.conhecimentos = []; // informações/feitiços aprendidos durante a aventura
       this.monstrosMortos = []; // ids de monstros já derrotados (para salas que ficam vazias na revisita)
       this.pocao = null;
@@ -1914,7 +1920,10 @@
     }
 
     const itemsContainer = document.getElementById('items-container');
-    const ativos = personagem.itens.map(i => `<div>• ${i}</div>`);
+    const ativos = personagem.itens.map(i => {
+      const usos = personagem.itensUsos && personagem.itensUsos[i];
+      return `<div>• ${i}${usos ? ` (${usos} uso${usos>1?'s':''})` : ''}</div>`;
+    });
     const perdidos = personagem.itensPerdidos.map(i => `<div class="item-descartado">• ${i}</div>`);
     const todos = [...ativos, ...perdidos];
     itemsContainer.innerHTML = todos.length ? todos.join('') : 'Nenhum item encontrado ainda.';
@@ -1941,31 +1950,70 @@
     secao.style.display = 'block';
 
     const ids = Object.keys(personagem.feiticos).filter(id => personagem.feiticos[id] > 0);
-    if(ids.length === 0){
-      cont.innerHTML = '<div style="font-size:13.5px;color:var(--text-dim);">Todos os encantos foram usados.</div>';
-      return;
-    }
     cont.innerHTML = '';
-    ids.forEach(id => {
-      const qtd = personagem.feiticos[id];
-      const info = (magia.feiticos || []).find(f => f.id === id) || { name:id, icon:'✨' };
-      const rec = FEITICOS_RECUPERACAO[id];
-      const row = document.createElement('div');
-      row.className = 'provision-row';
-      const podeUsar = rec && (rec.emCombate || !combateAtual);
-      row.innerHTML = `
-        <div class="provision-info">
-          <div class="item-name">${info.icon || '✨'} ${info.name}</div>
-          <div class="item-desc">${rec ? 'Recupera metade do valor inicial' : (info.desc || 'Usado em situações específicas')}</div>
-        </div>
-        <div class="provision-qty">×${qtd}</div>
-        ${rec ? `<button class="btn btn-success btn-usar-encanto" data-fid="${id}" ${podeUsar?'':'disabled'}>Usar</button>` : ''}
-      `;
-      cont.appendChild(row);
-    });
-    cont.querySelectorAll('.btn-usar-encanto').forEach(b => {
-      b.addEventListener('click', () => usarFeiticoRecuperacao(b.dataset.fid));
-    });
+    if(ids.length === 0){
+      const aviso = document.createElement('div');
+      aviso.style.cssText = 'font-size:13.5px;color:var(--text-dim);';
+      aviso.textContent = 'Todos os encantos foram usados.';
+      cont.appendChild(aviso);
+    } else {
+      ids.forEach(id => {
+        const qtd = personagem.feiticos[id];
+        const info = (magia.feiticos || []).find(f => f.id === id) || { name:id, icon:'✨' };
+        const rec = FEITICOS_RECUPERACAO[id];
+        const row = document.createElement('div');
+        row.className = 'provision-row';
+        const podeUsar = rec && (rec.emCombate || !combateAtual);
+        row.innerHTML = `
+          <div class="provision-info">
+            <div class="item-name">${info.icon || '✨'} ${info.name}</div>
+            <div class="item-desc">${rec ? 'Recupera metade do valor inicial' : (info.desc || 'Usado em situações específicas')}</div>
+          </div>
+          <div class="provision-qty">×${qtd}</div>
+          ${rec ? `<button class="btn btn-success btn-usar-encanto" data-fid="${id}" ${podeUsar?'':'disabled'}>Usar</button>` : ''}
+        `;
+        cont.appendChild(row);
+      });
+      cont.querySelectorAll('.btn-usar-encanto').forEach(b => {
+        b.addEventListener('click', () => usarFeiticoRecuperacao(b.dataset.fid));
+      });
+    }
+    renderBotaoPocaoMagik(cont);
+  }
+
+  // Poção de Magik (§235, usos limitados): depois de usar qualquer Encanto,
+  // permite "desfazer" — devolve 1 unidade do último encanto consumido —
+  // gastando 1 dose da Poção. Aparece só quando há algo pra desfazer.
+  function renderBotaoPocaoMagik(cont){
+    const usos = personagem.itensUsos && personagem.itensUsos['Poção de Magik'];
+    if(!(usos > 0) || !personagem.ultimoFeiticoConsumido) return;
+    const nomeUltimo = _nomeFeitico(personagem.ultimoFeiticoConsumido);
+    const row = document.createElement('div');
+    row.className = 'provision-row';
+    row.innerHTML = `
+      <div class="provision-info">
+        <div class="item-name">🧪 Poção de Magik</div>
+        <div class="item-desc">Restaura o último Encanto usado (${nomeUltimo}) sem riscá-lo — ${usos} dose${usos>1?'s':''} restante${usos>1?'s':''}</div>
+      </div>
+      <button class="btn btn-success" id="btn-usar-pocao-magik">Usar</button>
+    `;
+    cont.appendChild(row);
+    document.getElementById('btn-usar-pocao-magik').addEventListener('click', usarPocaoMagik);
+  }
+
+  function usarPocaoMagik(){
+    const id = personagem.ultimoFeiticoConsumido;
+    if(!id || !(personagem.itensUsos['Poção de Magik'] > 0)) return;
+    personagem.feiticos[id] = (personagem.feiticos[id] || 0) + 1;
+    personagem.itensUsos['Poção de Magik']--;
+    if(personagem.itensUsos['Poção de Magik'] <= 0){
+      delete personagem.itensUsos['Poção de Magik'];
+      personagem.itens = personagem.itens.filter(i => i !== 'Poção de Magik');
+    }
+    personagem.ultimoFeiticoConsumido = null; // só desfaz uma vez por consumo
+    notificar('🧪', `Poção de Magik: ${_nomeFeitico(id)} restaurado`);
+    renderInventarioAdventure(); // atualiza a lista de itens (usos restantes) e os encantos
+    if(combateAtual) atualizarBotaoFeiticoCombate();
   }
 
   // Feitiços de recuperação: restauram metade do valor INICIAL do atributo,
@@ -1985,6 +2033,7 @@
 
     personagem.feiticos[id]--;
     if(personagem.feiticos[id] === 0) delete personagem.feiticos[id];
+    personagem.ultimoFeiticoConsumido = id;
 
     notificar(rec.icon, `${rec.rot}: +${ganho} (encanto usado)`);
     atualizarExibicaoPersonagem();
@@ -2134,10 +2183,11 @@
         energiaMax: p.energiaMax, energiaAtual: p.energiaAtual,
         sorteMax: p.sorteMax, sorteAtual: p.sorteAtual,
         provisoes: p.provisoes, ouro: p.ouro,
-        itens: p.itens, itensPerdidos: p.itensPerdidos,
+        itens: p.itens, itensPerdidos: p.itensPerdidos, itensUsos: p.itensUsos,
         conhecimentos: p.conhecimentos, monstrosMortos: p.monstrosMortos,
         pocao: p.pocao, pocaoDoses: p.pocaoDoses,
         magiaMax: p.magiaMax, feiticos: p.feiticos,
+        magiaBloqueadaProxima: p.magiaBloqueadaProxima, ultimoFeiticoConsumido: p.ultimoFeiticoConsumido,
         heroSpriteIdx: (typeof heroSpriteIdx !== 'undefined' ? heroSpriteIdx : 0),
         historico: historico
       };
@@ -2159,9 +2209,11 @@
       p.nome=s.nome; p.habilidadeBase=s.habilidadeBase; p.habilidadeAtual=s.habilidadeAtual;
       p.energiaMax=s.energiaMax; p.energiaAtual=s.energiaAtual; p.sorteMax=s.sorteMax; p.sorteAtual=s.sorteAtual;
       p.provisoes=s.provisoes; p.ouro=s.ouro; p.itens=s.itens||[]; p.itensPerdidos=s.itensPerdidos||[];
+      p.itensUsos=s.itensUsos||{};
       p.conhecimentos=s.conhecimentos||[]; p.monstrosMortos=s.monstrosMortos||[];
       p.pocao=s.pocao; p.pocaoDoses=s.pocaoDoses;
       p.magiaMax=s.magiaMax!=null?s.magiaMax:null; p.feiticos=s.feiticos||{};
+      p.magiaBloqueadaProxima=!!s.magiaBloqueadaProxima; p.ultimoFeiticoConsumido=s.ultimoFeiticoConsumido||null;
       p.rolled = { habilidade:true, energia:true, sorte:true };
       if(typeof heroSpriteIdx !== 'undefined' && s.heroSpriteIdx != null) heroSpriteIdx = s.heroSpriteIdx;
       if(Array.isArray(s.historico)) { historico.length=0; s.historico.forEach(x=>historico.push(x)); }
@@ -2183,6 +2235,20 @@
 
   function clamp(valor, max){
     return Math.max(0, Math.min(max, valor));
+  }
+
+  // Concede um item ao inventário. Aceita tanto o formato simples (string) quanto
+  // um objeto { name, usos } para itens de usos limitados (ex.: Poção de Magik,
+  // §235: 2 usos). O nome exibido/comparado em requer_item é sempre item.name.
+  function adicionarItem(item){
+    const nome = (typeof item === 'object' && item !== null) ? item.name : item;
+    if(!personagem.itens.includes(nome)){
+      personagem.itens.push(nome);
+      notificar('🎒', `Item obtido: ${nome}`);
+    }
+    if(typeof item === 'object' && item !== null && item.usos){
+      personagem.itensUsos[nome] = item.usos;
+    }
   }
 
   function aplicarEfeitosImediatos(node){
@@ -2241,12 +2307,19 @@
     }
     if(node.item_ganho){
       const itens = Array.isArray(node.item_ganho) ? node.item_ganho : [node.item_ganho];
-      itens.forEach(item => {
-        if(!personagem.itens.includes(item)){
-          personagem.itens.push(item);
-          notificar('🎒', `Item obtido: ${item}`);
-        }
-      });
+      itens.forEach(item => adicionarItem(item));
+    }
+    // zerar_ouro (§27): joga TODO o ouro fora, independente da quantia atual
+    // (diferente de alterar_atributos.ouro, que é uma quantia fixa).
+    if(node.zerar_ouro && personagem.ouro > 0){
+      const perdido = personagem.ouro;
+      personagem.ouro = 0;
+      notificar('💸', `Você joga fora todas as suas ${perdido} Peças de Ouro`);
+    }
+    // estado_temporario (§313 — Fruta do Silêncio): bloqueia a PRÓXIMA opção de
+    // magia que surgir; renderListaEscolhas consome e limpa esse estado sozinho.
+    if(node.estado_temporario && node.estado_temporario.magia_bloqueada_proxima){
+      personagem.magiaBloqueadaProxima = true;
     }
     if(node.item_perdido){
       const itens = Array.isArray(node.item_perdido) ? node.item_perdido : [node.item_perdido];
@@ -2636,14 +2709,34 @@
   // extraído de renderNarrativa para ser reaproveitado também antes de um
   // combate (escolhas de fuga/feitiço alternativo) e depois de vencê-lo
   // (rotas alternativas marcadas com pos_vitoria: true — §220/§346).
+  // Item de inventário que funciona como fonte alternativa de um feitiço
+  // específico (§105 — Vinho de Fogo no lugar do Encanto do Fogo). Mapa vem de
+  // meta.itens_substituem_feitico: { "Nome do Item": "id_feitico" }.
+  function _itemSubstitutoFeitico(feiticoId){
+    const mapa = (livroMeta && livroMeta.itens_substituem_feitico) || {};
+    for(const nomeItem in mapa){
+      if(mapa[nomeItem] === feiticoId && personagem.itens.includes(nomeItem)) return nomeItem;
+    }
+    return null;
+  }
+
   function renderListaEscolhas(lista){
     const opcoes = document.getElementById('opcoes');
+    // estado_temporario.magia_bloqueada_proxima (§313): a PRIMEIRA opção de
+    // magia que aparecer nesta lista fica bloqueada; o estado se limpa aqui,
+    // valendo só para esta ocorrência.
+    let encontrouOpcaoDeMagia = false;
     (lista || []).forEach(esc => {
       const temItem = esc.requer_item ? personagem.itens.includes(esc.requer_item) : true;
       const temConhecimento = esc.requer_conhecimento ? personagem.conhecimentos.includes(esc.requer_conhecimento) : true;
       const semConhecimento = esc.requer_ausencia_conhecimento ? !personagem.conhecimentos.includes(esc.requer_ausencia_conhecimento) : true;
       const temOuro = esc.requer_ouro ? personagem.ouro >= esc.requer_ouro : true;
-      const temFeitico = esc.requer_feitico ? (personagem.feiticos && personagem.feiticos[esc.requer_feitico] > 0) : true;
+      if(esc.requer_feitico) encontrouOpcaoDeMagia = true;
+      const itemSubstituto = esc.requer_feitico ? _itemSubstitutoFeitico(esc.requer_feitico) : null;
+      const temFeiticoReal = esc.requer_feitico ? (personagem.feiticos && personagem.feiticos[esc.requer_feitico] > 0) : true;
+      const temFeitico = esc.requer_feitico && personagem.magiaBloqueadaProxima
+        ? false
+        : (temFeiticoReal || !!itemSubstituto);
       const disponivel = temItem && temConhecimento && semConhecimento && temOuro && temFeitico;
 
       const btn = document.createElement('div');
@@ -2658,7 +2751,9 @@
         let faltando;
         if(!temFeitico){
           const nomeF = _nomeFeitico(esc.requer_feitico);
-          faltando = `Encanto: ${nomeF}`;
+          faltando = (esc.requer_feitico && personagem.magiaBloqueadaProxima)
+            ? `${nomeF} (magia bloqueada agora)`
+            : `Encanto: ${nomeF}`;
         } else if(!temItem){
           faltando = esc.requer_item;
         } else {
@@ -2671,11 +2766,21 @@
 
       btn.textContent = esc.texto;
       btn.addEventListener('click', () => {
-        // consome o encanto ao escolher (risca da lista, mesmo sem efeito garantido)
-        if(esc.consome_feitico && personagem.feiticos && personagem.feiticos[esc.consome_feitico] > 0){
-          personagem.feiticos[esc.consome_feitico]--;
-          if(personagem.feiticos[esc.consome_feitico] === 0) delete personagem.feiticos[esc.consome_feitico];
-          notificar('✨', `Encanto usado: ${_nomeFeitico(esc.consome_feitico)}`);
+        // consome o encanto ao escolher (risca da lista, mesmo sem efeito garantido).
+        // Se não tem o encanto mas tem o item substituto (§105), consome o item.
+        if(esc.consome_feitico){
+          if(personagem.feiticos && personagem.feiticos[esc.consome_feitico] > 0){
+            personagem.feiticos[esc.consome_feitico]--;
+            if(personagem.feiticos[esc.consome_feitico] === 0) delete personagem.feiticos[esc.consome_feitico];
+            notificar('✨', `Encanto usado: ${_nomeFeitico(esc.consome_feitico)}`);
+            personagem.ultimoFeiticoConsumido = esc.consome_feitico;
+          } else {
+            const itemSub = _itemSubstitutoFeitico(esc.consome_feitico);
+            if(itemSub){
+              personagem.itens = personagem.itens.filter(i => i !== itemSub);
+              notificar('🍷', `Usado: ${itemSub} (no lugar do Encanto)`);
+            }
+          }
           atualizarExibicaoPersonagem();
         }
         // escolha que dispara um teste de sorte embutido (em vez de navegar direto)
@@ -2703,18 +2808,18 @@
         // item_ganho na própria escolha (mesma lógica de node.item_ganho)
         if(esc.item_ganho){
           const itensEsc = Array.isArray(esc.item_ganho) ? esc.item_ganho : [esc.item_ganho];
-          itensEsc.forEach(item => {
-            if(!personagem.itens.includes(item)){
-              personagem.itens.push(item);
-              notificar('🎒', `Item obtido: ${item}`);
-            }
-          });
+          itensEsc.forEach(item => adicionarItem(item));
           atualizarExibicaoPersonagem();
         }
         irPara(esc.destino);
       });
       opcoes.appendChild(btn);
     });
+    // a magia bloqueada só vale para a PRIMEIRA vez que uma opção de magia
+    // aparece — some depois desta lista, apareça ela bloqueada ou não.
+    if(encontrouOpcaoDeMagia && personagem.magiaBloqueadaProxima){
+      personagem.magiaBloqueadaProxima = false;
+    }
   }
 
   function renderTesteSorte(node){
@@ -3169,10 +3274,14 @@
     btnConfirmar.textContent = 'Confirmar e continuar';
     btnConfirmar.style.marginTop = '14px';
 
+    // Cada entrada de cfg.itens aceita string simples OU objeto
+    // { name, efeito?, usos? } — §235: "8 Peças de Ouro" credita ouro ao ser
+    // escolhida; "Poção de Magik" tem usos limitados.
     cfg.itens.forEach(item => {
+      const nome = (typeof item === 'object' && item !== null) ? item.name : item;
       const btn = document.createElement('div');
       btn.className = 'choice-btn selecionavel';
-      btn.textContent = item;
+      btn.textContent = nome;
       btn.addEventListener('click', () => {
         const idx = selecionados.indexOf(item);
         if(idx >= 0){
@@ -3194,18 +3303,33 @@
     });
 
     btnConfirmar.addEventListener('click', () => {
-      // aplica itens selecionados
+      // aplica itens selecionados. Opções com "efeito" (ex.: "8 Peças de Ouro" →
+      // +8 ouro) são recompensas, não viram item físico no inventário — só o
+      // efeito é aplicado. As demais (Chave de Cobre, Vidro de Unguento...) são
+      // itens de verdade e vão para o inventário.
       selecionados.forEach(item => {
-        if(!personagem.itens.includes(item)){
-          personagem.itens.push(item);
-          notificar('🎒', `Item obtido: ${item}`);
+        if(typeof item === 'object' && item !== null && item.efeito){
+          aplicarEfeitosImediatos({ alterar_atributos: item.efeito });
+        } else {
+          adicionarItem(item);
         }
       });
-      // aplica efeitos extras do trecho (ouro, atributos)
+      // aplica efeitos extras do trecho inteiro (ouro, atributos, item concedido à parte)
       if(cfg.ouro){ personagem.ouro += cfg.ouro; notificar('💰', `+${cfg.ouro} Peças de Ouro`); }
       if(cfg.alterar_atributos) aplicarEfeitosImediatos({ alterar_atributos: cfg.alterar_atributos });
+      if(cfg.item_ganho){
+        const itensCfg = Array.isArray(cfg.item_ganho) ? cfg.item_ganho : [cfg.item_ganho];
+        itensCfg.forEach(item => adicionarItem(item));
+      }
       atualizarExibicaoPersonagem();
-      irPara(cfg.destino);
+      // Se o trecho não define um destino único para escolher_itens, segue
+      // pelas escolhas normais do próprio trecho (§235: duas saídas possíveis).
+      if(cfg.destino !== undefined){
+        irPara(cfg.destino);
+      } else {
+        document.getElementById('opcoes').innerHTML = '';
+        renderListaEscolhas(node.escolhas || []);
+      }
     });
 
     opcoes.appendChild(btnConfirmar);
@@ -3684,7 +3808,53 @@
     document.getElementById('combat-main-actions').style.display = liberado ? 'flex' : 'none';
     document.getElementById('luck-decision').style.display = liberado ? 'none' : 'flex';
     document.getElementById('combat-spell-list').style.display = 'none';
-    if(liberado) atualizarBotaoFeiticoCombate();
+    document.getElementById('combat-item-list').style.display = 'none';
+    if(liberado){ atualizarBotaoFeiticoCombate(); atualizarBotaoItemCombate(); }
+  }
+
+  // Itens de inventário consumíveis usáveis DENTRO do combate, com efeito fixo
+  // (sem rolar dados). Hoje só a Adaga de Arremesso (§15), mas a lista é
+  // genérica — dá para acrescentar outros itens aqui sem tocar no resto.
+  const ITENS_COMBATE_CONSUMIVEIS = {
+    'Adaga de Arremesso': { dano: 2, desc: 'Causa 2 de dano automático ao inimigo, sem rolar dados.' }
+  };
+
+  function atualizarBotaoItemCombate(){
+    const btn = document.getElementById('btn-combat-item');
+    if(!btn) return;
+    const disponiveis = Object.keys(ITENS_COMBATE_CONSUMIVEIS).filter(nome => personagem.itens.includes(nome));
+    btn.style.display = disponiveis.length ? 'inline-block' : 'none';
+  }
+
+  function abrirListaItemCombate(){
+    const disponiveis = Object.keys(ITENS_COMBATE_CONSUMIVEIS).filter(nome => personagem.itens.includes(nome));
+    if(!disponiveis.length) return;
+    const cont = document.getElementById('combat-item-list');
+    cont.innerHTML = '';
+    disponiveis.forEach(nome => {
+      const cfg = ITENS_COMBATE_CONSUMIVEIS[nome];
+      const b = document.createElement('div');
+      b.className = 'choice-btn';
+      b.innerHTML = `<span>🗡 ${nome} — ${cfg.desc}</span>`;
+      b.addEventListener('click', () => usarItemCombate(nome, cfg));
+      cont.appendChild(b);
+    });
+    const btnVoltar = document.createElement('div');
+    btnVoltar.className = 'choice-btn';
+    btnVoltar.innerHTML = '<span>‹ Cancelar</span>';
+    btnVoltar.addEventListener('click', () => { cont.style.display = 'none'; document.getElementById('combat-main-actions').style.display = 'flex'; });
+    cont.appendChild(btnVoltar);
+    cont.style.display = 'flex';
+    document.getElementById('combat-main-actions').style.display = 'none';
+  }
+
+  function usarItemCombate(nome, cfg){
+    if(!combateAtual || !personagem.itens.includes(nome)) return;
+    personagem.itens = personagem.itens.filter(i => i !== nome); // uso único
+    addLog(`<span class="log-success">🗡 Você usa ${nome}! Dano automático: ${cfg.dano} pontos de Energia.</span>`);
+    document.getElementById('combat-item-list').style.display = 'none';
+    setControlesCombate(false);
+    if(aplicarDanoCausado(cfg.dano)) pós_rodada();
   }
 
   // Mostra/esconde o botão "Usar Feitiço" conforme os modificadores_feitico do
@@ -3727,6 +3897,7 @@
     if(!combateAtual || !(personagem.feiticos[mf.feitico] > 0)) return;
     personagem.feiticos[mf.feitico]--;
     if(personagem.feiticos[mf.feitico] === 0) delete personagem.feiticos[mf.feitico];
+    personagem.ultimoFeiticoConsumido = mf.feitico;
     const nome = _nomeFeitico(mf.feitico);
     if(mf.bonus_forca_ataque){
       combateAtual.bonus_forca_ataque_feitico = (combateAtual.bonus_forca_ataque_feitico || 0) + mf.bonus_forca_ataque;
@@ -4602,6 +4773,7 @@
   document.getElementById('btn-skip-luck').addEventListener('click', continuarSemSorte);
   document.getElementById('btn-flee').addEventListener('click', fugir);
   document.getElementById('btn-combat-spell').addEventListener('click', abrirListaFeiticoCombate);
+  document.getElementById('btn-combat-item').addEventListener('click', abrirListaItemCombate);
 
   // ==================================================
   // INICIALIZAR

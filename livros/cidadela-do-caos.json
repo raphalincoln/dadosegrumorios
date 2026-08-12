@@ -113,6 +113,9 @@
         "O Rei Salamon expôs a você como seria a sua missão e o advertiu dos perigos que estavam à sua frente. Há um caminho melhor para atravessar a Cidadela. Se você o descobrir, terá êxito com um mínimo de risco para a sua pessoa. Talvez você precise de várias viagens para descobrir o caminho mais fácil para atravessar a Cidadela.",
         "Você deixa o Vale dos Salgueiros na longa caminhada para a Torre Negra. No sopé da colina de Rocha Escarpada, você pode ver sua silhueta contra o céu escuro..."
       ]
+    },
+    "itens_substituem_feitico": {
+      "Vinho de Fogo": "fogo"
     }
   },
   "regras": {
@@ -550,7 +553,8 @@
           "texto": "Sair pela porta à sua frente",
           "destino": 206
         }
-      ]
+      ],
+      "zerar_ouro": true
     },
     "28": {
       "texto": "Você lança o Encanto e faz aparecer uma bola de fogo nas suas mãos. Eles interrompem seu caminho e observam você atentamente. Você joga a bola na direção deles, e eles gritam de medo, rolando aterrorizados para longe de você, com medo de seus óbvios poderes. Enquanto você ainda tem controle sobre o Encanto, cria mais três bolas de fogo menores e as arremessa sobre cada um deles. Eles uivam e se dispersam, rolando pelo corredor para longe de você.",
