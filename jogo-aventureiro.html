@@ -3357,7 +3357,14 @@
     }
 
     combateAtual = {
-      monstros: listaMonstros.map(m => ({ nome: m.nome, habilidade: m.habilidade, energiaMax: m.energia, energia: m.energia, dupla: m.dupla != null ? m.dupla : null, efeito_ao_derrotar: m.efeito_ao_derrotar || null })),
+      monstros: listaMonstros.map(m => ({
+        nome: m.nome, habilidade: m.habilidade, energiaMax: m.energia, energia: m.energia,
+        dupla: m.dupla != null ? m.dupla : null, efeito_ao_derrotar: m.efeito_ao_derrotar || null,
+        // Cidadela do Caos §71 (Tentáculo): Força de Ataque fixa (não rola dados) e
+        // não causa dano ao jogador, mesmo "vencendo" a troca.
+        forca_ataque_fixa: m.forca_ataque_fixa != null ? m.forca_ataque_fixa : null,
+        nao_causa_dano_ao_jogador: !!m.nao_causa_dano_ao_jogador
+      })),
       idx: 0,
       fuga_destino: node.combate.fuga_destino || null,
       fuga_apos_rodadas: node.combate.fuga_apos_rodadas || 0,
@@ -3378,7 +3385,12 @@
       destino_parcial:      node.combate.destino_parcial      || null,
       conhecimento_se_feriu: node.combate.conhecimento_se_feriu || null,
       // a cada N ferimentos recebidos, reduz 1 de habilidade permanentemente
-      habilidade_dano_progressivo: node.combate.habilidade_dano_progressivo || null
+      habilidade_dano_progressivo: node.combate.habilidade_dano_progressivo || null,
+      // Limite de rodadas FORÇADO (Cidadela §71): diferente de max_rodadas (que pausa
+      // e oferece "continuar/interromper"), aqui — se não vencer até a rodada N — o
+      // jogo navega automaticamente para o destino, sem escolha do jogador.
+      limite_rodadas_forcado:  node.combate.limite_rodadas_forcado  || null,
+      destino_limite_rodadas:  node.combate.destino_limite_rodadas  || null
     };
 
     document.getElementById('narrativa').textContent = node.texto || '';
@@ -3438,16 +3450,21 @@
     document.getElementById('luck-decision').style.display = liberado ? 'none' : 'flex';
   }
 
-  function mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus){
+  function mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus, temFaFixa){
     const labelBonus = bonus ? `+${bonus} ` : '';
     // dados do jogador
     const diceP = document.getElementById('combat-dice-player');
     diceP.innerHTML = criarDadoHTML(d1,40) + criarDadoHTML(d2,40);
     document.getElementById('combat-force-player').textContent = `${labelBonus}+ ${personagem.habilidadeAtual} = ${forçaJogador}`;
-    // dados do inimigo
+    // dados do inimigo — Força de Ataque fixa (ex.: Tentáculo) não rola dados
     const diceE = document.getElementById('combat-dice-enemy');
-    diceE.innerHTML = criarDadoHTML(de1,40) + criarDadoHTML(de2,40);
-    document.getElementById('combat-force-enemy').textContent = `+ ${inimigoAtual().habilidade} = ${forçaInimigo}`;
+    if(temFaFixa){
+      diceE.innerHTML = '';
+      document.getElementById('combat-force-enemy').textContent = `Fixa = ${forçaInimigo}`;
+    } else {
+      diceE.innerHTML = criarDadoHTML(de1,40) + criarDadoHTML(de2,40);
+      document.getElementById('combat-force-enemy').textContent = `+ ${inimigoAtual().habilidade} = ${forçaInimigo}`;
+    }
     // resultado
     const res = document.getElementById('combat-round-result');
     if(forçaJogador > forçaInimigo)      { res.textContent = '✓ Você acertou!'; res.style.color = 'var(--success)'; }
@@ -3495,14 +3512,18 @@
       const bonusItens = modificadorItens('ataque');
       const bonus = (combateAtual.bonus_ataque || 0) + bonusItens;
       const forçaJogador = d1 + d2 + personagem.habilidadeAtual + bonus;
-      const de1 = rollDie(), de2 = rollDie();
-      const forçaInimigo = de1 + de2 + m.habilidade;
+      // Força de Ataque fixa (Cidadela §71 — Tentáculo): não rola dados para o inimigo.
+      const temFaFixa = m.forca_ataque_fixa != null;
+      const de1 = temFaFixa ? null : rollDie(), de2 = temFaFixa ? null : rollDie();
+      const forçaInimigo = temFaFixa ? m.forca_ataque_fixa : (de1 + de2 + m.habilidade);
 
-      mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus);
+      mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus, temFaFixa);
 
       const labelBonus = bonus ? ` +${bonus} (bônus)` : '';
       addLog(`<span class="log-player">Você: ${d1}+${d2}${labelBonus} + ${personagem.habilidadeAtual} = ${forçaJogador}</span>`);
-      addLog(`<span class="log-enemy">${m.nome}: ${de1}+${de2} + ${m.habilidade} = ${forçaInimigo}</span>`);
+      addLog(temFaFixa
+        ? `<span class="log-enemy">${m.nome}: Força de Ataque fixa = ${forçaInimigo}</span>`
+        : `<span class="log-enemy">${m.nome}: ${de1}+${de2} + ${m.habilidade} = ${forçaInimigo}</span>`);
 
       // --- modo invisibilidade ---
       if(combateAtual.modo_especial === 'invisibilidade'){
@@ -3532,12 +3553,26 @@
 
       if(forçaJogador > forçaInimigo){
         combateAtual.ferimentos_causados++;
-        // parar após N ferimentos causados
-        if(combateAtual.parar_apos_ferimento && combateAtual.ferimentos_causados >= combateAtual.parar_apos_ferimento){
-          addLog(`<span class="log-success">✓ Você causou o ferimento decisivo!</span>`);
-          setControlesCombate(false);
-          vitoria();
-          return;
+        // parar após N ferimentos causados. Dois formatos usados pelos livros:
+        // número simples (Feiticeiro §41: para na 1ª e segue para vitoria_destino) ou
+        // objeto { apos, destino, mensagem? } (Cidadela §30: para na Nª e vai a um
+        // destino próprio, que pode não ter relação com vitoria_destino).
+        const paf = combateAtual.parar_apos_ferimento;
+        if(paf){
+          const limite = (typeof paf === 'object') ? paf.apos : paf;
+          if(combateAtual.ferimentos_causados >= limite){
+            addLog(`<span class="log-success">✓ Você causou o ferimento decisivo!</span>`);
+            setControlesCombate(false);
+            if(typeof paf === 'object' && paf.destino != null){
+              const destino = paf.destino;
+              const msg = paf.mensagem || 'Você feriu a criatura o suficiente para seguir em frente.';
+              combateAtual = null;
+              mostrarResultado(true, '⚔ Combate interrompido!', msg, () => irPara(destino));
+            } else {
+              vitoria();
+            }
+            return;
+          }
         }
         addLog(`<span class="log-damage">✓ Você acertou! Dano base: ${REGRAS.combate.dano_base} pontos de Energia.</span>`);
         // só propõe sorte se o inimigo SOBREVIVER ao dano base (senão o golpe já o mata)
@@ -3549,6 +3584,12 @@
           if(aplicarDanoCausado(REGRAS.combate.dano_base)) pós_rodada();
         }
       } else if(forçaInimigo > forçaJogador){
+        // Cidadela §71 (Tentáculo): mesmo "vencendo" a troca, este inimigo nunca causa dano.
+        if(m.nao_causa_dano_ao_jogador){
+          addLog(`<span class="log-system">Sua Força de Ataque ficou abaixo da do inimigo, mas ele não causa dano diretamente.</span>`);
+          pós_rodada();
+          return;
+        }
         addLog(`<span class="log-damage">✗ ${m.nome} acertou! Dano base: ${REGRAS.combate.dano_base} pontos de Energia.</span>`);
         // só propõe sorte se o jogador ainda estiver vivo
         if(personagem.sorteAtual > 0 && personagem.energiaAtual > 0){
@@ -3578,6 +3619,17 @@
         btnFugir.title = '';
         addLog(`<span class="log-system">Você pode agora tentar Fugir.</span>`);
       }
+    }
+
+    // limite de rodadas FORÇADO (Cidadela §71 — Tentáculo): sem escolha do jogador,
+    // navega direto ao destino se não venceu até a rodada N.
+    if(combateAtual.limite_rodadas_forcado && combateAtual.rodadas >= combateAtual.limite_rodadas_forcado){
+      addLog(`<span class="log-damage">✗ Você não venceu a tempo!</span>`);
+      setControlesCombate(false);
+      const destino = combateAtual.destino_limite_rodadas;
+      combateAtual = null;
+      mostrarResultado(false, '✗ Tempo esgotado!', 'Você não conseguiu vencer a tempo.', () => irPara(destino));
+      return;
     }
 
     // limite de rodadas (86 — crocodilo): após N rodadas, oferecer pausa

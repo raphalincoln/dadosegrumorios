@@ -1162,8 +1162,8 @@
           }
         ],
         "vitoria_destino": 218,
-        "max_rodadas": 3,
-        "destino_parcial": "morte-generica"
+        "limite_rodadas_forcado": 3,
+        "destino_limite_rodadas": "morte-generica"
       }
     },
     "72": {
