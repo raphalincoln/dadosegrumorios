@@ -2619,7 +2619,16 @@
     document.getElementById('narrativa').textContent = node.texto || '';
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
-    (node.escolhas || []).forEach(esc => {
+    renderListaEscolhas(node.escolhas || []);
+  }
+
+  // Renderiza uma lista de escolhas com toda a lógica de requisitos/efeitos —
+  // extraído de renderNarrativa para ser reaproveitado também antes de um
+  // combate (escolhas de fuga/feitiço alternativo) e depois de vencê-lo
+  // (rotas alternativas marcadas com pos_vitoria: true — §220/§346).
+  function renderListaEscolhas(lista){
+    const opcoes = document.getElementById('opcoes');
+    (lista || []).forEach(esc => {
       const temItem = esc.requer_item ? personagem.itens.includes(esc.requer_item) : true;
       const temConhecimento = esc.requer_conhecimento ? personagem.conhecimentos.includes(esc.requer_conhecimento) : true;
       const semConhecimento = esc.requer_ausencia_conhecimento ? !personagem.conhecimentos.includes(esc.requer_ausencia_conhecimento) : true;
@@ -3341,11 +3350,15 @@
     btnLutar.innerHTML = '<span>⚔ Lutar</span>';
     btnLutar.addEventListener('click', () => iniciarCombate(node));
     opcoes.appendChild(btnLutar);
+    // alternativas a lutar (ex.: fugir, lançar outro feitiço) — nunca as
+    // marcadas pos_vitoria (essas só fazem sentido depois de vencer o combate).
+    renderListaEscolhas((node.escolhas || []).filter(esc => !esc.pos_vitoria));
   }
 
-  // Após vencer: fecha o modal de combate e mostra o botão de avançar
-  // na própria narrativa (no lugar do antigo botão "Lutar").
-  function mostrarAvancoPosVitoria(destino){
+  // Após vencer: fecha o modal de combate e mostra o botão de avançar, mais
+  // as rotas alternativas do próprio trecho marcadas pos_vitoria: true
+  // (§220/§346 — "após vencer, seguir por outro caminho").
+  function mostrarAvancoPosVitoria(destino, node){
     document.getElementById('combat-modal').classList.remove('active');
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
@@ -3354,6 +3367,9 @@
     btnAvancar.innerHTML = '<span>➤ Avançar</span>';
     btnAvancar.addEventListener('click', () => irPara(destino));
     opcoes.appendChild(btnAvancar);
+    if(node){
+      renderListaEscolhas((node.escolhas || []).filter(esc => esc.pos_vitoria));
+    }
   }
 
   function iniciarCombate(node){
@@ -3368,16 +3384,45 @@
       listaMonstros = node.combate.monstros;
     }
 
-    combateAtual = {
-      monstros: listaMonstros.map(m => ({
-        nome: m.nome, habilidade: m.habilidade, energiaMax: m.energia, energia: m.energia,
+    // resolve o sentinela "jogador_inicial" (sósia — §191): usa os índices
+    // INICIAIS do próprio jogador em vez de números fixos no JSON.
+    const resolverIndice = (v, valorSeSosia) => (v === 'jogador_inicial') ? valorSeSosia : v;
+
+    // Aliado (§205): entra separado da fila de monstros — não é alguém que se
+    // "derrota" via combatente_replica/idx, é quem luta ao seu lado.
+    let aliadoMonstro = null;
+    const monstrosReais = [];
+    listaMonstros.forEach(m => {
+      const mapeado = {
+        nome: m.nome,
+        habilidade: resolverIndice(m.habilidade, personagem.habilidadeBase),
+        energiaMax: resolverIndice(m.energia, personagem.energiaMax),
+        energia:    resolverIndice(m.energia, personagem.energiaMax),
         dupla: m.dupla != null ? m.dupla : null, efeito_ao_derrotar: m.efeito_ao_derrotar || null,
         // Cidadela do Caos §71 (Tentáculo): Força de Ataque fixa (não rola dados) e
         // não causa dano ao jogador, mesmo "vencendo" a troca.
         forca_ataque_fixa: m.forca_ataque_fixa != null ? m.forca_ataque_fixa : null,
         nao_causa_dano_ao_jogador: !!m.nao_causa_dano_ao_jogador
-      })),
+      };
+      if(m.aliado) aliadoMonstro = mapeado; else monstrosReais.push(mapeado);
+    });
+
+    combateAtual = {
+      monstros: monstrosReais,
       idx: 0,
+      // Aliado de três lados (§205): luta ao seu lado; cada rodada só um dos
+      // dois participa (paridade de 1d6). Se ele morrer, você luta sozinho.
+      aliado: aliadoMonstro,
+      vitoria_destino_aliado_vivo:  node.combate.vitoria_destino_aliado_vivo  || null,
+      vitoria_destino_aliado_morto: node.combate.vitoria_destino_aliado_morto || null,
+      // Combate por réplica (Cópia de Criatura — §101/§190/§262/§360): quem luta
+      // é uma cópia do PRÓPRIO monstro, com os mesmos índices; o jogador nunca
+      // sofre dano enquanto a réplica estiver lutando por ele.
+      combatente_replica:    !!node.combate.combatente_replica,
+      derrota_destino:       node.combate.derrota_destino       || null,
+      derrota_luta_sozinho:  !!node.combate.derrota_luta_sozinho,
+      requer_feitico_adicional: node.combate.requer_feitico_adicional || null,
+      lutandoSozinho: false, // vira true se a réplica perder e derrota_luta_sozinho=true, ou se o aliado morrer
       fuga_destino: node.combate.fuga_destino || null,
       fuga_apos_rodadas: node.combate.fuga_apos_rodadas || 0,
       fuga_efeito: node.combate.fuga_efeito || null,
@@ -3408,7 +3453,9 @@
       // Feitiços que podem ser lançados DENTRO do combate para modificar a luta
       // (bonus_forca_ataque ou define_habilidade do inimigo) — §73/§246/§275.
       modificadores_feitico:   node.combate.modificadores_feitico   || [],
-      bonus_forca_ataque_feitico: 0
+      bonus_forca_ataque_feitico: 0,
+      // trecho de origem — usado só para exibir escolhas pos_vitoria depois de vencer.
+      nodeOrigem: node
     };
 
     // modificador_condicional: se o jogador já tem o conhecimento exigido, reduz a
@@ -3422,6 +3469,30 @@
           m.habilidade = Math.max(0, m.habilidade - mc.reduz_habilidade_inimigo);
         });
       }
+    }
+
+    // requer_feitico_adicional (§360 — Hidra): a réplica só se forma gastando um
+    // encanto extra. Sem ele, a réplica nunca aparece — vai direto ao derrota_destino,
+    // sem chegar a abrir o modal de combate.
+    if(combateAtual.combatente_replica && combateAtual.requer_feitico_adicional){
+      const rfa = combateAtual.requer_feitico_adicional;
+      const qtd = (personagem.feiticos && personagem.feiticos[rfa.feitico]) || 0;
+      if(qtd < rfa.quantidade){
+        const destino = combateAtual.derrota_destino;
+        combateAtual = null;
+        irPara(destino);
+        return;
+      }
+      personagem.feiticos[rfa.feitico] -= rfa.quantidade;
+      if(personagem.feiticos[rfa.feitico] <= 0) delete personagem.feiticos[rfa.feitico];
+    }
+
+    // Combate por réplica: a cópia tem os MESMOS índices do monstro original
+    // (regra do livro). Guardamos a energia da réplica à parte da do monstro.
+    if(combateAtual.combatente_replica && combateAtual.monstros[0]){
+      combateAtual.replicaHabilidade = combateAtual.monstros[0].habilidade;
+      combateAtual.replicaEnergiaMax = combateAtual.monstros[0].energiaMax;
+      combateAtual.replicaEnergia    = combateAtual.monstros[0].energiaMax;
     }
 
     document.getElementById('narrativa').textContent = node.texto || '';
@@ -3605,6 +3676,23 @@
   function atacarInimigo(){
     if(!combateAtual || combateAtual.idx >= combateAtual.monstros.length) return;
     setControlesCombate(false);
+
+    // Combate por réplica (Cópia de Criatura — §101/§190/§262/§360): quem luta
+    // é a cópia, não você; você só volta a lutar se ela cair e o combate
+    // permitir "lutar sozinho" (derrota_luta_sozinho).
+    if(combateAtual.combatente_replica && !combateAtual.lutandoSozinho){
+      resolverRodadaReplica();
+      return;
+    }
+
+    // Aliado de três lados (§205): 1d6 decide quem luta esta rodada — ímpar,
+    // o aliado; par, você. Some depois que o aliado morrer.
+    if(combateAtual.aliado && combateAtual.aliado.energia > 0 && !combateAtual.lutandoSozinho){
+      if(rollDie() % 2 !== 0){
+        resolverRodadaAliado();
+        return;
+      }
+    }
 
     combateAtual.rodadas++;
     // ataque simultâneo do parceiro da dupla (não-ferível nesta troca)
@@ -4042,11 +4130,92 @@
     if(combateAtual.id_monstro && !personagem.monstrosMortos.includes(combateAtual.id_monstro)){
       personagem.monstrosMortos.push(combateAtual.id_monstro);
     }
-    const destino = combateAtual.vitoria_destino;
+    // Combate de três lados (§205): o destino depende do aliado ter sobrevivido.
+    let destino = combateAtual.vitoria_destino;
+    if(combateAtual.aliado && (combateAtual.vitoria_destino_aliado_vivo != null || combateAtual.vitoria_destino_aliado_morto != null)){
+      destino = (combateAtual.aliado.energia > 0)
+        ? combateAtual.vitoria_destino_aliado_vivo
+        : combateAtual.vitoria_destino_aliado_morto;
+    }
+    const nodeOrigem = combateAtual.nodeOrigem;
     const lista = combateAtual.monstros || [];
     const alvo = lista[combateAtual.idx] || lista[lista.length - 1];
     const nomeInimigo = (alvo && alvo.nome) ? alvo.nome : 'Adversário';
-    mostrarResultado(true, '⚔ Adversário derrotado!', `${nomeInimigo} foi vencido!`, () => mostrarAvancoPosVitoria(destino));
+    mostrarResultado(true, '⚔ Adversário derrotado!', `${nomeInimigo} foi vencido!`, () => mostrarAvancoPosVitoria(destino, nodeOrigem));
+  }
+
+  // Réplica (Cópia de Criatura) perde a luta em seu lugar: se derrota_luta_sozinho
+  // não estiver marcado, o combate termina aqui, indo para derrota_destino — não
+  // é morte, é um desfecho alternativo (a réplica falhou, mas você segue vivo).
+  function resolverRodadaReplica(){
+    combateAtual.rodadas++;
+    const m = inimigoAtual();
+    const r1 = rollDie(), r2 = rollDie();
+    const forcaReplica = r1 + r2 + combateAtual.replicaHabilidade;
+    const e1 = rollDie(), e2 = rollDie();
+    const forcaOriginal = e1 + e2 + m.habilidade;
+    addLog(`<span class="log-system">Sua réplica de ${m.nome} luta em seu lugar.</span>`);
+    addLog(`<span class="log-player">Réplica: ${r1}+${r2} + ${combateAtual.replicaHabilidade} = ${forcaReplica}</span>`);
+    addLog(`<span class="log-enemy">${m.nome}: ${e1}+${e2} + ${m.habilidade} = ${forcaOriginal}</span>`);
+
+    if(forcaReplica > forcaOriginal){
+      addLog(`<span class="log-success">✓ A réplica feriu ${m.nome}!</span>`);
+      if(aplicarDanoCausado(REGRAS.combate.dano_base)) pós_rodada();
+    } else if(forcaOriginal > forcaReplica){
+      combateAtual.replicaEnergia = Math.max(0, combateAtual.replicaEnergia - REGRAS.combate.dano_base);
+      addLog(`<span class="log-damage">✗ ${m.nome} feriu a réplica!</span>`);
+      if(combateAtual.replicaEnergia <= 0){
+        if(combateAtual.derrota_luta_sozinho){
+          addLog(`<span class="log-damage">Sua réplica foi destruída! Agora você luta sozinho.</span>`);
+          combateAtual.lutandoSozinho = true;
+          m.energia = m.energiaMax; // luta "de verdade" recomeça com o monstro inteiro
+          atualizarExibicaoBatalha();
+          setControlesCombate(true);
+        } else {
+          addLog(`<span class="log-damage">Sua réplica foi destruída!</span>`);
+          setControlesCombate(false);
+          const destino = combateAtual.derrota_destino;
+          combateAtual = null;
+          mostrarResultado(false, '✗ A réplica caiu!', 'Sua réplica foi destruída na batalha.', () => irPara(destino));
+        }
+      } else {
+        pós_rodada();
+      }
+    } else {
+      addLog(`<span class="log-system">⟲ Empate entre a réplica e ${m.nome}!</span>`);
+      pós_rodada();
+    }
+  }
+
+  // Aliado de três lados (§205): resolve a rodada em que é ELE quem luta —
+  // você só observa (não rola, não sofre dano). Se ele cair, o inimigo passa
+  // a lutar só contra você a partir da próxima rodada.
+  function resolverRodadaAliado(){
+    combateAtual.rodadas++;
+    const aliado = combateAtual.aliado;
+    const m = inimigoAtual();
+    const a1 = rollDie(), a2 = rollDie();
+    const forcaAliado = a1 + a2 + aliado.habilidade;
+    const e1 = rollDie(), e2 = rollDie();
+    const forcaInimigo = e1 + e2 + m.habilidade;
+    addLog(`<span class="log-system">${aliado.nome} luta nesta rodada; você espera sua vez.</span>`);
+    addLog(`<span class="log-player">${aliado.nome}: ${a1}+${a2} + ${aliado.habilidade} = ${forcaAliado}</span>`);
+    addLog(`<span class="log-enemy">${m.nome}: ${e1}+${e2} + ${m.habilidade} = ${forcaInimigo}</span>`);
+
+    if(forcaAliado > forcaInimigo){
+      addLog(`<span class="log-success">✓ ${aliado.nome} feriu ${m.nome}!</span>`);
+      if(aplicarDanoCausado(REGRAS.combate.dano_base)) pós_rodada();
+    } else if(forcaInimigo > forcaAliado){
+      aliado.energia = Math.max(0, aliado.energia - REGRAS.combate.dano_base);
+      addLog(`<span class="log-damage">✗ ${m.nome} feriu ${aliado.nome}!</span>`);
+      if(aliado.energia <= 0){
+        addLog(`<span class="log-damage">${aliado.nome} caiu em combate! Agora você luta sozinho.</span>`);
+      }
+      pós_rodada();
+    } else {
+      addLog(`<span class="log-system">⟲ Empate entre ${aliado.nome} e ${m.nome}!</span>`);
+      pós_rodada();
+    }
   }
 
   function derrota(){

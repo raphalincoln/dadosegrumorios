@@ -11,7 +11,8 @@
       "Bash(python3 -c ' *)",
       "Bash(mkdir -p \"/c/Users/rlmreis/Desktop/startApk/.claude\" 2>/dev/null; echo ok)",
       "Bash(python3)",
-      "Bash(iconv -f utf-8 -t utf-8)"
+      "Bash(iconv -f utf-8 -t utf-8)",
+      "Bash(awk -F: '$1>2618 && $1<2850')"
     ]
   }
 }

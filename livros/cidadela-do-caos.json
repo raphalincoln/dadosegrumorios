@@ -3045,7 +3045,6 @@
             "aliado": true
           }
         ],
-        "modo_especial": "duplas",
         "vitoria_destino_aliado_vivo": 309,
         "vitoria_destino_aliado_morto": 368
       }
@@ -3258,7 +3257,8 @@
       "escolhas": [
         {
           "texto": "Após vencer, tomar a passagem do lado direito",
-          "destino": 2
+          "destino": 2,
+          "pos_vitoria": true
         }
       ]
     },
@@ -5115,7 +5115,8 @@
       "escolhas": [
         {
           "texto": "Após vencer, seguir pela passagem do lado direito",
-          "destino": 2
+          "destino": 2,
+          "pos_vitoria": true
         }
       ]
     },
