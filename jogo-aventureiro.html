@@ -1974,7 +1974,8 @@
     if(!(personagem.feiticos[id] > 0)) return;
 
     const inicial = personagem[rec.metade_de];
-    const metade = Math.ceil(inicial / 2);
+    // Regra oficial: metade do valor Inicial, arredondada para BAIXO (se ímpar, descarta a fração).
+    const metade = Math.floor(inicial / 2);
     const antes = personagem[rec.attr];
     personagem[rec.attr] = clamp(personagem[rec.attr] + metade, personagem[rec.max]);
     const ganho = personagem[rec.attr] - antes;
@@ -2284,9 +2285,15 @@
       personagem.provisoes = Math.max(0, personagem.provisoes + node.provisao_delta);
       notificar(node.provisao_delta > 0 ? '🍖' : '💔', `${node.provisao_delta > 0 ? '+' : ''}${node.provisao_delta} Provisão`);
     }
-    // restaurar_inicial: restaura atributos ao valor máximo (inicial) atual
+    // restaurar_inicial: restaura atributos ao valor máximo (inicial) atual.
+    // Aceita dois formatos usados pelos livros: lista de strings (["habilidade","sorte"])
+    // ou objeto de flags ({ habilidade: true, energia: true }).
     if(node.restaurar_inicial){
-      const lista = Array.isArray(node.restaurar_inicial) ? node.restaurar_inicial : [node.restaurar_inicial];
+      const bruto = node.restaurar_inicial;
+      let lista;
+      if(Array.isArray(bruto)) lista = bruto;
+      else if(typeof bruto === 'object') lista = Object.keys(bruto).filter(k => bruto[k]);
+      else lista = [bruto];
       lista.forEach(attr => {
         if(attr === 'habilidade'){ personagem.habilidadeAtual = personagem.habilidadeBase;  notificar('⚔', 'Habilidade restaurada ao nível inicial'); }
         if(attr === 'energia')   { personagem.energiaAtual    = personagem.energiaMax;       notificar('❤', 'Energia restaurada ao nível inicial'); }
