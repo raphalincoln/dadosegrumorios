@@ -2115,6 +2115,10 @@
       renderJogoAzar(node);
       return;
     }
+    if(node.rolagem_moeda){
+      renderRolagemMoeda(node);
+      return;
+    }
     renderNarrativa(node);
   }
 
@@ -2258,6 +2262,12 @@
       // uma_vez: aplica o efeito só uma vez; registra a marca em conhecimentos
       if(a.uma_vez && !personagem.conhecimentos.includes(a.uma_vez)){
         personagem.conhecimentos.push(a.uma_vez);
+      }
+
+      // OURO — usado por efeito_sucesso/efeito_falha de teste_sorte (§62: +10 ouro)
+      if(a.ouro !== undefined){
+        personagem.ouro = Math.max(0, personagem.ouro + a.ouro);
+        notificar(a.ouro > 0 ? '💰' : '💸', `${a.ouro > 0 ? '+' : ''}${a.ouro} Peças de Ouro`);
       }
 
       // SORTE
@@ -2775,6 +2785,77 @@
     renderTentativa();
   }
 
+  // Jogada de moeda (§309): 50/50, dois destinos possíveis.
+  function renderRolagemMoeda(node){
+    const cfg = node.rolagem_moeda;
+    document.getElementById('narrativa').textContent = node.texto || '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = '🪙 Jogar a moeda';
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      const cara = Math.random() < 0.5;
+      mostrarResultado(
+        cara, cara ? '🪙 Cara!' : '🪙 Coroa!',
+        cara ? 'A moeda caiu em cara.' : 'A moeda caiu em coroa.',
+        () => irPara(cara ? cfg.cara : cfg.coroa)
+      );
+    });
+    opcoes.appendChild(btn);
+  }
+
+  // Rola comparar_com N vezes seguidas (§166 — carne viva: 2d6 três vezes vs
+  // Habilidade; cada acerto do dado causa dano; se TODAS acertarem, é morte).
+  function rodarComparacaoRepetida(node, cfg){
+    const atributosDisponiveis = { habilidade: 'habilidadeAtual', energia: 'energiaAtual', sorte: 'sorteAtual' };
+    const campo = atributosDisponiveis[cfg.comparar_com] || 'habilidadeAtual';
+    let tentativa = 0;
+    let acertos = 0;
+
+    function proxima(){
+      tentativa++;
+      const opcoes = document.getElementById('opcoes');
+      opcoes.innerHTML = '';
+      rolarDados(cfg.qtd, `Tentativa ${tentativa} de ${cfg.repeticoes}`, cfg.qtd > 1, (valores) => {
+        const soma = valores.reduce((s,v) => s + v, 0);
+        const alvo = personagem[campo];
+        const acertou = (cfg.condicao === 'menor') ? (soma < alvo)
+          : (cfg.condicao === 'maior_ou_igual') ? (soma >= alvo)
+          : (soma > alvo); // 'maior' (padrão do livro)
+
+        if(acertou){
+          acertos++;
+          if(cfg.efeito_por_acerto) aplicarEfeitosImediatos({ alterar_atributos: cfg.efeito_por_acerto });
+          atualizarExibicaoPersonagem();
+        }
+
+        if(!personagem.vivo || (cfg.morte_se_todos && acertos >= cfg.repeticoes)){
+          mostrarFim({ tipo: 'morte', texto: cfg.mensagem_morte || 'Sua aventura chega ao fim aqui.' });
+          return;
+        }
+
+        if(tentativa < cfg.repeticoes){
+          mostrarResultado(
+            !acertou,
+            acertou ? '✗ Atingido!' : '✓ Resistiu!',
+            acertou ? 'Você sofreu dano.' : 'Você resistiu a esta tentativa.',
+            () => proxima()
+          );
+        } else {
+          mostrarResultado(true, '✓ Você sobreviveu!', 'Você resistiu ao ataque.', () => {
+            document.getElementById('narrativa').textContent = node.texto || '';
+            document.getElementById('opcoes').innerHTML = '';
+            renderListaEscolhas(node.escolhas || []);
+          });
+        }
+      });
+    }
+    proxima();
+  }
+
   // --------------------------------------------------------
   // ROLAGEM DE DADO — resultado variável ou comparado com
   // atributo do personagem. Reutilizável em qualquer livro.
@@ -2792,6 +2873,12 @@
     btn.addEventListener('click', () => {
       btn.disabled = true;
       const label = cfg.label || `Jogando ${cfg.qtd} dado${cfg.qtd > 1 ? 's' : ''}...`;
+
+      // --- Modo: comparar_com repetido N vezes (§166: 2d6 três vezes vs Habilidade) ---
+      if(cfg.comparar_com && cfg.repeticoes){
+        rodarComparacaoRepetida(node, cfg);
+        return;
+      }
 
       // --- Modo: aposta — pede o valor antes de rolar ---
       if(cfg.tipo === 'aposta'){
@@ -2965,7 +3052,22 @@
             return;
           }
           if(match.efeito) aplicarEfeitosImediatos({ alterar_atributos: match.efeito });
+          // efeito_por_ponto (§300): dano/efeito proporcional ao valor tirado no dado
+          // (ex.: cada ponto na faixa = 1 faca; cada faca causa -2 Energia).
+          if(match.efeito_por_ponto){
+            const efeitoEscalado = {};
+            Object.keys(match.efeito_por_ponto).forEach(chave => {
+              efeitoEscalado[chave] = match.efeito_por_ponto[chave] * soma;
+            });
+            aplicarEfeitosImediatos({ alterar_atributos: efeitoEscalado });
+          }
           atualizarExibicaoPersonagem();
+          // Trechos em loop (§88/§170: repetir até sucesso) apontam para si mesmos
+          // na falha — a energia pode zerar durante as tentativas; checa aqui.
+          if(!personagem.vivo){
+            mostrarFim({ tipo: 'morte', texto: cfg.mensagem_morte || 'Sua aventura chega ao fim aqui.' });
+            return;
+          }
           const sucesso = match.tipo !== 'falha';
           mostrarResultado(
             sucesso,
@@ -3173,7 +3275,9 @@
   }
 
   // Teste de sorte repetido com efeito a cada falha (trecho 125 — corda animada)
-  // Equivale ao teste_sorte_repetido mas aplica efeito antes de tentar de novo
+  // Equivale ao teste_sorte_repetido mas aplica efeito antes de tentar de novo.
+  // "desistir" (§91): pode parar de tentar a qualquer momento e seguir outro
+  // caminho, em vez de ser forçado a continuar testando a Sorte.
   function renderTesteSorteComEfeitoFalha(node){
     const cfg = node.teste_sorte_efeito_falha;
 
@@ -3194,16 +3298,27 @@
           atualizarExibicaoPersonagem();
           mostrarResultado(false, '✗ Azarado!', cfg.mensagem_falha || 'Não conseguiu. Tente novamente.', () => {
             if(!personagem.vivo){
-              derrota();
+              mostrarFim({ tipo: 'morte', texto: cfg.mensagem_morte || 'Sua aventura chega ao fim aqui.' });
             } else {
               renderTentativa();
             }
           });
         } else {
+          // efeito_sucesso pode conceder item (§91: Velo de Ouro), ouro, atributos etc.
+          if(cfg.efeito_sucesso) aplicarEfeitosImediatos(cfg.efeito_sucesso);
+          atualizarExibicaoPersonagem();
           mostrarResultado(true, '✓ Sortudo!', cfg.mensagem_sucesso || 'Você conseguiu!', () => irPara(cfg.sucesso));
         }
       });
       opcoes.appendChild(btn);
+
+      if(cfg.desistir !== undefined){
+        const btnDesistir = document.createElement('button');
+        btnDesistir.className = 'btn btn-secondary';
+        btnDesistir.textContent = 'Desistir e seguir em frente';
+        btnDesistir.addEventListener('click', () => irPara(cfg.desistir));
+        opcoes.appendChild(btnDesistir);
+      }
     }
 
     renderTentativa();
