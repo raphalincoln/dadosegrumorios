@@ -1244,12 +1244,15 @@
     <!-- ações -->
     <div class="actions" id="combat-main-actions" style="margin-top:0;">
       <button id="btn-attack" class="btn btn-success">⚔ Atacar</button>
+      <button id="btn-combat-spell" class="btn btn-secondary" style="display:none;">🪄 Usar Feitiço</button>
       <button id="btn-flee" class="btn btn-secondary">🏃 Fugir</button>
     </div>
     <div id="luck-decision" class="actions" style="display:none;margin-top:0;">
       <button id="btn-skip-luck" class="btn btn-secondary">Continuar sem testar</button>
       <button id="btn-test-luck" class="btn btn-primary">✨ Testar Sorte</button>
     </div>
+    <!-- lista de feitiços de combate disponíveis (§73/§246/§275) -->
+    <div id="combat-spell-list" class="actions" style="display:none;margin-top:0;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
@@ -2035,6 +2038,15 @@
     // encerra qualquer combate anterior ao navegar para um novo trecho.
     // (evita que combateAtual "pendurado" bloqueie provisões e outras checagens)
     combateAtual = null;
+
+    // reverte penalidade_combate (habilidade reduzida só "durante este combate") —
+    // qualquer saída do combate passa por aqui, então é o ponto único de reversão.
+    if(personagem.penalidadeCombatePendente){
+      const pen = personagem.penalidadeCombatePendente;
+      if(pen.habilidade) personagem.habilidadeAtual = clamp(personagem.habilidadeAtual + pen.habilidade, personagem.habilidadeBase);
+      personagem.penalidadeCombatePendente = null;
+      atualizarExibicaoPersonagem();
+    }
 
     trechoAtualNum = n;
     nodeAtual = node;
@@ -3390,8 +3402,27 @@
       // e oferece "continuar/interromper"), aqui — se não vencer até a rodada N — o
       // jogo navega automaticamente para o destino, sem escolha do jogador.
       limite_rodadas_forcado:  node.combate.limite_rodadas_forcado  || null,
-      destino_limite_rodadas:  node.combate.destino_limite_rodadas  || null
+      destino_limite_rodadas:  node.combate.destino_limite_rodadas  || null,
+      // Nº de dados na Força de Ataque do JOGADOR (super-força; §264 usa 3 em vez de 2).
+      dados_ataque:            node.combate.dados_ataque            || 2,
+      // Feitiços que podem ser lançados DENTRO do combate para modificar a luta
+      // (bonus_forca_ataque ou define_habilidade do inimigo) — §73/§246/§275.
+      modificadores_feitico:   node.combate.modificadores_feitico   || [],
+      bonus_forca_ataque_feitico: 0
     };
+
+    // modificador_condicional: se o jogador já tem o conhecimento exigido, reduz a
+    // HABILIDADE do inimigo (permanente para este combate, sem precisar reverter —
+    // o monstro é descartado ao fim da luta). §337 (Anel dos Espadachins). Aplicado
+    // já aqui (antes de qualquer log) pois altera os índices exibidos na ficha do inimigo.
+    if(node.combate.modificador_condicional){
+      const mc = node.combate.modificador_condicional;
+      if(personagem.conhecimentos.includes(mc.requer_conhecimento) && mc.reduz_habilidade_inimigo){
+        combateAtual.monstros.forEach(m => {
+          m.habilidade = Math.max(0, m.habilidade - mc.reduz_habilidade_inimigo);
+        });
+      }
+    }
 
     document.getElementById('narrativa').textContent = node.texto || '';
     document.getElementById('opcoes').innerHTML = '';
@@ -3422,6 +3453,24 @@
 
     atualizarExibicaoBatalha();
     addLog(`<span class="log-system">${inimigoAtual().nome} aparece!</span>`);
+
+    // penalidade_combate: reduz HABILIDADE do jogador só durante ESTE combate;
+    // revertido automaticamente ao sair dele (ver irPara). §303 (Golem).
+    if(node.combate.penalidade_combate && node.combate.penalidade_combate.habilidade){
+      const delta = node.combate.penalidade_combate.habilidade;
+      personagem.habilidadeAtual = Math.max(0, personagem.habilidadeAtual + delta);
+      personagem.penalidadeCombatePendente = { habilidade: -delta };
+      addLog(`<span class="log-damage">${delta > 0 ? '+' : ''}${delta} Habilidade durante este combate.</span>`);
+      atualizarExibicaoPersonagem();
+    }
+
+    if(node.combate.modificador_condicional
+       && personagem.conhecimentos.includes(node.combate.modificador_condicional.requer_conhecimento)){
+      const mc = node.combate.modificador_condicional;
+      addLog(`<span class="log-success">${mc.motivo ? mc.motivo + ': ' : ''}o inimigo luta enfraquecido.</span>`);
+      atualizarExibicaoBatalha();
+    }
+
     setControlesCombate(true);
   }
 
@@ -3448,13 +3497,69 @@
     document.getElementById('btn-flee').disabled = !liberado;
     document.getElementById('combat-main-actions').style.display = liberado ? 'flex' : 'none';
     document.getElementById('luck-decision').style.display = liberado ? 'none' : 'flex';
+    document.getElementById('combat-spell-list').style.display = 'none';
+    if(liberado) atualizarBotaoFeiticoCombate();
   }
 
-  function mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus, temFaFixa){
+  // Mostra/esconde o botão "Usar Feitiço" conforme os modificadores_feitico do
+  // combate atual e os encantos que o jogador ainda possui (§73/§246/§275).
+  function atualizarBotaoFeiticoCombate(){
+    const btn = document.getElementById('btn-combat-spell');
+    if(!btn) return;
+    const lista = (combateAtual && combateAtual.modificadores_feitico) || [];
+    const disponiveis = lista.filter(mf => personagem.feiticos && personagem.feiticos[mf.feitico] > 0);
+    btn.style.display = disponiveis.length ? 'inline-block' : 'none';
+  }
+
+  function abrirListaFeiticoCombate(){
+    const lista = (combateAtual && combateAtual.modificadores_feitico) || [];
+    const disponiveis = lista.filter(mf => personagem.feiticos && personagem.feiticos[mf.feitico] > 0);
+    if(!disponiveis.length) return;
+    const cont = document.getElementById('combat-spell-list');
+    cont.innerHTML = '';
+    disponiveis.forEach(mf => {
+      const nome = _nomeFeitico(mf.feitico);
+      const efeito = mf.bonus_forca_ataque
+        ? `+${mf.bonus_forca_ataque} na sua Força de Ataque`
+        : (mf.define_habilidade != null ? `define a Habilidade do inimigo em ${mf.define_habilidade}` : '');
+      const b = document.createElement('div');
+      b.className = 'choice-btn';
+      b.innerHTML = `<span>✨ ${nome} — ${efeito}</span>`;
+      b.addEventListener('click', () => usarFeiticoCombate(mf));
+      cont.appendChild(b);
+    });
+    const btnVoltar = document.createElement('div');
+    btnVoltar.className = 'choice-btn';
+    btnVoltar.innerHTML = '<span>‹ Cancelar</span>';
+    btnVoltar.addEventListener('click', () => { cont.style.display = 'none'; document.getElementById('combat-main-actions').style.display = 'flex'; });
+    cont.appendChild(btnVoltar);
+    cont.style.display = 'flex';
+    document.getElementById('combat-main-actions').style.display = 'none';
+  }
+
+  function usarFeiticoCombate(mf){
+    if(!combateAtual || !(personagem.feiticos[mf.feitico] > 0)) return;
+    personagem.feiticos[mf.feitico]--;
+    if(personagem.feiticos[mf.feitico] === 0) delete personagem.feiticos[mf.feitico];
+    const nome = _nomeFeitico(mf.feitico);
+    if(mf.bonus_forca_ataque){
+      combateAtual.bonus_forca_ataque_feitico = (combateAtual.bonus_forca_ataque_feitico || 0) + mf.bonus_forca_ataque;
+      addLog(`<span class="log-success">✨ Encanto usado: ${nome} (+${mf.bonus_forca_ataque} na sua Força de Ataque pelo resto do combate).</span>`);
+    }
+    if(mf.define_habilidade != null){
+      inimigoAtual().habilidade = mf.define_habilidade;
+      addLog(`<span class="log-success">✨ Encanto usado: ${nome} (Habilidade do inimigo agora é ${mf.define_habilidade}).</span>`);
+    }
+    atualizarExibicaoBatalha();
+    document.getElementById('combat-spell-list').style.display = 'none';
+    setControlesCombate(true);
+  }
+
+  function mostrarDadosCombate(dadosJogador, de1, de2, forçaJogador, forçaInimigo, bonus, temFaFixa){
     const labelBonus = bonus ? `+${bonus} ` : '';
-    // dados do jogador
+    // dados do jogador — normalmente 2, mas super-força (dados_ataque) rola mais
     const diceP = document.getElementById('combat-dice-player');
-    diceP.innerHTML = criarDadoHTML(d1,40) + criarDadoHTML(d2,40);
+    diceP.innerHTML = dadosJogador.map(d => criarDadoHTML(d,40)).join('');
     document.getElementById('combat-force-player').textContent = `${labelBonus}+ ${personagem.habilidadeAtual} = ${forçaJogador}`;
     // dados do inimigo — Força de Ataque fixa (ex.: Tentáculo) não rola dados
     const diceE = document.getElementById('combat-dice-enemy');
@@ -3506,24 +3611,32 @@
     ataqueParceiroDupla();
     if(!personagem.vivo){ return; }
 
-    rolarDados(2, `Atacando ${inimigoAtual().nome}`, true, ([d1, d2]) => {
+    // Nº de dados na FA do jogador — normalmente 2; super-força (§264) usa 3.
+    rolarDados(combateAtual.dados_ataque || 2, `Atacando ${inimigoAtual().nome}`, true, (dadosJogador) => {
       const m = inimigoAtual();
-      // bônus passivo de ataque por item (regras.modificadores_item no JSON)
-      const bonusItens = modificadorItens('ataque');
-      const bonus = (combateAtual.bonus_ataque || 0) + bonusItens;
-      const forçaJogador = d1 + d2 + personagem.habilidadeAtual + bonus;
+      // bônus passivo de ataque por item (regras.modificadores_item no JSON) +
+      // bônus de arma mágica equipada (Espada Solar etc. — bonus_habilidade) +
+      // bônus de feitiço de combate ativado nesta luta (§73 Encanto da Força)
+      const bonusItens = modificadorItens('ataque') + modificadorItens('bonus_habilidade');
+      const bonus = (combateAtual.bonus_ataque || 0) + bonusItens + (combateAtual.bonus_forca_ataque_feitico || 0);
+      const somaDados = dadosJogador.reduce((s,v) => s+v, 0);
+      const forçaJogador = somaDados + personagem.habilidadeAtual + bonus;
       // Força de Ataque fixa (Cidadela §71 — Tentáculo): não rola dados para o inimigo.
       const temFaFixa = m.forca_ataque_fixa != null;
       const de1 = temFaFixa ? null : rollDie(), de2 = temFaFixa ? null : rollDie();
-      const forçaInimigo = temFaFixa ? m.forca_ataque_fixa : (de1 + de2 + m.habilidade);
+      // Escudo de Armas Encantado etc.: reduz o resultado do dado do inimigo.
+      const reducaoInimigo = modificadorItens('reduz_forca_ataque_inimigo');
+      const forçaInimigo = temFaFixa
+        ? m.forca_ataque_fixa
+        : Math.max(0, de1 + de2 + m.habilidade - reducaoInimigo);
 
-      mostrarDadosCombate(d1, d2, de1, de2, forçaJogador, forçaInimigo, bonus, temFaFixa);
+      mostrarDadosCombate(dadosJogador, de1, de2, forçaJogador, forçaInimigo, bonus, temFaFixa);
 
       const labelBonus = bonus ? ` +${bonus} (bônus)` : '';
-      addLog(`<span class="log-player">Você: ${d1}+${d2}${labelBonus} + ${personagem.habilidadeAtual} = ${forçaJogador}</span>`);
+      addLog(`<span class="log-player">Você: ${dadosJogador.join('+')}${labelBonus} + ${personagem.habilidadeAtual} = ${forçaJogador}</span>`);
       addLog(temFaFixa
         ? `<span class="log-enemy">${m.nome}: Força de Ataque fixa = ${forçaInimigo}</span>`
-        : `<span class="log-enemy">${m.nome}: ${de1}+${de2} + ${m.habilidade} = ${forçaInimigo}</span>`);
+        : `<span class="log-enemy">${m.nome}: ${de1}+${de2} + ${m.habilidade}${reducaoInimigo?` −${reducaoInimigo}`:''} = ${forçaInimigo}</span>`);
 
       // --- modo invisibilidade ---
       if(combateAtual.modo_especial === 'invisibilidade'){
@@ -4204,6 +4317,7 @@
   document.getElementById('btn-test-luck').addEventListener('click', testarSorteCombate);
   document.getElementById('btn-skip-luck').addEventListener('click', continuarSemSorte);
   document.getElementById('btn-flee').addEventListener('click', fugir);
+  document.getElementById('btn-combat-spell').addEventListener('click', abrirListaFeiticoCombate);
 
   // ==================================================
   // INICIALIZAR

@@ -137,6 +137,20 @@
       "sorte_dano_reducao": 1,
       "sorte_dano_recebido_favoravel": 1,
       "sorte_dano_recebido_agravado": 3
+    },
+    "modificadores_item": {
+      "Espada Solar": {
+        "bonus_habilidade": 4
+      },
+      "Espada Mágica de Batalha": {
+        "ataque": 1
+      },
+      "Espada Encantada de Fio Azulado": {
+        "ataque": 2
+      },
+      "Escudo de Armas Encantado": {
+        "reduz_forca_ataque_inimigo": 2
+      }
     }
   },
   "sprites": {
