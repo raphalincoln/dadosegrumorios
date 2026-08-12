@@ -2242,6 +2242,23 @@
   // §235: 2 usos). O nome exibido/comparado em requer_item é sempre item.name.
   function adicionarItem(item){
     const nome = (typeof item === 'object' && item !== null) ? item.name : item;
+
+    // Grupos de itens mutuamente exclusivos (meta.grupos_exclusivos, ex.: só uma
+    // arma mágica ativa por vez — regra do livro: "você não pode receber dois
+    // prêmios de HABILIDADE por estar carregando duas Espadas Mágicas"). Ao
+    // ganhar um item do grupo, qualquer outro item do MESMO grupo é perdido.
+    const grupos = (livroMeta && livroMeta.grupos_exclusivos) || [];
+    grupos.forEach(grupo => {
+      if(!grupo.includes(nome)) return;
+      grupo.forEach(outro => {
+        if(outro !== nome && personagem.itens.includes(outro)){
+          personagem.itens = personagem.itens.filter(i => i !== outro);
+          personagem.itensPerdidos.push(outro);
+          notificar('🗑', `${outro} perdido — só uma arma mágica ativa por vez`);
+        }
+      });
+    });
+
     if(!personagem.itens.includes(nome)){
       personagem.itens.push(nome);
       notificar('🎒', `Item obtido: ${nome}`);

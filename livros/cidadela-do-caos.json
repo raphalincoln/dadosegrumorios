@@ -116,7 +116,15 @@
     },
     "itens_substituem_feitico": {
       "Vinho de Fogo": "fogo"
-    }
+    },
+    "grupos_exclusivos": [
+      [
+        "Espada",
+        "Espada Solar",
+        "Espada Mágica de Batalha",
+        "Espada Encantada de Fio Azulado"
+      ]
+    ]
   },
   "regras": {
     "atributos": {
