@@ -1,6 +1,6 @@
 {
-  "name": "Grimório do Aventureiro",
-  "short_name": "Grimório",
+  "name": "Dados e Grimórios",
+  "short_name": "Dados & Grimórios",
   "description": "Livro-jogo digital — aventura solo de RPG no estilo Fighting Fantasy.",
   "start_url": "./",
   "scope": "./",
