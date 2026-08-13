@@ -9,11 +9,14 @@
  * O código-fonte legível continua sendo o que fica versionado no Git;
  * dist/ é gerado a cada build e não deve ser commitado.
  *
- * Uso:
+ * Uso local (deploy manual via Netlify Drop):
  *   npm install
  *   npm run build
- * Depois suba o CONTEÚDO da pasta dist/ (não a raiz do projeto) no
- * Netlify Drop.
+ *   (depois suba o CONTEÚDO da pasta dist/, não a raiz do projeto)
+ *
+ * No deploy automático (Netlify ligado ao GitHub), o Netlify roda
+ * "npm install && npm run build" sozinho a cada push, conforme
+ * netlify.toml — não precisa rodar isso manualmente.
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +28,7 @@ const DIST = path.join(ROOT, 'dist');
 // HTMLs com JS inline que vale a pena ofuscar.
 const HTML_TO_OBFUSCATE = ['index.html', 'jogo-aventureiro.html'];
 // Arquivos copiados sem alteração.
-const COPY_ONLY = ['admin.html', 'sw.js', 'manifest.json'];
+const COPY_ONLY = ['admin.html', 'sw.js', 'manifest.json', 'privacidade.html'];
 // Pastas copiadas sem alteração.
 const COPY_DIRS = ['icons', 'fonts', 'capas', 'livros'];
 
