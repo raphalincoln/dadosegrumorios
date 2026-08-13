@@ -55,7 +55,7 @@
   }
 
   body{
-    padding: 48px 20px 80px;
+    padding: 26px 20px 80px;
     display:flex;
     justify-content:center;
   }
@@ -67,7 +67,67 @@
 
   .stage-header{
     text-align:center;
-    margin-bottom: 40px;
+    margin-bottom: 22px;
+  }
+
+  .hero-stats-mini{
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .mini-stat{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--parchment);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(184,146,63,0.3);
+    border-radius: 20px;
+    padding: 4px 11px;
+  }
+  .mini-stat-ico{
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  .hero-header-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* Retrato do herói (mesmo sprite pixel-art usado no combate) num
+     medalhão dourado, ao lado do nome — antes essa área ficava vazia,
+     só com o rótulo "Sua Aventura" e o nome. */
+  .hero-medalhao{
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    background:
+      radial-gradient(circle at 35% 30%, rgba(217,180,95,0.22), transparent 65%),
+      var(--ink-2);
+    box-shadow:
+      0 0 0 3px rgba(184,146,63,0.15),
+      0 4px 14px rgba(0,0,0,0.5),
+      inset 0 0 10px rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-medalhao svg{
+    width: 72%;
+    height: 72%;
+    image-rendering: pixelated;
   }
 
   .eyebrow{
@@ -369,6 +429,68 @@
     white-space: normal;
     margin-bottom: 20px;
     text-align: justify;
+    transition: transform .24s ease, opacity .24s ease;
+  }
+  /* Efeito de "virar página" só em 2D (scaleX + fade) — sem perspective/
+     transform-style:preserve-3d de propósito: essas propriedades criam um
+     contexto de composição 3D que, em algumas combinações de GPU/navegador,
+     causava artefato visual de "tela fantasma" duplicada em outras partes
+     da página. O resultado em 2D ainda lê como página virando (encolhe até
+     uma lâmina fina e escorrega pro lado), só que sem esse risco. */
+  .narrativa-texto.pag-flip-saida{
+    transform: scaleX(0.06) translateX(8%);
+    opacity: 0;
+  }
+  .narrativa-texto.pag-flip-entrada-inicio{
+    transform: scaleX(0.06) translateX(-8%);
+    opacity: 0;
+    transition: none;
+  }
+
+  .narrativa-pager{
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Escolhas/formulários do trecho ficam ocultos até o jogador terminar de
+     ler todas as páginas — evita "spoilerzar" a ação antes do texto. */
+  #opcoes.opcoes-aguardando-leitura{
+    display: none;
+  }
+
+  .pager-controls{
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 2px 0 20px;
+  }
+  .pager-nav{
+    background: none;
+    border: 1px solid var(--oxblood);
+    color: var(--oxblood);
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pager-nav:disabled{
+    opacity: 0.3;
+    cursor: default;
+  }
+  .pager-indicador{
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    min-width: 56px;
+    text-align: center;
   }
 
   .item-card{
@@ -1152,8 +1274,19 @@
   <!-- ===== TELA 2: AVENTURA (motor genérico orientado a dados) ===== -->
   <div id="story-screen" class="screen">
     <div class="stage-header">
-      <p class="eyebrow">⬩ Sua Aventura ⬩</p>
-      <h1 id="char-title">Nome do Personagem</h1>
+      <div class="hero-header-row">
+        <div class="hero-medalhao" id="hero-medalhao"><div id="hero-portrait"></div></div>
+        <div>
+          <p class="eyebrow">⬩ Sua Aventura ⬩</p>
+          <h1 id="char-title">Nome do Personagem</h1>
+        </div>
+      </div>
+      <div class="hero-stats-mini">
+        <span class="mini-stat"><span class="mini-stat-ico">⚔</span><span id="mini-habilidade">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico">❤</span><span id="mini-energia">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico">🍀</span><span id="mini-sorte">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico">💰</span><span id="mini-ouro">—</span></span>
+      </div>
     </div>
 
     <div class="char-header">
@@ -1220,7 +1353,14 @@
     <div class="sheet" id="narrative-panel" style="margin-bottom: 24px;">
       <div class="sheet-inner">
         <div id="paragrafo-label" style="text-align:center; font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.25em; text-transform:uppercase; color: var(--oxblood); margin-bottom: 18px; opacity:0.85;"></div>
-        <div id="narrativa" class="narrativa-texto"></div>
+        <div class="narrativa-pager">
+          <div id="narrativa" class="narrativa-texto"></div>
+        </div>
+        <div id="pager-controls" class="pager-controls">
+          <button id="pager-anterior" class="pager-nav" aria-label="Página anterior" type="button">‹</button>
+          <span id="pager-indicador" class="pager-indicador"></span>
+          <button id="pager-proxima" class="pager-nav" aria-label="Próxima página" type="button">›</button>
+        </div>
         <div id="opcoes"></div>
       </div>
     </div>
@@ -1975,6 +2115,10 @@
 
   function atualizarExibicaoPersonagem(){
     document.getElementById('char-title').textContent = personagem.nome;
+    const retrato = document.getElementById('hero-portrait');
+    if(retrato && typeof HERO_SPRITES !== 'undefined' && HERO_SPRITES.length){
+      retrato.innerHTML = HERO_SPRITES[heroSpriteIdx] || HERO_SPRITES[0];
+    }
     document.getElementById('disp-habilidade').textContent = personagem.habilidadeAtual;
     document.getElementById('disp-habilidade-max').textContent = personagem.habilidadeBase;
     document.getElementById('disp-energia').textContent = personagem.energiaAtual;
@@ -1983,6 +2127,15 @@
     document.getElementById('disp-sorte-max').textContent = personagem.sorteMax;
     document.getElementById('disp-ouro').textContent = personagem.ouro;
     document.getElementById('disp-provisions').textContent = personagem.provisoes;
+    // Faixa compacta de status no cabeçalho — mesmos dados da ficha
+    // deslizante, só que visíveis sem precisar abrir nada.
+    const miniHab = document.getElementById('mini-habilidade');
+    if(miniHab){
+      miniHab.textContent = `${personagem.habilidadeAtual}/${personagem.habilidadeBase}`;
+      document.getElementById('mini-energia').textContent = `${personagem.energiaAtual}/${personagem.energiaMax}`;
+      document.getElementById('mini-sorte').textContent = `${personagem.sorteAtual}/${personagem.sorteMax}`;
+      document.getElementById('mini-ouro').textContent = personagem.ouro;
+    }
     renderInventarioAdventure();
   }
 
@@ -2178,6 +2331,17 @@
     const node = STORY[n];
     if(!node){
       console.error('Trecho não encontrado:', n);
+      return;
+    }
+
+    // Segurança contra reabrir um save gravado com o personagem já morto
+    // (agora vitoria()/derrota() salvam na hora — ver comentários lá).
+    // Sem esta checagem, recarregar bem depois de uma derrota em combate,
+    // mas antes de confirmar o modal, jogava o personagem de volta pro
+    // mesmo trecho com 0 de Energia e reabria o combate do zero — o
+    // "glitch" que esse ponto de save inteiro existe pra evitar.
+    if(personagem.pronto && !personagem.vivo){
+      mostrarFim({ tipo: 'morte', texto: 'Sua aventura terminou — seu personagem não resistiu aos ferimentos.' });
       return;
     }
 
@@ -2415,6 +2579,183 @@
     const exibicao = /^\d+$/.test(numero) ? numero.padStart(2, '0') : numero;
     label.textContent = `Parágrafo ${exibicao}`;
   }
+
+  // ==================================================
+  // PAGINAÇÃO "VIRAR PÁGINA" — em vez de rolar um texto longo, o trecho é
+  // dividido em páginas que cabem na tela, com uma animação de virada entre
+  // elas. As escolhas/formulários do trecho (renderizados em #opcoes por
+  // dezenas de funções espalhadas pelo motor) só aparecem depois que o
+  // jogador chega na última página — por isso a lógica fica centralizada
+  // aqui: os ~15 pontos que hoje fazem
+  //   document.getElementById('narrativa').textContent = node.texto || '';
+  // passam a chamar renderNarrativaPaginada(node.texto), e nada mais precisa mudar
+  // (todo o resto continua escrevendo em #opcoes normalmente — só a
+  // visibilidade do container é que fica condicionada à leitura completa).
+  // ==================================================
+  let paginasAtuais = [''];
+  let paginaIdx = 0;
+  let textoNarrativaOriginal = '';
+
+  // Altura utilizável pra uma "página" de texto — calculada a partir da
+  // posição real do painel na tela (não um valor fixo), pra funcionar em
+  // qualquer tamanho de aparelho/orientação sem hardcode de layout.
+  // Altura da "página" fica travada num valor fixo por sessão de tela (só
+  // recalcula em resize/rotação) — sem isso, o card claro mudava de tamanho
+  // a cada trecho/página conforme a quantidade de texto, o que ficava
+  // instável. Com altura fixa, páginas curtas só deixam espaço em branco no
+  // fim (como uma página de livro de verdade), em vez do card encolher.
+  let paginaAlturaFixa = null;
+
+  function alturaPaginaDisponivel(){
+    if(paginaAlturaFixa != null) return paginaAlturaFixa;
+    const pager = document.querySelector('.narrativa-pager');
+    const topo = pager.getBoundingClientRect().top;
+    const footer = document.getElementById('app-footer');
+    const alturaFooter = (footer && getComputedStyle(footer).display !== 'none') ? footer.offsetHeight : 0;
+    // reserva espaço pros controles de página + opções abaixo + respiro/padding do card
+    const reserva = 190;
+    const disponivel = window.innerHeight - topo - alturaFooter - reserva;
+    paginaAlturaFixa = Math.max(220, disponivel);
+    pager.style.height = paginaAlturaFixa + 'px';
+    return paginaAlturaFixa;
+  }
+
+  // Corta `texto` em pedaços que cabem em `alturaPaginaDisponivel()`, sempre
+  // quebrando num espaço (nunca no meio de uma palavra). Usa busca binária
+  // sobre um elemento medidor invisível (mesma fonte/largura do texto real)
+  // pra achar o maior prefixo que ainda cabe, sem re-renderizar a cada
+  // caractere testado.
+  function paginarTexto(texto){
+    if(!texto) return [''];
+    const base = document.getElementById('narrativa');
+    const altura = alturaPaginaDisponivel();
+    const cs = getComputedStyle(base);
+    const medidor = document.createElement('div');
+    medidor.style.position = 'absolute';
+    medidor.style.visibility = 'hidden';
+    medidor.style.pointerEvents = 'none';
+    medidor.style.top = '-9999px';
+    medidor.style.left = '-9999px';
+    medidor.style.width = base.clientWidth + 'px';
+    medidor.style.fontFamily = cs.fontFamily;
+    medidor.style.fontSize = cs.fontSize;
+    medidor.style.lineHeight = cs.lineHeight;
+    medidor.style.textAlign = cs.textAlign;
+    medidor.style.whiteSpace = 'normal';
+    document.body.appendChild(medidor);
+
+    const paginas = [];
+    let restante = texto;
+    let guarda = 0; // trava contra loop infinito em caso de medição inconsistente
+    while(restante.length && guarda < 500){
+      guarda++;
+      medidor.textContent = restante;
+      if(medidor.scrollHeight <= altura){
+        paginas.push(restante);
+        break;
+      }
+      let lo = 1, hi = restante.length, melhor = 1;
+      while(lo <= hi){
+        const mid = (lo + hi) >> 1;
+        medidor.textContent = restante.slice(0, mid);
+        if(medidor.scrollHeight <= altura){ melhor = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      let corte = melhor;
+      while(corte > 0 && !/\s/.test(restante[corte])) corte--;
+      // se recuar demais (palavra única gigante maior que a página), corta
+      // no limite calculado mesmo, sem tentar achar espaço.
+      if(corte < melhor * 0.5) corte = melhor;
+      paginas.push(restante.slice(0, corte).trimEnd());
+      restante = restante.slice(corte).trimStart();
+    }
+    document.body.removeChild(medidor);
+    return paginas.length ? paginas : [''];
+  }
+
+  // Anima a troca de conteúdo de #narrativa em duas fases: encolhe até
+  // virar uma lâmina fina (some), troca o texto, e "abre" de novo a partir
+  // do lado oposto. direcao > 0 = virando pra frente, < 0 = voltando.
+  function animarTrocaPagina(novoTexto, direcao){
+    const el = document.getElementById('narrativa');
+    el.classList.add('pag-flip-saida');
+    if(direcao < 0) el.style.setProperty('--flip-dir', '1');
+    setTimeout(() => {
+      el.textContent = novoTexto;
+      el.classList.remove('pag-flip-saida');
+      el.classList.add('pag-flip-entrada-inicio');
+      void el.offsetWidth; // força reflow antes de remover, senão o navegador funde as duas transições
+      el.classList.remove('pag-flip-entrada-inicio');
+    }, 280);
+  }
+
+  function atualizarControlesPaginacao(){
+    const opcoes = document.getElementById('opcoes');
+    const controles = document.getElementById('pager-controls');
+    const multiplasPaginas = paginasAtuais.length > 1;
+    const ultimaPagina = paginaIdx === paginasAtuais.length - 1;
+
+    controles.style.display = multiplasPaginas ? 'flex' : 'none';
+    if(multiplasPaginas){
+      document.getElementById('pager-indicador').textContent = `${paginaIdx + 1} / ${paginasAtuais.length}`;
+      document.getElementById('pager-anterior').disabled = (paginaIdx === 0);
+      document.getElementById('pager-proxima').style.visibility = ultimaPagina ? 'hidden' : 'visible';
+    }
+    // opções/formulários do trecho só aparecem na última página
+    opcoes.classList.toggle('opcoes-aguardando-leitura', multiplasPaginas && !ultimaPagina);
+  }
+
+  function irProximaPagina(){
+    if(paginaIdx >= paginasAtuais.length - 1) return;
+    paginaIdx++;
+    animarTrocaPagina(paginasAtuais[paginaIdx], 1);
+    atualizarControlesPaginacao();
+  }
+
+  function irPaginaAnterior(){
+    if(paginaIdx <= 0) return;
+    paginaIdx--;
+    animarTrocaPagina(paginasAtuais[paginaIdx], -1);
+    atualizarControlesPaginacao();
+  }
+
+  // Ponto único de entrada — substitui toda atribuição direta de
+  // node.texto a #narrativa no motor.
+  function renderNarrativaPaginada(texto){
+    textoNarrativaOriginal = texto || '';
+    paginasAtuais = paginarTexto(textoNarrativaOriginal);
+    paginaIdx = 0;
+    const el = document.getElementById('narrativa');
+    el.classList.remove('pag-flip-saida', 'pag-flip-entrada-inicio');
+    el.textContent = paginasAtuais[0];
+    atualizarControlesPaginacao();
+  }
+
+  document.getElementById('pager-anterior').addEventListener('click', irPaginaAnterior);
+  document.getElementById('pager-proxima').addEventListener('click', irProximaPagina);
+  // tocar na metade direita do texto avança a página, na esquerda volta —
+  // além dos botões explícitos, imita o gesto de e-reader.
+  document.querySelector('.narrativa-pager').addEventListener('click', (e) => {
+    if(paginasAtuais.length <= 1) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const meio = rect.left + rect.width / 2;
+    if(e.clientX > meio) irProximaPagina();
+    else irPaginaAnterior();
+  });
+
+  // Reorientação/redimensionamento (rotação do aparelho, teclado abrindo
+  // etc.) muda quanto texto cabe por página — repagina a partir do texto
+  // original do trecho atual (debounced pra não recalcular a cada pixel).
+  let resizeRepaginacaoTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeRepaginacaoTimer);
+    resizeRepaginacaoTimer = setTimeout(() => {
+      paginaAlturaFixa = null; // força recalcular o tamanho fixo da página pro novo viewport
+      if(document.getElementById('story-screen').classList.contains('active') && textoNarrativaOriginal){
+        renderNarrativaPaginada(textoNarrativaOriginal);
+      }
+    }, 300);
+  });
 
   function clamp(valor, max){
     return Math.max(0, Math.min(max, valor));
@@ -2659,7 +3000,7 @@
 
   function renderJogoAzar(node){
     const cfg = node.jogo_azar;
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
     if(cfg.tipo === 'escolha_de_seis') jogoEscolhaDeSeis(node, cfg);
@@ -2991,7 +3332,7 @@
   }
 
   function renderNarrativa(node){
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
     renderListaEscolhas(node.escolhas || []);
@@ -3116,7 +3457,7 @@
   }
 
   function renderTesteSorte(node){
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
     const btn = document.createElement('button');
@@ -3149,7 +3490,7 @@
     let tentativa = 1;
 
     function renderTentativa(){
-      document.getElementById('narrativa').textContent = node.texto || '';
+      renderNarrativaPaginada(node.texto);
       const opcoes = document.getElementById('opcoes');
       opcoes.innerHTML = '';
 
@@ -3186,7 +3527,7 @@
   // Jogada de moeda (§309): 50/50, dois destinos possíveis.
   function renderRolagemMoeda(node){
     const cfg = node.rolagem_moeda;
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
 
@@ -3244,7 +3585,7 @@
           );
         } else {
           mostrarResultado(true, '✓ Você sobreviveu!', 'Você resistiu ao ataque.', () => {
-            document.getElementById('narrativa').textContent = node.texto || '';
+            renderNarrativaPaginada(node.texto);
             document.getElementById('opcoes').innerHTML = '';
             renderListaEscolhas(node.escolhas || []);
           });
@@ -3260,7 +3601,7 @@
   // --------------------------------------------------------
   function renderRolagemDado(node){
     const cfg = node.rolagem_dado;
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
 
@@ -3501,7 +3842,7 @@
   // --------------------------------------------------------
   function renderCustoOuro(node){
     const cfg = node.custo_ouro;
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
 
@@ -3542,7 +3883,7 @@
 
   // Fuga fora de combate
   function renderFugaPadrao(node){
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
     const btn = document.createElement('button');
@@ -3566,7 +3907,7 @@
   // Seleção de até N itens de uma lista (trecho 313 etc.)
   function renderEscolherItens(node){
     const cfg = node.escolher_itens;
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
 
@@ -3646,7 +3987,7 @@
 
   function renderDescartarItem(node){
     const cfg = node.descartar_item;
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
 
@@ -3715,7 +4056,7 @@
     const cfg = node.teste_sorte_efeito_falha;
 
     function renderTentativa(){
-      document.getElementById('narrativa').textContent = node.texto || '';
+      renderNarrativaPaginada(node.texto);
       const opcoes = document.getElementById('opcoes');
       opcoes.innerHTML = '';
 
@@ -3769,7 +4110,7 @@
       })
       .filter(Boolean);
 
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
 
@@ -3895,7 +4236,7 @@
   // Tela intermediária: mostra o texto do trecho e um botão "Lutar".
   // O combate só começa quando o jogador aciona o botão (leitura antes da luta).
   function renderPreCombate(node){
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     const opcoes = document.getElementById('opcoes');
     opcoes.innerHTML = '';
     const btnLutar = document.createElement('div');
@@ -4048,7 +4389,7 @@
       combateAtual.replicaEnergia    = combateAtual.monstros[0].energiaMax;
     }
 
-    document.getElementById('narrativa').textContent = node.texto || '';
+    renderNarrativaPaginada(node.texto);
     document.getElementById('opcoes').innerHTML = '';
     document.getElementById('combat-modal').classList.add('active');
     document.getElementById('battle-log').innerHTML = '';
@@ -4730,6 +5071,14 @@
     if(combateAtual.id_monstro && !personagem.monstrosMortos.includes(combateAtual.id_monstro)){
       personagem.monstrosMortos.push(combateAtual.id_monstro);
     }
+    // Ponto de save imediato — sem isso, o desfecho do combate (monstro
+    // morto, energia/ouro atuais) só era salvo depois que o jogador clicava
+    // em "Continuar" no modal de resultado e o próximo irPara() rodava. Se o
+    // app fechasse/travasse entre a vitória e esse clique, o combate inteiro
+    // teria que ser refeito ao reabrir. monstrosMortos já registrado acima
+    // garante que, mesmo recarregando ainda neste trecho, o combate não se
+    // repete (ver checagem de destino_se_morto em irPara).
+    salvarJogo();
     // Combate de três lados (§205): o destino depende do aliado ter sobrevivido.
     let destino = combateAtual.vitoria_destino;
     if(combateAtual.aliado && (combateAtual.vitoria_destino_aliado_vivo != null || combateAtual.vitoria_destino_aliado_morto != null)){
@@ -4819,9 +5168,15 @@
   }
 
   function derrota(){
-    document.getElementById('modal-title').textContent = `${personagem.nome} caiu em combate...`;
-    document.getElementById('modal-message').textContent = `Sua aventura terminou com honra. Você foi vencido por ${inimigoAtual().nome}.`;
-    document.getElementById('game-over-modal').classList.add('active');
+    const inimigo = inimigoAtual();
+    const nomeInimigo = inimigo ? inimigo.nome : 'seu adversário';
+    // Ponto de save imediato (mesmo motivo da vitória, em espelho): sem
+    // isso, um fechamento/travamento do app entre a derrota e o clique de
+    // confirmação deixava o save anterior intacto, e o jogador recarregava
+    // "vivo" de novo bem na frente do mesmo combate — inconsistente com o
+    // que ele acabou de ver na tela. Salva já com energiaAtual em 0.
+    salvarJogo();
+    mostrarFim({ tipo: 'morte', texto: `${personagem.nome} caiu em combate. Você foi vencido por ${nomeInimigo}.` });
   }
 
   // ==================================================
@@ -5462,10 +5817,10 @@
   // Não protege contra alguém decidido (Ctrl+U, DevTools continuam funcionando) — é só dissuasório.
   // Campos de formulário continuam selecionáveis/colável normalmente.
   document.addEventListener('contextmenu', e => {
-    if(!e.target.closest('input, textarea')) e.preventDefault();
+    if(!(e.target instanceof Element && e.target.closest('input, textarea'))) e.preventDefault();
   });
   document.addEventListener('selectstart', e => {
-    if(!e.target.closest('input, textarea')) e.preventDefault();
+    if(!(e.target instanceof Element && e.target.closest('input, textarea'))) e.preventDefault();
   });
 })();
 </script>
