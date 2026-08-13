@@ -2,16 +2,18 @@
 // Cache offline: pré-cacheia o essencial e guarda em runtime tudo que for buscado
 // (JSONs de livro, fontes, ícones). Após a primeira visita online, o jogo roda offline.
 
-const CACHE = 'grimorio-v5';
+const CACHE = 'grimorio-v6';
 
-// Arquivos essenciais do app (ajuste os nomes se renomear algo)
+// Arquivos essenciais do app (ajuste os nomes se renomear algo).
+// livros/manifesto.json saiu daqui: o catálogo agora vem da tabela `livros`
+// no Supabase (ver index.html/jogo-aventureiro.html), não existe mais como
+// arquivo estático local.
 const PRECACHE = [
   './',
   './index.html',
   './jogo-aventureiro.html',
+  './admin.html',
   './manifest.json',
-  './livros/manifesto.json',
-  './capas/feiticeiro-montanha-fogo.jpg',
   './fonts/fonts.css',
   './fonts/cinzel-500.woff2',
   './fonts/cinzel-600.woff2',
@@ -42,8 +44,12 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Estratégia: network-first para navegação/JSON (conteúdo atualizado quando online),
-// caindo para cache quando offline; cache-first para demais assets (fontes, ícones).
+// Estratégia: network-first para navegação/JSON/dados de livro do Supabase
+// (conteúdo atualizado quando online), caindo para cache quando offline;
+// cache-first para demais assets (fontes, ícones). Dados de USUÁRIO no
+// Supabase (aventuras, profiles, auth, RPCs) nunca são interceptados —
+// sempre vão direto pra rede, sem cache, para não servir estado desatualizado
+// nem vazar dado de uma sessão pra outra no mesmo dispositivo.
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -52,7 +58,21 @@ self.addEventListener('fetch', event => {
   const isJSON = url.pathname.endsWith('.json');
   const isDoc = req.mode === 'navigate' || req.destination === 'document';
 
-  if (isDoc || isJSON) {
+  const isSupabase = url.hostname.endsWith('.supabase.co');
+  // Storage (capas/JSONs de livro) e o catálogo (`livros`) não são dados
+  // sensíveis — já eram servidos estáticos e públicos antes da migração —
+  // então cacheamos como qualquer outro conteúdo de livro.
+  const isSupabaseCacheable = isSupabase && (
+    url.pathname.startsWith('/storage/v1/object/public/') ||
+    url.pathname.startsWith('/rest/v1/livros')
+  );
+  const isSupabaseUsuario = isSupabase && !isSupabaseCacheable;
+
+  if (isSupabaseUsuario) {
+    return; // não intercepta: sempre rede, nunca cache
+  }
+
+  if (isDoc || isJSON || isSupabaseCacheable) {
     // network-first
     event.respondWith(
       fetch(req).then(resp => {
