@@ -376,43 +376,54 @@
   });
 
   // ---------- Catálogo ----------
+  const CATALOGO_CACHE_KEY = 'grimorio-catalogo-cache';
+
+  function renderCatalogo(livros){
+    const grid = document.getElementById('grid-livros');
+    grid.innerHTML = '';
+
+    (livros || []).forEach(livro => {
+      const disponivel = livro.status === 'disponivel';
+      const el = document.createElement(disponivel ? 'a' : 'div');
+      el.className = 'card ' + (disponivel ? 'available' : 'locked');
+      if(disponivel){
+        el.href = `jogo-aventureiro.html?livro=${encodeURIComponent(livro.slug)}`;
+      }
+      const capaUrl = livro.capa_path ? sb.storage.from('capas').getPublicUrl(livro.capa_path).data.publicUrl : null;
+      const capaHTML = capaUrl
+        ? `<img src="${capaUrl}" alt="${livro.titulo || ''}" loading="lazy">`
+        : '📖';
+      el.innerHTML = `
+        <div class="capa">${capaHTML}</div>
+        <div class="card-body">
+          <div class="card-title">${livro.titulo || livro.slug}</div>
+          ${livro.subtitulo ? `<div class="card-sub">${livro.subtitulo}</div>` : ''}
+          ${livro.descricao ? `<div class="card-desc">${livro.descricao}</div>` : ''}
+          <span class="badge ${disponivel ? 'disponivel' : 'em-breve'}">${disponivel ? 'Jogar' : 'Em breve'}</span>
+        </div>`;
+      grid.appendChild(el);
+    });
+
+    if(!grid.children.length){
+      grid.innerHTML = '<div class="msg">Nenhum livro disponível ainda.</div>';
+    }
+  }
+
   async function carregarCatalogo(){
     const grid = document.getElementById('grid-livros');
     try {
-      const resp = await fetch('livros/manifesto.json', { cache: 'no-store' });
-      if(!resp.ok){
-        throw new Error(`livros/manifesto.json retornou HTTP ${resp.status}`);
-      }
-      const manifesto = await resp.json();
-      grid.innerHTML = '';
-
-      (manifesto.livros || []).forEach(livro => {
-        const disponivel = livro.status === 'disponivel';
-        const el = document.createElement(disponivel ? 'a' : 'div');
-        el.className = 'card ' + (disponivel ? 'available' : 'locked');
-        if(disponivel){
-          el.href = `jogo-aventureiro.html?livro=${encodeURIComponent(livro.slug)}`;
-        }
-        const capa = livro.capa || '📖';
-        const capaHTML = /\.(png|jpe?g|webp|gif|svg)$/i.test(capa)
-          ? `<img src="${capa}" alt="${livro.titulo || ''}" loading="lazy">`
-          : capa;
-        el.innerHTML = `
-          <div class="capa">${capaHTML}</div>
-          <div class="card-body">
-            <div class="card-title">${livro.titulo || livro.slug}</div>
-            ${livro.subtitulo ? `<div class="card-sub">${livro.subtitulo}</div>` : ''}
-            ${livro.descricao ? `<div class="card-desc">${livro.descricao}</div>` : ''}
-            <span class="badge ${disponivel ? 'disponivel' : 'em-breve'}">${disponivel ? 'Jogar' : 'Em breve'}</span>
-          </div>`;
-        grid.appendChild(el);
-      });
-
-      if(!grid.children.length){
-        grid.innerHTML = '<div class="msg">Nenhum livro disponível ainda.</div>';
-      }
+      const { data, error } = await sb.from('livros').select('*').order('created_at');
+      if(error) throw error;
+      localStorage.setItem(CATALOGO_CACHE_KEY, JSON.stringify(data));
+      renderCatalogo(data);
     } catch(e){
-      grid.innerHTML = `<div class="msg">Não foi possível carregar a biblioteca.<br><small>${e.message}</small></div>`;
+      const cached = localStorage.getItem(CATALOGO_CACHE_KEY);
+      if(cached){
+        renderCatalogo(JSON.parse(cached));
+        grid.insertAdjacentHTML('afterbegin', '<div class="msg" style="grid-column:1/-1;padding:10px">⚠ Modo offline — catálogo pode estar desatualizado.</div>');
+      } else {
+        grid.innerHTML = `<div class="msg">Não foi possível carregar a biblioteca.<br><small>${e.message}</small></div>`;
+      }
     }
   }
   carregarCatalogo();

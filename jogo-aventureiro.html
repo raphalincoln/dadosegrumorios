@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Grimório">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
   :root{
     --ink: #100c0a;
@@ -1313,6 +1314,15 @@
 
 <script>
   // ==================================================
+  // SUPABASE — fonte dos dados de LIVRO (catálogo + Storage).
+  // Nada de conteúdo/história do livro fica hardcoded aqui: o motor só
+  // sabe buscar a linha do livro pelo slug e baixar o JSON referenciado.
+  // ==================================================
+  const SUPABASE_URL = 'https://hcferypkyvfsnvabnipd.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZmVyeXBreXZmc252YWJuaXBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NTQ3MzEsImV4cCI6MjEwMjEzMDczMX0.pB0GSHm7hzHVcY4kNMsEp3jTJTt0PEPsiRyH5zarGOI';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // ==================================================
   // CONSTANTES
   // ==================================================
   const DICE_FACES = {
@@ -1543,19 +1553,24 @@
     const params = new URLSearchParams(location.search);
     const slug = params.get('livro') || 'feiticeiro-montanha-fogo';
     try {
-      const manifestoResp = await fetch('livros/manifesto.json', { cache: 'no-store' });
-      if(!manifestoResp.ok){
-        throw new Error(`livros/manifesto.json retornou HTTP ${manifestoResp.status} (verifique se o arquivo foi publicado nesse caminho exato).`);
-      }
-      const manifesto = await manifestoResp.json();
-      const livro = manifesto.livros.find(l => l.slug === slug && l.status === 'disponivel');
-      if(!livro){
-        console.error('Livro não encontrado ou indisponível:', slug);
+      const { data: livro, error: livroErr } = await sb
+        .from('livros')
+        .select('*')
+        .eq('slug', slug)
+        .eq('status', 'disponivel')
+        .single();
+      if(livroErr || !livro){
+        console.error('Livro não encontrado ou indisponível:', slug, livroErr && livroErr.message);
         return false;
       }
-      const dadosResp = await fetch(livro.arquivo, { cache: 'no-store' });
+      if(!livro.json_path){
+        console.error('Livro sem json_path configurado:', slug);
+        return false;
+      }
+      const jsonUrl = sb.storage.from('livros-json').getPublicUrl(livro.json_path).data.publicUrl;
+      const dadosResp = await fetch(jsonUrl, { cache: 'no-store' });
       if(!dadosResp.ok){
-        throw new Error(`${livro.arquivo} retornou HTTP ${dadosResp.status} (verifique se o arquivo foi publicado nesse caminho exato).`);
+        throw new Error(`${jsonUrl} retornou HTTP ${dadosResp.status}`);
       }
       const dados = await dadosResp.json();
       aplicarDadosLivro(dados);
