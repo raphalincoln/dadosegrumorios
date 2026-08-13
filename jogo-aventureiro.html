@@ -1323,9 +1323,10 @@
   <div class="modal-content">
     <h2 id="modal-title">Sua Aventura Terminou</h2>
     <p id="modal-message"></p>
-    <div class="modal-actions">
+    <div class="modal-actions" style="flex-direction:column; gap:8px;">
       <button class="btn btn-secondary" id="btn-ver-jornada">📖 Ver Jornada Completa</button>
-      <button class="btn btn-primary" onclick="location.reload()">Novo Jogo</button>
+      <button class="btn btn-secondary" id="btn-fim-biblioteca">📚 Voltar à Biblioteca</button>
+      <button class="btn btn-primary" id="btn-fim-sair-app">🚪 Sair do App</button>
     </div>
   </div>
 </div>
@@ -1788,6 +1789,12 @@
   // reseta em seguida, para não "vazar" para a próxima navegação.
   let ultimaEscolhaTexto = null;
 
+  // true entre o início de uma partida (primeira navegação) e o fim de jogo
+  // (mostrarFim) ou a saída deliberada (encerrarEVoltarBiblioteca). Controla
+  // o beforeunload nativo — não fica ativo na tela inicial/criação, nem
+  // depois que a aventura termina ou o jogador escolhe sair por vontade.
+  let partidaEmAndamento = false;
+
   // Provisão só pode ser consumida quando o trecho autoriza explicitamente
   // (campo permite_provisao: true) ou durante/após combate (pela tradição do sistema)
   function trechoPermiteProvisao(){
@@ -2154,6 +2161,10 @@
       console.error('Trecho não encontrado:', n);
       return;
     }
+
+    // qualquer navegação implica uma partida em andamento; mostrarFim (chamado
+    // mais abaixo, se node.fim existir) reverte isso para false ao encerrar.
+    partidaEmAndamento = true;
 
     // encerra qualquer combate anterior ao navegar para um novo trecho.
     // (evita que combateAtual "pendurado" bloqueie provisões e outras checagens)
@@ -3815,6 +3826,7 @@
     document.getElementById('modal-title').textContent = titulos[fim.tipo] || 'Fim de Trecho';
     document.getElementById('modal-message').textContent = fim.texto || '';
     document.getElementById('game-over-modal').classList.add('active');
+    partidaEmAndamento = false;
   }
 
   // Modal genérico de resultado — usado para comunicar claramente o
@@ -5167,6 +5179,31 @@
     <button class="footer-btn" id="foot-regras"><span class="footer-ico">📜</span><span>Regras</span></button>
     <button class="footer-btn em-construcao" id="foot-salvos"><span class="footer-ico">💾</span><span>Salvos</span></button>
     <button class="footer-btn em-construcao" id="foot-mapas"><span class="footer-ico">🗺️</span><span>Mapas</span></button>
+    <button class="footer-btn" id="foot-sair"><span class="footer-ico">🚪</span><span>Sair</span></button>
+  </div>
+</div>
+
+<!-- ===== MODAL DE CONFIRMAÇÃO DE SAÍDA (partida em andamento) ===== -->
+<div id="confirmar-saida-modal" class="modal">
+  <div class="modal-content" style="max-width:420px;">
+    <h2 style="margin-top:0;">Encerrar a aventura?</h2>
+    <p style="color:var(--text-dim);">Tem certeza? Sua aventura atual será encerrada e o progresso deste slot será apagado.</p>
+    <div class="modal-actions" style="flex-direction:column; gap:8px;">
+      <button class="btn btn-secondary" id="btn-saida-biblioteca">📚 Voltar à Biblioteca</button>
+      <button class="btn btn-secondary" id="btn-saida-app">🚪 Sair do App</button>
+      <button class="btn btn-primary" id="btn-saida-cancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TELA "PODE FECHAR" (fallback quando window.close() não é permitido) ===== -->
+<div id="pode-fechar-modal" class="modal">
+  <div class="modal-content" style="max-width:420px;">
+    <h2 style="margin-top:0;">Até a próxima aventura!</h2>
+    <p style="color:var(--text-dim);">Por segurança, o navegador não permite que uma página feche esta aba sozinha. Pode fechar esta aba com segurança quando quiser.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btn-pode-fechar-biblioteca">📚 Voltar à Biblioteca</button>
+    </div>
   </div>
 </div>
 
@@ -5252,6 +5289,63 @@
   // esconde os botões antigos redundantes (agora no rodapé)
   const old1=document.getElementById('btn-toggle-inventory'); if(old1) old1.style.display='none';
   const old2=document.getElementById('btn-open-diario'); if(old2) old2.style.display='none';
+
+  // ==================================================
+  // SAIR / REINICIAR — encerra a instância atual (mid-jogo ou no fim de
+  // jogo) e apaga o slot de save correspondente (local + nuvem, se logado).
+  // ==================================================
+  async function encerrarEVoltarBiblioteca(){
+    partidaEmAndamento = false; // não dispara o beforeunload na navegação abaixo
+    apagarSave();
+    if(sessaoAtual && aventuraAtualId){
+      await apagarAventuraCloud(aventuraAtualId);
+    }
+    location.href = 'index.html';
+  }
+
+  function tentarSairDoApp(){
+    partidaEmAndamento = false;
+    apagarSave();
+    if(sessaoAtual && aventuraAtualId){
+      apagarAventuraCloud(aventuraAtualId); // fire-and-forget: a aba pode fechar antes da resposta
+    }
+    window.close();
+    // window.close() só funciona em abas abertas via script; se a aba
+    // continuar aberta após um instante, é porque o navegador bloqueou —
+    // mostramos uma tela explicando isso em vez de deixar o jogador
+    // achando que o botão não fez nada.
+    setTimeout(() => {
+      document.getElementById('confirmar-saida-modal').classList.remove('active');
+      document.getElementById('game-over-modal').classList.remove('active');
+      document.getElementById('pode-fechar-modal').classList.add('active');
+    }, 300);
+  }
+
+  document.getElementById('foot-sair').addEventListener('click', () => {
+    document.getElementById('confirmar-saida-modal').classList.add('active');
+  });
+  document.getElementById('btn-saida-cancelar').addEventListener('click', () => {
+    document.getElementById('confirmar-saida-modal').classList.remove('active');
+  });
+  document.getElementById('btn-saida-biblioteca').addEventListener('click', encerrarEVoltarBiblioteca);
+  document.getElementById('btn-saida-app').addEventListener('click', tentarSairDoApp);
+
+  document.getElementById('btn-fim-biblioteca').addEventListener('click', encerrarEVoltarBiblioteca);
+  document.getElementById('btn-fim-sair-app').addEventListener('click', tentarSairDoApp);
+  document.getElementById('btn-pode-fechar-biblioteca').addEventListener('click', () => { location.href = 'index.html'; });
+
+  // Aviso nativo do navegador ao fechar/recarregar com partida em progresso.
+  // O texto customizado em e.returnValue é ignorado por navegadores
+  // modernos por segurança — eles mostram um diálogo genérico próprio, sem
+  // texto configurável. O save já é automático a cada trecho, então isso
+  // serve como um freio a mais contra fechamento acidental, não como única
+  // proteção contra perda de progresso.
+  window.addEventListener('beforeunload', (e) => {
+    if(partidaEmAndamento){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   // (Removido: upload manual de livro em JSON pela tela inicial. Os livros são
   // carregados exclusivamente pelo catálogo em livros/manifesto.json.)
