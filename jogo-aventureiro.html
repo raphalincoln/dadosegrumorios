@@ -1001,10 +1001,14 @@
         </div>
 
         <div class="actions">
-          <button id="btn-goto-creation" class="btn btn-primary">Criar Personagem</button>
+          <button id="btn-goto-creation" class="btn btn-primary" disabled>Criar Personagem</button>
           <button id="btn-continuar-aventura" class="btn btn-secondary" style="display:none">📂 Continuar Aventura</button>
           <button id="btn-open-rules" class="btn btn-secondary">📜 Ver Regras</button>
         </div>
+        <p id="intro-check-hint" class="hint-text" style="margin-top:8px;">Verificando jogo salvo...</p>
+      </div>
+    </div>
+  </div>
       </div>
     </div>
   </div>
@@ -3273,6 +3277,11 @@
           aviso.style.color = 'var(--oxblood)';
           aviso.textContent = '⚠ Você não tem ouro para apostar.';
           opcoes.appendChild(aviso);
+          const btnSair = document.createElement('button');
+          btnSair.className = 'btn';
+          btnSair.textContent = 'Continuar';
+          btnSair.addEventListener('click', () => irPara(cfg.destino_continuar));
+          opcoes.appendChild(btnSair);
           return;
         }
         const wrap = document.createElement('div');
@@ -3365,6 +3374,15 @@
         wrap.appendChild(document.createTextNode(' Peças de Ouro'));
         wrap.appendChild(btnApostar);
         opcoes.appendChild(wrap);
+
+        // Sempre oferece uma saída — sem isso o jogador fica preso na aposta
+        // (obrigado a apostar de novo a cada rodada enquanto tiver ouro).
+        const btnSair = document.createElement('button');
+        btnSair.className = 'btn';
+        btnSair.style.marginTop = '10px';
+        btnSair.textContent = 'Não apostar, seguir em frente';
+        btnSair.addEventListener('click', () => irPara(cfg.destino_continuar));
+        opcoes.appendChild(btnSair);
         return;
       }
 
@@ -5106,14 +5124,24 @@
   document.getElementById('btn-slots-voltar').addEventListener('click', () => exibirTela('intro-screen'));
 
   // No boot, decide se mostra o botão "Continuar Aventura" na tela inicial.
+  // "Criar Personagem" fica desabilitado até essa checagem terminar — sem
+  // isso, um clique rápido (ou uma rede lenta) cria um personagem novo
+  // antes do jogador sequer ver a opção de continuar de onde parou.
   async function verificarContinuarDisponivel(){
     const btn = document.getElementById('btn-continuar-aventura');
-    // espera a checagem inicial de sessão (getSession) antes de decidir
-    await sb.auth.getSession();
-    const disponivel = sessaoAtual
-      ? (await listarAventurasCloud()).length > 0
-      : temSaveSalvo();
-    btn.style.display = disponivel ? 'block' : 'none';
+    const btnCriar = document.getElementById('btn-goto-creation');
+    const hint = document.getElementById('intro-check-hint');
+    try{
+      // espera a checagem inicial de sessão (getSession) antes de decidir
+      await sb.auth.getSession();
+      const disponivel = sessaoAtual
+        ? (await listarAventurasCloud()).length > 0
+        : temSaveSalvo();
+      btn.style.display = disponivel ? 'block' : 'none';
+    } finally {
+      btnCriar.disabled = false;
+      if(hint) hint.style.display = 'none';
+    }
   }
   verificarContinuarDisponivel();
 
