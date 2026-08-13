@@ -321,6 +321,26 @@
     color: var(--text);
     text-align: justify;
   }
+  .diario-escolha{
+    font-size: 12.5px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .diario-escolha em{ font-style: italic; }
+
+  .slot-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-bottom:10px;
+  }
+  .slot-item .slot-info{ flex:1; cursor:pointer; }
+  .slot-item .slot-titulo{ font-weight:600; }
+  .slot-item .slot-meta{ font-size:12px; color:var(--text-dim); margin-top:2px; }
+  .slot-item .slot-apagar{
+    flex:0 0 auto; background:none; border:1px solid rgba(124,43,40,0.4);
+    border-radius:8px; padding:8px 10px; cursor:pointer; color:var(--oxblood);
+    font-size:16px; line-height:1;
+  }
+  .slot-item .slot-apagar:hover{ background:rgba(124,43,40,0.12); }
 
   .choice-btn.selecionavel.selecionado{
     background: rgba(74,107,63,0.25);
@@ -973,7 +993,26 @@
 
         <div class="actions">
           <button id="btn-goto-creation" class="btn btn-primary">Criar Personagem</button>
+          <button id="btn-continuar-aventura" class="btn btn-secondary" style="display:none">📂 Continuar Aventura</button>
           <button id="btn-open-rules" class="btn btn-secondary">📜 Ver Regras</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA: MINHAS AVENTURAS (slots de save na nuvem) ===== -->
+  <div id="slots-screen" class="screen">
+    <div class="stage-header">
+      <p class="eyebrow">⬩ Suas Aventuras ⬩</p>
+      <h1>Continuar</h1>
+      <p class="subtitle">Escolha uma aventura salva ou comece uma nova</p>
+    </div>
+    <div class="sheet">
+      <div class="sheet-inner">
+        <div id="slots-lista"></div>
+        <div class="actions">
+          <button id="btn-slots-nova" class="btn btn-primary">+ Nova Aventura</button>
+          <button id="btn-slots-voltar" class="btn btn-secondary">Voltar</button>
         </div>
       </div>
     </div>
@@ -1285,6 +1324,7 @@
     <h2 id="modal-title">Sua Aventura Terminou</h2>
     <p id="modal-message"></p>
     <div class="modal-actions">
+      <button class="btn btn-secondary" id="btn-ver-jornada">📖 Ver Jornada Completa</button>
       <button class="btn btn-primary" onclick="location.reload()">Novo Jogo</button>
     </div>
   </div>
@@ -1321,6 +1361,17 @@
   const SUPABASE_URL = 'https://hcferypkyvfsnvabnipd.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZmVyeXBreXZmc252YWJuaXBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NTQ3MzEsImV4cCI6MjEwMjEzMDczMX0.pB0GSHm7hzHVcY4kNMsEp3jTJTt0PEPsiRyH5zarGOI';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Slug do livro atual (via ?livro= na URL) — usado para isolar saves por
+  // livro (localStorage) e para as consultas/gravações na tabela `aventuras`.
+  const LIVRO_SLUG = new URLSearchParams(location.search).get('livro') || 'feiticeiro-montanha-fogo';
+
+  // Sessão Supabase corrente (null = jogando sem conta). Mantida em memória
+  // via onAuthStateChange para não depender de chamadas async espalhadas
+  // pelo motor toda vez que precisamos saber se há um usuário logado.
+  let sessaoAtual = null;
+  sb.auth.getSession().then(({ data }) => { sessaoAtual = data.session; });
+  sb.auth.onAuthStateChange((_event, session) => { sessaoAtual = session; });
 
   // ==================================================
   // CONSTANTES
@@ -1550,8 +1601,7 @@
   }
 
   async function carregarLivro(){
-    const params = new URLSearchParams(location.search);
-    const slug = params.get('livro') || 'feiticeiro-montanha-fogo';
+    const slug = LIVRO_SLUG;
     try {
       const { data: livro, error: livroErr } = await sb
         .from('livros')
@@ -1730,7 +1780,13 @@
   let combateAtual = null; // { monstros:[...], idx, fuga_destino, vitoria_destino, pendingLuck }
   let nodeAtual = null;
   let trechoAtualNum = null;    // nó do trecho em exibição no momento
-  let historico = [];      // [{num, texto}] em ordem de visita
+  let historico = [];      // [{num, texto, escolha}] em ordem de visita
+  // Texto descritivo da última escolha/ação do jogador antes de uma navegação
+  // (ex.: o texto do botão clicado, ou "Rolou 4 no dado"). Setado pelos pontos
+  // de decisão (renderListaEscolhas, mostrarResultado, etc.) logo antes de
+  // chamar irPara — que o consome ao registrar a entrada no histórico e o
+  // reseta em seguida, para não "vazar" para a próxima navegação.
+  let ultimaEscolhaTexto = null;
 
   // Provisão só pode ser consumida quando o trecho autoriza explicitamente
   // (campo permite_provisao: true) ou durante/após combate (pela tradição do sistema)
@@ -2114,11 +2170,18 @@
 
     trechoAtualNum = n;
     nodeAtual = node;
-    if(typeof salvarJogo === 'function') salvarJogo();
-    // registra no diário apenas trechos com texto narrativo real
-    if(node.texto && String(n).length <= 6){
-      historico.push({ num: n, texto: node.texto });
+    // registra no diário apenas trechos com texto narrativo real. Evita
+    // duplicar a última entrada quando o trecho atual já é o topo do
+    // histórico (acontece ao retomar uma aventura salva: o save já traz o
+    // trecho corrente registrado, e irPara(trecho) roda de novo ao carregar).
+    const jaERegistrado = historico.length && historico[historico.length - 1].num === n;
+    if(node.texto && String(n).length <= 6 && !jaERegistrado){
+      const entrada = { num: n, texto: node.texto };
+      if(ultimaEscolhaTexto) entrada.escolha = ultimaEscolhaTexto;
+      historico.push(entrada);
     }
+    ultimaEscolhaTexto = null;
+    if(typeof salvarJogo === 'function') salvarJogo();
     aplicarEfeitosImediatos(node);
     atualizarExibicaoPersonagem();
     atualizarRotuloParagrafo(n);
@@ -2186,28 +2249,60 @@
     renderNarrativa(node);
   }
 
-  // ===== Salvamento automático (localStorage) =====
-  const SAVE_KEY = 'livrojogo-feiticeiro-save';
+  // ===== Salvamento =====
+  // Sem login: 1 slot local por livro (localStorage, chave isolada por slug).
+  // Com login: além do slot local (rede de segurança contra queda de
+  // conexão), sincroniza com a nuvem via RPC salvar_aventura — que mantém só
+  // as 3 aventuras mais recentes por usuário+livro (lógica no banco, ver
+  // supabase/schema.sql). `aventuraAtualId` identifica qual linha da tabela
+  // `aventuras` esta partida está atualizando (null = ainda não criada / é
+  // uma aventura nova).
+  const SAVE_KEY = 'livrojogo-save-' + LIVRO_SLUG;
+  let aventuraAtualId = null;
+
+  // Monta o objeto de estado (mesmo formato usado tanto no save local quanto
+  // no jsonb `estado` da tabela `aventuras`).
+  function construirEstado(){
+    const p = personagem;
+    return {
+      v: 1, trecho: trechoAtualNum,
+      nome: p.nome,
+      habilidadeBase: p.habilidadeBase, habilidadeAtual: p.habilidadeAtual,
+      energiaMax: p.energiaMax, energiaAtual: p.energiaAtual,
+      sorteMax: p.sorteMax, sorteAtual: p.sorteAtual,
+      provisoes: p.provisoes, ouro: p.ouro,
+      itens: p.itens, itensPerdidos: p.itensPerdidos, itensUsos: p.itensUsos,
+      conhecimentos: p.conhecimentos, monstrosMortos: p.monstrosMortos,
+      pocao: p.pocao, pocaoDoses: p.pocaoDoses,
+      magiaMax: p.magiaMax, feiticos: p.feiticos,
+      magiaBloqueadaProxima: p.magiaBloqueadaProxima, ultimoFeiticoConsumido: p.ultimoFeiticoConsumido,
+      heroSpriteIdx: (typeof heroSpriteIdx !== 'undefined' ? heroSpriteIdx : 0),
+    };
+  }
+
+  // Aplica um estado salvo (local ou da nuvem) ao personagem/histórico atuais.
+  function aplicarEstado(s, hist){
+    const p = personagem;
+    p.nome=s.nome; p.habilidadeBase=s.habilidadeBase; p.habilidadeAtual=s.habilidadeAtual;
+    p.energiaMax=s.energiaMax; p.energiaAtual=s.energiaAtual; p.sorteMax=s.sorteMax; p.sorteAtual=s.sorteAtual;
+    p.provisoes=s.provisoes; p.ouro=s.ouro; p.itens=s.itens||[]; p.itensPerdidos=s.itensPerdidos||[];
+    p.itensUsos=s.itensUsos||{};
+    p.conhecimentos=s.conhecimentos||[]; p.monstrosMortos=s.monstrosMortos||[];
+    p.pocao=s.pocao; p.pocaoDoses=s.pocaoDoses;
+    p.magiaMax=s.magiaMax!=null?s.magiaMax:null; p.feiticos=s.feiticos||{};
+    p.magiaBloqueadaProxima=!!s.magiaBloqueadaProxima; p.ultimoFeiticoConsumido=s.ultimoFeiticoConsumido||null;
+    p.rolled = { habilidade:true, energia:true, sorte:true };
+    if(typeof heroSpriteIdx !== 'undefined' && s.heroSpriteIdx != null) heroSpriteIdx = s.heroSpriteIdx;
+    historico.length = 0;
+    if(Array.isArray(hist)) hist.forEach(x => historico.push(x));
+  }
+
   function salvarJogo(){
     try{
-      const p = personagem;
-      const estado = {
-        v: 1, trecho: trechoAtualNum,
-        nome: p.nome,
-        habilidadeBase: p.habilidadeBase, habilidadeAtual: p.habilidadeAtual,
-        energiaMax: p.energiaMax, energiaAtual: p.energiaAtual,
-        sorteMax: p.sorteMax, sorteAtual: p.sorteAtual,
-        provisoes: p.provisoes, ouro: p.ouro,
-        itens: p.itens, itensPerdidos: p.itensPerdidos, itensUsos: p.itensUsos,
-        conhecimentos: p.conhecimentos, monstrosMortos: p.monstrosMortos,
-        pocao: p.pocao, pocaoDoses: p.pocaoDoses,
-        magiaMax: p.magiaMax, feiticos: p.feiticos,
-        magiaBloqueadaProxima: p.magiaBloqueadaProxima, ultimoFeiticoConsumido: p.ultimoFeiticoConsumido,
-        heroSpriteIdx: (typeof heroSpriteIdx !== 'undefined' ? heroSpriteIdx : 0),
-        historico: historico
-      };
-      localStorage.setItem(SAVE_KEY, JSON.stringify(estado));
+      const estado = construirEstado();
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...estado, historico }));
     }catch(e){ /* localStorage indisponível: ignora */ }
+    sincronizarNuvem();
   }
   function temSaveSalvo(){
     try{ return !!localStorage.getItem(SAVE_KEY); }catch(e){ return false; }
@@ -2220,23 +2315,61 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if(!raw) return false;
       const s = JSON.parse(raw);
-      const p = personagem;
-      p.nome=s.nome; p.habilidadeBase=s.habilidadeBase; p.habilidadeAtual=s.habilidadeAtual;
-      p.energiaMax=s.energiaMax; p.energiaAtual=s.energiaAtual; p.sorteMax=s.sorteMax; p.sorteAtual=s.sorteAtual;
-      p.provisoes=s.provisoes; p.ouro=s.ouro; p.itens=s.itens||[]; p.itensPerdidos=s.itensPerdidos||[];
-      p.itensUsos=s.itensUsos||{};
-      p.conhecimentos=s.conhecimentos||[]; p.monstrosMortos=s.monstrosMortos||[];
-      p.pocao=s.pocao; p.pocaoDoses=s.pocaoDoses;
-      p.magiaMax=s.magiaMax!=null?s.magiaMax:null; p.feiticos=s.feiticos||{};
-      p.magiaBloqueadaProxima=!!s.magiaBloqueadaProxima; p.ultimoFeiticoConsumido=s.ultimoFeiticoConsumido||null;
-      p.rolled = { habilidade:true, energia:true, sorte:true };
-      if(typeof heroSpriteIdx !== 'undefined' && s.heroSpriteIdx != null) heroSpriteIdx = s.heroSpriteIdx;
-      if(Array.isArray(s.historico)) { historico.length=0; s.historico.forEach(x=>historico.push(x)); }
+      aplicarEstado(s, s.historico);
       exibirTela('story-screen');
       atualizarExibicaoPersonagem();
       irPara(s.trecho);
       return true;
     }catch(e){ return false; }
+  }
+
+  // ----- Nuvem (só ativo com sessão Supabase logada) -----
+  // Fire-and-forget: nunca bloqueia a navegação nem trata a falha como erro
+  // fatal (o slot local já garante que o progresso não se perde na sessão
+  // atual; a nuvem é sincronização entre dispositivos/sessões).
+  async function sincronizarNuvem(finalizada){
+    if(!sessaoAtual) return;
+    try{
+      const estado = construirEstado();
+      const { data: novoId, error } = await sb.rpc('salvar_aventura', {
+        p_id: aventuraAtualId,
+        p_livro_slug: LIVRO_SLUG,
+        p_estado: estado,
+        p_historico: historico,
+        p_finalizada: !!finalizada,
+      });
+      if(!error && novoId) aventuraAtualId = novoId;
+    }catch(e){ /* sem rede/sessão expirada: mantém só o save local */ }
+  }
+
+  async function listarAventurasCloud(){
+    if(!sessaoAtual) return [];
+    const { data, error } = await sb
+      .from('aventuras')
+      .select('id,estado,historico,updated_at,finalizada')
+      .eq('livro_slug', LIVRO_SLUG)
+      // filtro sempre-verdadeiro com valor aleatório: a Data API do Supabase
+      // observou-se retornando respostas desatualizadas para consultas
+      // repetidas com exatamente a mesma "forma" (mesmas colunas/filtros),
+      // mesmo segundos/minutos após uma escrita confirmada. Variar a URL da
+      // consulta a cada chamada evita cair nesse cache indevido.
+      .neq('id', crypto.randomUUID())
+      .order('updated_at', { ascending: false })
+      .limit(3);
+    return error ? [] : (data || []);
+  }
+
+  function continuarAventuraCloud(row){
+    aventuraAtualId = row.id;
+    aplicarEstado(row.estado, row.historico);
+    exibirTela('story-screen');
+    atualizarExibicaoPersonagem();
+    irPara(row.estado.trecho);
+  }
+
+  async function apagarAventuraCloud(id){
+    if(!sessaoAtual) return;
+    await sb.from('aventuras').delete().eq('id', id);
   }
 
   function atualizarRotuloParagrafo(n){
@@ -2890,6 +3023,7 @@
 
       btn.textContent = esc.texto;
       btn.addEventListener('click', () => {
+        ultimaEscolhaTexto = esc.texto;
         // consome o encanto ao escolher (risca da lista, mesmo sem efeito garantido).
         // Se não tem o encanto mas tem o item substituto (§105), consome o item.
         if(esc.consome_feitico){
@@ -3332,6 +3466,7 @@
         personagem.ouro -= cfg.valor;
         notificar('💸', `-${cfg.valor} Peças de Ouro`);
         atualizarExibicaoPersonagem();
+        ultimaEscolhaTexto = btn.textContent;
         irPara(cfg.destino_pago);
       });
       opcoes.appendChild(btn);
@@ -3343,7 +3478,7 @@
       btn2.textContent = temOuro
         ? cfg.texto_alternativo || 'Recusar o pagamento'
         : `⚠ Sem ouro suficiente — ${cfg.texto_alternativo || 'outra opção'}`;
-      btn2.addEventListener('click', () => irPara(cfg.destino_sem_ouro));
+      btn2.addEventListener('click', () => { ultimaEscolhaTexto = btn2.textContent; irPara(cfg.destino_sem_ouro); });
       opcoes.appendChild(btn2);
     }
 
@@ -3372,6 +3507,7 @@
         mostrarFim({ tipo: 'morte', texto: `${personagem.nome} não resistiu ao perigo enfrentado.` });
         return;
       }
+      ultimaEscolhaTexto = '🏃 Fugiu';
       irPara(node.fuga.destino);
     });
     opcoes.appendChild(btn);
@@ -3639,6 +3775,7 @@
 
     btnConfirmar.addEventListener('click', () => {
       const soma = selecionadas.reduce((acc, c) => acc + c.valor, 0);
+      ultimaEscolhaTexto = `Testou as chaves: ${selecionadas.map(c => c.nome).join(', ')}`;
       irPara(soma);
     });
     opcoes.appendChild(btnConfirmar);
@@ -3696,6 +3833,9 @@
     const handler = () => {
       document.getElementById('resultado-modal').classList.remove('active');
       btn.removeEventListener('click', handler);
+      // registra o desfecho mostrado (título/mensagem) como a "escolha" que
+      // levou ao próximo trecho, para a narrativa final da jornada.
+      ultimaEscolhaTexto = mensagem || titulo || null;
       aoContinuar();
     };
     btn.addEventListener('click', handler);
@@ -4859,6 +4999,7 @@
   // EVENT LISTENERS - INTRODUÇÃO / REGRAS
   // ==================================================
   document.getElementById('btn-goto-creation').addEventListener('click', () => {
+    aventuraAtualId = null; // "nova aventura" nunca reaproveita o id de um slot existente
     exibirTela('creation-screen');
   });
   document.getElementById('btn-open-rules').addEventListener('click', () => {
@@ -4868,20 +5009,120 @@
     document.getElementById('rules-modal').classList.remove('active');
   });
 
-  document.getElementById('btn-open-diario').addEventListener('click', () => {
+  // ==================================================
+  // MINHAS AVENTURAS — seletor de saves (nuvem, até 3 slots, quando logado;
+  // slot local único quando jogando sem conta).
+  // ==================================================
+  function formatarDataSlot(iso){
+    try{
+      return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    }catch(e){ return ''; }
+  }
+
+  async function renderSlotsScreen(){
+    const lista = document.getElementById('slots-lista');
+    lista.innerHTML = '<p class="hint-text">Carregando...</p>';
+    exibirTela('slots-screen');
+
+    if(sessaoAtual){
+      const aventuras = await listarAventurasCloud();
+      if(!aventuras.length){
+        lista.innerHTML = '<p class="hint-text">Nenhuma aventura salva ainda.</p>';
+        return;
+      }
+      lista.innerHTML = '';
+      aventuras.forEach(row => {
+        const nome = (row.estado && row.estado.nome) || 'Aventureiro sem nome';
+        const trecho = row.estado ? row.estado.trecho : '?';
+        const el = document.createElement('div');
+        el.className = 'slot-item';
+        el.innerHTML = `
+          <div class="slot-info">
+            <div class="slot-titulo">${nome}</div>
+            <div class="slot-meta">Parágrafo ${trecho} · salvo em ${formatarDataSlot(row.updated_at)}</div>
+          </div>
+          <button class="slot-apagar" title="Apagar esta aventura">🗑</button>
+        `;
+        el.querySelector('.slot-info').addEventListener('click', () => continuarAventuraCloud(row));
+        el.querySelector('.slot-apagar').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await apagarAventuraCloud(row.id);
+          renderSlotsScreen();
+        });
+        lista.appendChild(el);
+      });
+    } else {
+      // modo convidado: só existe o slot local único.
+      if(!temSaveSalvo()){
+        lista.innerHTML = '<p class="hint-text">Nenhuma aventura salva ainda.</p>';
+        return;
+      }
+      lista.innerHTML = '';
+      const el = document.createElement('div');
+      el.className = 'slot-item';
+      el.innerHTML = `
+        <div class="slot-info">
+          <div class="slot-titulo">Aventura em andamento</div>
+          <div class="slot-meta">Salva neste dispositivo</div>
+        </div>
+        <button class="slot-apagar" title="Apagar esta aventura">🗑</button>
+      `;
+      el.querySelector('.slot-info').addEventListener('click', () => carregarJogo());
+      el.querySelector('.slot-apagar').addEventListener('click', (e) => {
+        e.stopPropagation();
+        apagarSave();
+        renderSlotsScreen();
+      });
+      lista.appendChild(el);
+    }
+  }
+
+  document.getElementById('btn-continuar-aventura').addEventListener('click', renderSlotsScreen);
+  document.getElementById('btn-slots-nova').addEventListener('click', () => {
+    aventuraAtualId = null;
+    exibirTela('creation-screen');
+  });
+  document.getElementById('btn-slots-voltar').addEventListener('click', () => exibirTela('intro-screen'));
+
+  // No boot, decide se mostra o botão "Continuar Aventura" na tela inicial.
+  async function verificarContinuarDisponivel(){
+    const btn = document.getElementById('btn-continuar-aventura');
+    // espera a checagem inicial de sessão (getSession) antes de decidir
+    await sb.auth.getSession();
+    const disponivel = sessaoAtual
+      ? (await listarAventurasCloud()).length > 0
+      : temSaveSalvo();
+    btn.style.display = disponivel ? 'block' : 'none';
+  }
+  verificarContinuarDisponivel();
+
+  // Renderiza o diário de aventura (trechos visitados + escolha que levou a
+  // cada um, quando conhecida). Reaproveitado tanto pelo botão de rodapé
+  // "Diário" quanto pelo botão "Ver jornada completa" na tela de fim de jogo.
+  function renderDiario(){
     const conteudo = document.getElementById('diario-conteudo');
     if(historico.length === 0){
       conteudo.innerHTML = '<p style="color:var(--text-dim);font-style:italic;">Nenhum trecho visitado ainda.</p>';
-    } else {
-      conteudo.innerHTML = historico.map((h, i) => `
-        <div class="diario-entrada">
-          <div class="diario-num">⬩ Parágrafo ${/^\d+$/.test(String(h.num)) ? h.num : '—'} &nbsp;·&nbsp; Entrada ${i + 1}</div>
-          <div class="diario-texto">${h.texto}</div>
-        </div>
-      `).join('');
-      // rola para o final (último trecho visitado)
-      setTimeout(() => conteudo.scrollTop = conteudo.scrollHeight, 50);
+      return;
     }
+    conteudo.innerHTML = historico.map((h, i) => `
+      <div class="diario-entrada">
+        <div class="diario-num">⬩ Parágrafo ${/^\d+$/.test(String(h.num)) ? h.num : '—'} &nbsp;·&nbsp; Entrada ${i + 1}</div>
+        ${h.escolha ? `<div class="diario-escolha">Você escolheu: <em>${h.escolha}</em></div>` : ''}
+        <div class="diario-texto">${h.texto}</div>
+      </div>
+    `).join('');
+    // rola para o final (último trecho visitado)
+    setTimeout(() => conteudo.scrollTop = conteudo.scrollHeight, 50);
+  }
+
+  document.getElementById('btn-open-diario').addEventListener('click', () => {
+    renderDiario();
+    document.getElementById('diario-modal').classList.add('active');
+  });
+
+  document.getElementById('btn-ver-jornada').addEventListener('click', () => {
+    renderDiario();
     document.getElementById('diario-modal').classList.add('active');
   });
 
