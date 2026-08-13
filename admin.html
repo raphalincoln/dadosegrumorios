@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grimório do Aventureiro — Painel ADM</title>
+<meta name="theme-color" content="#1a1411">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{
+    --ink:#100c0a; --ink-2:#1a1411;
+    --parchment:#e9dcbd; --parchment-2:#ded0ab; --parchment-line:#b9a877;
+    --text:#2c2013; --text-dim:#5c4c34;
+    --oxblood:#7c2b28; --oxblood-dark:#591e1c;
+    --gold:#b8923f; --gold-bright:#d9b45f; --ember:#c4622f; --success:#4a6b3f;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(184,146,63,0.10), transparent 60%),
+      linear-gradient(160deg, var(--ink-2) 0%, var(--ink) 100%);
+    color:var(--parchment);
+    font-family:'EB Garamond', serif;
+    min-height:100vh;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{ max-width:880px; margin:0 auto; }
+
+  .topbar{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px; font-size:13px; color:var(--parchment-line); flex-wrap:wrap; }
+  .topbar a, .topbar button.link{ color:var(--gold-bright); text-decoration:none; background:none; border:none; font-family:inherit; font-size:13px; cursor:pointer; padding:0; }
+  .topbar a:hover, .topbar button.link:hover{ text-decoration:underline; }
+  .topbar .right{ display:flex; align-items:center; gap:10px; }
+  .sep{ opacity:0.4; }
+
+  header{ text-align:center; margin: 4px 0 26px; }
+  .eyebrow{
+    font-family:'Cinzel', serif; letter-spacing:0.32em; text-transform:uppercase;
+    font-size:11px; color:var(--gold-bright); opacity:0.85;
+  }
+  h1{
+    font-family:'Cinzel Decorative', serif; font-weight:700;
+    font-size: clamp(24px, 6vw, 32px); color:var(--parchment);
+    margin: 6px 0 4px;
+  }
+  .sub{ color:var(--parchment-line); font-size:14px; }
+
+  .msg{ text-align:center; color:var(--text-dim); padding:30px; }
+  .msg.restrito{ color:var(--ember); font-family:'Cinzel',serif; }
+
+  .toolbar{ display:flex; justify-content:flex-end; margin-bottom:14px; }
+
+  #lista-livros{ display:flex; flex-direction:column; gap:12px; }
+  .livro-row{
+    display:flex; gap:14px; align-items:center;
+    background: linear-gradient(150deg, rgba(184,146,63,0.10), rgba(124,43,40,0.06));
+    border:1px solid rgba(184,146,63,0.30);
+    border-radius:12px; padding:12px 14px;
+  }
+  .livro-row .capa-mini{
+    flex:0 0 auto; width:52px; height:73px; border-radius:6px; overflow:hidden;
+    background: radial-gradient(circle, rgba(58,42,26,0.9), rgba(26,20,17,0.9));
+    border:1px solid rgba(184,146,63,0.35); display:flex; align-items:center; justify-content:center; font-size:22px;
+  }
+  .livro-row .capa-mini img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .livro-row .info{ flex:1; min-width:0; }
+  .livro-row .titulo{ font-family:'Cinzel', serif; font-weight:600; font-size:15px; color:var(--gold-bright); }
+  .livro-row .slug{ font-size:12px; color:var(--parchment-line); }
+  .livro-row .acoes{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+  .badge{
+    display:inline-block; font-family:'Cinzel', serif;
+    font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+    padding:3px 10px; border-radius:20px; white-space:nowrap;
+  }
+  .badge.em-breve{ background:rgba(124,43,40,0.25); color:var(--ember); border:1px solid rgba(196,98,47,0.4); }
+  .badge.disponivel{ background:rgba(74,107,63,0.25); color:#9ec488; border:1px solid rgba(74,107,63,0.5); }
+
+  .btn{
+    font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.03em;
+    padding:8px 14px; border-radius:8px;
+    border:1px solid rgba(184,146,63,0.4); background:rgba(184,146,63,0.08);
+    color:var(--parchment); cursor:pointer; transition: all .15s; white-space:nowrap;
+  }
+  .btn:hover{ border-color:var(--gold); background:rgba(184,146,63,0.18); }
+  .btn.btn-primary{ background:linear-gradient(135deg, var(--gold), var(--gold-bright)); color:var(--ink); border:none; font-weight:600; }
+  .btn.btn-primary:hover{ filter:brightness(1.08); }
+  .btn.btn-ghost{ background:none; border:1px solid rgba(184,146,63,0.25); color:var(--parchment-line); }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .btn.full{ display:block; width:100%; text-align:center; }
+
+  /* ---------- Modal do formulário ---------- */
+  .modal-backdrop{
+    display:none; position:fixed; inset:0; background:rgba(8,6,4,0.82); z-index:60;
+    align-items:flex-start; justify-content:center; padding:30px 16px; overflow-y:auto;
+  }
+  .modal-backdrop.active{ display:flex; }
+  .modal-card{
+    max-width:460px; width:100%;
+    background: linear-gradient(160deg, var(--ink-2), var(--ink));
+    border:1px solid rgba(184,146,63,0.35); border-radius:16px;
+    padding:26px 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-card h2{ font-family:'Cinzel', serif; font-size:18px; color:var(--gold-bright); margin-bottom:16px; }
+
+  .field{ margin-bottom:13px; }
+  .field label{ display:block; font-size:12px; color:var(--parchment-line); margin-bottom:5px; }
+  .field input, .field textarea{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(184,146,63,0.3);
+    background:rgba(0,0,0,0.25); color:var(--parchment); font-family:inherit; font-size:14px;
+  }
+  .field textarea{ resize:vertical; min-height:60px; }
+  .field input:focus, .field textarea:focus{ outline:none; border-color:var(--gold); }
+  .field .hint{ font-size:11px; color:var(--parchment-line); opacity:0.75; margin-top:3px; }
+
+  .form-error{ font-size:13px; color:#e08a70; margin-bottom:12px; display:none; }
+  .form-actions{ display:flex; gap:10px; margin-top:18px; }
+  .form-actions .btn{ flex:1; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="index.html">← Voltar à Biblioteca</a>
+      <div class="right" id="topbar-right"></div>
+    </div>
+
+    <header>
+      <p class="eyebrow">⬩ Administração ⬩</p>
+      <h1>Painel ADM</h1>
+      <p class="sub">Gerencie os livros da biblioteca</p>
+    </header>
+
+    <div id="conteudo">
+      <div class="msg">Verificando acesso…</div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: criar/editar livro ===== -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="modal-titulo">Novo livro</h2>
+      <div class="form-error" id="form-error"></div>
+      <form id="form-livro">
+        <input type="hidden" id="livro-id">
+        <div class="field">
+          <label>Slug (identificador único, ex: cidadela-do-caos)</label>
+          <input type="text" id="livro-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="meu-livro-jogo">
+          <div class="hint">Letras minúsculas, números e hífen. Não pode ser alterado depois de criado.</div>
+        </div>
+        <div class="field">
+          <label>Título</label>
+          <input type="text" id="livro-titulo" required>
+        </div>
+        <div class="field">
+          <label>Subtítulo</label>
+          <input type="text" id="livro-subtitulo">
+        </div>
+        <div class="field">
+          <label>Descrição</label>
+          <textarea id="livro-descricao"></textarea>
+        </div>
+        <div class="field">
+          <label id="label-capa">Capa (imagem)</label>
+          <input type="file" id="livro-capa" accept="image/*">
+          <div class="hint" id="hint-capa"></div>
+        </div>
+        <div class="field">
+          <label id="label-json">Arquivo JSON do livro</label>
+          <input type="file" id="livro-json" accept="application/json,.json">
+          <div class="hint" id="hint-json">Precisa seguir o schema de trechos do motor.</div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  const SUPABASE_URL = 'https://hcferypkyvfsnvabnipd.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZmVyeXBreXZmc252YWJuaXBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NTQ3MzEsImV4cCI6MjEwMjEzMDczMX0.pB0GSHm7hzHVcY4kNMsEp3jTJTt0PEPsiRyH5zarGOI';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const conteudo = document.getElementById('conteudo');
+  const topbarRight = document.getElementById('topbar-right');
+  let livros = [];
+
+  // ---------- Guarda de acesso ----------
+  async function init(){
+    const { data: { session } } = await sb.auth.getSession();
+    if(!session){
+      location.href = 'index.html';
+      return;
+    }
+    const { data: profile, error } = await sb.from('profiles').select('id,email,role').eq('id', session.user.id).single();
+    if(error || !profile || profile.role !== 'adm'){
+      conteudo.innerHTML = '<div class="msg restrito">⚠ Acesso restrito. Esta área é exclusiva para administradores.</div>';
+      topbarRight.innerHTML = `<button class="link" id="btn-logout">Sair</button>`;
+      document.getElementById('btn-logout').addEventListener('click', () => sb.auth.signOut().then(() => location.href='index.html'));
+      return;
+    }
+    topbarRight.innerHTML = `<span>${session.user.email}</span><span class="sep">·</span><button class="link" id="btn-logout">Sair</button>`;
+    document.getElementById('btn-logout').addEventListener('click', () => sb.auth.signOut().then(() => location.href='index.html'));
+    renderPainel();
+    carregarLivros();
+  }
+
+  function renderPainel(){
+    conteudo.innerHTML = `
+      <div class="toolbar"><button class="btn btn-primary" id="btn-novo-livro">+ Novo livro</button></div>
+      <div id="lista-livros"><div class="msg">Carregando livros…</div></div>
+    `;
+    document.getElementById('btn-novo-livro').addEventListener('click', () => abrirModal(null));
+  }
+
+  // Carrega a lista da API — só usado no load inicial da página. Depois de
+  // qualquer escrita (toggle/criar/editar), atualizamos o array `livros` em
+  // memória e re-renderizamos localmente (renderLista), sem reconsultar a API
+  // imediatamente: a Data API do Supabase às vezes devolve uma resposta
+  // desatualizada por vários segundos para consultas repetidas logo após uma
+  // escrita (latência de réplica de leitura observada em teste), então
+  // depender de reconsulta imediata deixaria a UI do próprio admin
+  // mostrando o estado antigo mesmo com a escrita já confirmada no banco.
+  async function carregarLivros(){
+    const { data, error } = await sb.from('livros').select('id,slug,titulo,subtitulo,descricao,status,capa_path,json_path,created_at,updated_at').order('created_at');
+    const lista = document.getElementById('lista-livros');
+    if(error){
+      lista.innerHTML = `<div class="msg">Erro ao carregar livros: ${error.message}</div>`;
+      return;
+    }
+    livros = data || [];
+    renderLista();
+  }
+
+  function renderLista(){
+    const lista = document.getElementById('lista-livros');
+    if(!livros.length){
+      lista.innerHTML = '<div class="msg">Nenhum livro cadastrado ainda.</div>';
+      return;
+    }
+    lista.innerHTML = '';
+    livros.forEach(livro => {
+      const disponivel = livro.status === 'disponivel';
+      const capaUrl = livro.capa_path ? sb.storage.from('capas').getPublicUrl(livro.capa_path).data.publicUrl : null;
+      const el = document.createElement('div');
+      el.className = 'livro-row';
+      el.innerHTML = `
+        <div class="capa-mini">${capaUrl ? `<img src="${capaUrl}" alt="">` : '📖'}</div>
+        <div class="info">
+          <div class="titulo">${livro.titulo}</div>
+          <div class="slug">${livro.slug}</div>
+          <span class="badge ${disponivel ? 'disponivel' : 'em-breve'}">${disponivel ? 'Disponível' : 'Em breve'}</span>
+        </div>
+        <div class="acoes">
+          <button class="btn btn-toggle">${disponivel ? 'Tornar em breve' : 'Publicar'}</button>
+          <button class="btn btn-editar">Editar</button>
+        </div>
+      `;
+      el.querySelector('.btn-toggle').addEventListener('click', () => alternarStatus(livro));
+      el.querySelector('.btn-editar').addEventListener('click', () => abrirModal(livro));
+      lista.appendChild(el);
+    });
+  }
+
+  async function alternarStatus(livro){
+    const novoStatus = livro.status === 'disponivel' ? 'em_breve' : 'disponivel';
+    const { error } = await sb.from('livros').update({ status: novoStatus, updated_at: new Date().toISOString() }).eq('id', livro.id);
+    if(error){ alert('Erro ao atualizar status: ' + error.message); return; }
+    livro.status = novoStatus; // atualização otimista local (ver nota em carregarLivros)
+    renderLista();
+  }
+
+  // ---------- Modal criar/editar ----------
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  const formLivro = document.getElementById('form-livro');
+  const campoSlug = document.getElementById('livro-slug');
+
+  function abrirModal(livro){
+    document.getElementById('form-error').style.display = 'none';
+    formLivro.reset();
+    document.getElementById('livro-id').value = livro ? livro.id : '';
+    document.getElementById('modal-titulo').textContent = livro ? 'Editar livro' : 'Novo livro';
+    campoSlug.disabled = !!livro;
+    if(livro){
+      document.getElementById('livro-slug').value = livro.slug;
+      document.getElementById('livro-titulo').value = livro.titulo || '';
+      document.getElementById('livro-subtitulo').value = livro.subtitulo || '';
+      document.getElementById('livro-descricao').value = livro.descricao || '';
+      document.getElementById('label-capa').textContent = 'Substituir capa (opcional)';
+      document.getElementById('label-json').textContent = 'Substituir JSON (opcional)';
+      document.getElementById('hint-capa').textContent = livro.capa_path ? `Atual: ${livro.capa_path}` : '';
+      document.getElementById('hint-json').textContent = livro.json_path ? `Atual: ${livro.json_path}` : '';
+    } else {
+      document.getElementById('label-capa').textContent = 'Capa (imagem)';
+      document.getElementById('label-json').textContent = 'Arquivo JSON do livro';
+      document.getElementById('hint-capa').textContent = '';
+      document.getElementById('hint-json').textContent = 'Precisa seguir o schema de trechos do motor.';
+    }
+    modalBackdrop.classList.add('active');
+  }
+
+  function fecharModal(){ modalBackdrop.classList.remove('active'); }
+  document.getElementById('btn-cancelar').addEventListener('click', fecharModal);
+  modalBackdrop.addEventListener('click', (e) => { if(e.target === modalBackdrop) fecharModal(); });
+
+  function showFormError(msg){
+    const el = document.getElementById('form-error');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  function extensao(nome){
+    const m = /\.([a-z0-9]+)$/i.exec(nome || '');
+    return m ? m[1].toLowerCase() : 'bin';
+  }
+
+  formLivro.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showFormError('');
+    const id = document.getElementById('livro-id').value || null;
+    const slug = document.getElementById('livro-slug').value.trim();
+    const titulo = document.getElementById('livro-titulo').value.trim();
+    const subtitulo = document.getElementById('livro-subtitulo').value.trim();
+    const descricao = document.getElementById('livro-descricao').value.trim();
+    const capaFile = document.getElementById('livro-capa').files[0] || null;
+    const jsonFile = document.getElementById('livro-json').files[0] || null;
+
+    if(!id && !jsonFile){
+      showFormError('Um novo livro precisa do arquivo JSON.');
+      return;
+    }
+
+    // Validação mínima: o JSON precisa ser parseável.
+    if(jsonFile){
+      try {
+        const texto = await jsonFile.text();
+        JSON.parse(texto);
+      } catch(err){
+        showFormError('O arquivo enviado não é um JSON válido: ' + err.message);
+        return;
+      }
+    }
+
+    const btn = document.getElementById('btn-salvar');
+    btn.disabled = true;
+    try {
+      let capaPath, jsonPath;
+
+      if(capaFile){
+        capaPath = `${slug}.${extensao(capaFile.name)}`;
+        const { error: upErr } = await sb.storage.from('capas').upload(capaPath, capaFile, { upsert: true });
+        if(upErr){ showFormError('Erro ao subir a capa: ' + upErr.message); return; }
+      }
+      if(jsonFile){
+        jsonPath = `${slug}.json`;
+        const { error: upErr } = await sb.storage.from('livros-json').upload(jsonPath, jsonFile, { upsert: true, contentType: 'application/json' });
+        if(upErr){ showFormError('Erro ao subir o JSON: ' + upErr.message); return; }
+      }
+
+      const colunas = 'id,slug,titulo,subtitulo,descricao,status,capa_path,json_path,created_at,updated_at';
+
+      if(id){
+        const patch = { titulo, subtitulo, descricao, updated_at: new Date().toISOString() };
+        if(capaPath) patch.capa_path = capaPath;
+        if(jsonPath) patch.json_path = jsonPath;
+        const { data: atualizado, error } = await sb.from('livros').update(patch).eq('id', id).select(colunas).single();
+        if(error){ showFormError('Erro ao salvar: ' + error.message); return; }
+        // atualização otimista local — ver nota em carregarLivros sobre latência de leitura pós-escrita
+        const idx = livros.findIndex(l => l.id === id);
+        if(idx >= 0) livros[idx] = atualizado;
+      } else {
+        const { data: criado, error } = await sb.from('livros').insert({
+          slug, titulo, subtitulo, descricao,
+          status: 'em_breve', // sempre nasce bloqueado, mesmo com capa/json já enviados
+          capa_path: capaPath || null,
+          json_path: jsonPath || null,
+        }).select(colunas).single();
+        if(error){ showFormError('Erro ao criar livro: ' + error.message); return; }
+        livros.push(criado);
+      }
+
+      fecharModal();
+      renderLista();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>

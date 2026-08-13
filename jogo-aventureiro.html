@@ -1555,7 +1555,7 @@
     try {
       const { data: livro, error: livroErr } = await sb
         .from('livros')
-        .select('*')
+        .select('id,slug,titulo,subtitulo,descricao,status,capa_path,json_path')
         .eq('slug', slug)
         .eq('status', 'disponivel')
         .single();

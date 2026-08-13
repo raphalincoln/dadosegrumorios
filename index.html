@@ -294,7 +294,7 @@
 
   async function loadProfile(){
     if(!currentUser) return;
-    const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+    const { data, error } = await sb.from('profiles').select('id,email,role').eq('id', currentUser.id).single();
     currentProfile = error ? null : data;
   }
 
@@ -412,7 +412,7 @@
   async function carregarCatalogo(){
     const grid = document.getElementById('grid-livros');
     try {
-      const { data, error } = await sb.from('livros').select('*').order('created_at');
+      const { data, error } = await sb.from('livros').select('id,slug,titulo,subtitulo,descricao,status,capa_path,json_path,created_at').order('created_at');
       if(error) throw error;
       localStorage.setItem(CATALOGO_CACHE_KEY, JSON.stringify(data));
       renderCatalogo(data);
