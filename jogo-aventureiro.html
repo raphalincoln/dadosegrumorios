@@ -12,6 +12,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Grimório">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grimório do Aventureiro">
+<meta property="og:description" content="Livro-jogo digital — aventura solo de RPG no estilo Fighting Fantasy.">
+<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:url" content="https://dadosegrimorios.com.br/jogo-aventureiro.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Grimório do Aventureiro">
+<meta name="twitter:description" content="Livro-jogo digital — aventura solo de RPG no estilo Fighting Fantasy.">
+<meta name="twitter:image" content="icons/icon-512.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
@@ -5358,6 +5367,16 @@
       });
     });
   }
+
+  // Dificulta cópia casual (botão direito / seleção de texto).
+  // Não protege contra alguém decidido (Ctrl+U, DevTools continuam funcionando) — é só dissuasório.
+  // Campos de formulário continuam selecionáveis/colável normalmente.
+  document.addEventListener('contextmenu', e => {
+    if(!e.target.closest('input, textarea')) e.preventDefault();
+  });
+  document.addEventListener('selectstart', e => {
+    if(!e.target.closest('input, textarea')) e.preventDefault();
+  });
 })();
 </script>
 

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Política de Privacidade — Grimório do Aventureiro</title>
+<meta name="theme-color" content="#1a1411">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{
+    --ink:#100c0a; --ink-2:#1a1411;
+    --parchment:#e9dcbd; --parchment-2:#ded0ab; --parchment-line:#b9a877;
+    --text:#2c2013; --text-dim:#5c4c34;
+    --gold:#b8923f; --gold-bright:#d9b45f;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(184,146,63,0.10), transparent 60%),
+      linear-gradient(160deg, var(--ink-2) 0%, var(--ink) 100%);
+    color:var(--parchment);
+    font-family:'EB Garamond', serif;
+    min-height:100vh;
+    padding: 28px 18px 60px;
+  }
+  .wrap{ max-width:720px; margin:0 auto; }
+  h1{
+    font-family:'Cinzel Decorative','Cinzel',serif;
+    color:var(--gold-bright);
+    font-size:28px;
+    margin-bottom:6px;
+  }
+  .atualizado{ color:var(--parchment-line); font-size:13px; margin-bottom:28px; }
+  h2{
+    font-family:'Cinzel',serif;
+    color:var(--gold);
+    font-size:18px;
+    margin:28px 0 10px;
+  }
+  p, li{ line-height:1.6; margin-bottom:10px; color:var(--parchment); }
+  ul{ padding-left:20px; margin-bottom:10px; }
+  a{ color:var(--gold-bright); }
+  .voltar{
+    display:inline-block;
+    margin-top:36px;
+    color:var(--gold-bright);
+    text-decoration:none;
+    border:1px solid var(--parchment-line);
+    padding:8px 16px;
+    border-radius:6px;
+  }
+  .voltar:hover{ background:rgba(184,146,63,0.12); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Política de Privacidade</h1>
+    <p class="atualizado">Última atualização: 13 de agosto de 2026</p>
+
+    <p>Esta política descreve como o <strong>Grimório do Aventureiro</strong> ("o app", "nós") coleta, usa e protege as informações de quem usa o aplicativo, seja pela web ou por uma versão instalada (Android/PWA).</p>
+
+    <h2>1. Quais dados coletamos</h2>
+    <ul>
+      <li><strong>Conta de usuário</strong>: e-mail e, se você optar por entrar com Google, nome e foto de perfil associados à sua conta Google. Se você criar conta por e-mail e senha, guardamos o e-mail e uma senha criptografada (nunca em texto puro).</li>
+      <li><strong>Progresso de jogo</strong>: seus saves, histórico narrativo, atributos de personagem e demais dados de progressão nas aventuras, para que você possa continuar de onde parou em qualquer dispositivo.</li>
+      <li><strong>Modo convidado</strong>: se você jogar sem criar conta, seu progresso fica salvo apenas localmente no seu dispositivo (não é enviado a nossos servidores) e pode ser perdido se você limpar os dados do navegador/app.</li>
+    </ul>
+    <p>Não coletamos dados de pagamento, localização, contatos, câmera/microfone, nem qualquer informação além do necessário para autenticação e salvamento de progresso.</p>
+
+    <h2>2. Como usamos seus dados</h2>
+    <ul>
+      <li>Autenticar seu acesso e manter sua sessão ativa.</li>
+      <li>Salvar e sincronizar seu progresso de jogo entre dispositivos.</li>
+      <li>Nada do que coletamos é usado para publicidade direcionada, revenda a terceiros, ou qualquer finalidade fora do funcionamento do próprio app.</li>
+    </ul>
+
+    <h2>3. Onde seus dados ficam armazenados</h2>
+    <p>Usamos o <strong>Supabase</strong> (infraestrutura de banco de dados e autenticação) como processador de dados. Os dados ficam protegidos por regras de acesso (Row Level Security) que garantem que cada pessoa só acessa seus próprios dados — nem mesmo outros usuários do app conseguem ver o progresso ou e-mail de terceiros.</p>
+
+    <h2>4. Compartilhamento com terceiros</h2>
+    <p>Não vendemos, alugamos ou compartilhamos seus dados pessoais com terceiros para fins comerciais. O único processador envolvido é o Supabase, estritamente como infraestrutura técnica de hospedagem de dados.</p>
+
+    <h2>5. Seus direitos</h2>
+    <p>Você pode solicitar a exclusão da sua conta e de todos os dados associados a qualquer momento, entrando em contato pelo e-mail abaixo.</p>
+
+    <h2>6. Contato</h2>
+    <p>Dúvidas sobre esta política ou sobre seus dados: <a href="mailto:raphael.linconl@gmail.com">raphael.linconl@gmail.com</a></p>
+
+    <h2>7. Alterações nesta política</h2>
+    <p>Esta política pode ser atualizada conforme o app evolui. Mudanças relevantes serão refletidas nesta mesma página, com a data de atualização revisada no topo.</p>
+
+    <a class="voltar" href="index.html">← Voltar ao app</a>
+  </div>
+</body>
+</html>

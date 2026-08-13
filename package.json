@@ -1,0 +1,12 @@
+{
+  "name": "grimorio-do-aventureiro",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build de produção do Grimório do Aventureiro (ofusca o JS inline antes do deploy manual no Netlify).",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "terser": "^5.31.0"
+  }
+}
