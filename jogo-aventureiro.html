@@ -986,8 +986,17 @@
 
 <div class="stage">
 
-  <!-- ===== TELA 0: INTRODUÇÃO ===== -->
-  <div id="intro-screen" class="screen active">
+  <!-- ===== TELA BOOT: nada fica clicável até sabermos se é convidado ou
+       logado — evita mostrar/clicar numa tela errada por um instante
+       enquanto a sessão é checada (era a causa do "flash" reportado). ===== -->
+  <div id="boot-screen" class="screen active">
+    <div class="stage-header">
+      <p class="subtitle">Carregando...</p>
+    </div>
+  </div>
+
+  <!-- ===== TELA 0: INTRODUÇÃO (só pra quem joga sem conta) ===== -->
+  <div id="intro-screen" class="screen">
     <div class="stage-header">
       <p class="eyebrow">⬩ Antes da Jornada ⬩</p>
       <h1>Introdução</h1>
@@ -1001,19 +1010,16 @@
         </div>
 
         <div class="actions">
-          <button id="btn-goto-creation" class="btn btn-primary" disabled>Criar Personagem</button>
+          <button id="btn-goto-creation" class="btn btn-primary">Criar Personagem</button>
           <button id="btn-continuar-aventura" class="btn btn-secondary" style="display:none">📂 Continuar Aventura</button>
           <button id="btn-open-rules" class="btn btn-secondary">📜 Ver Regras</button>
         </div>
-        <p id="intro-check-hint" class="hint-text" style="margin-top:8px;">Verificando jogo salvo...</p>
-      </div>
-    </div>
-  </div>
       </div>
     </div>
   </div>
 
-  <!-- ===== TELA: MINHAS AVENTURAS (slots de save na nuvem) ===== -->
+  <!-- ===== TELA: MINHAS AVENTURAS (slots de save na nuvem; é a tela de
+       entrada pra quem tem conta — sempre mostra o que está em aberto) ===== -->
   <div id="slots-screen" class="screen">
     <div class="stage-header">
       <p class="eyebrow">⬩ Suas Aventuras ⬩</p>
@@ -5063,6 +5069,17 @@
     }catch(e){ return ''; }
   }
 
+  // Guarda a última lista de saves na nuvem carregada por renderSlotsScreen,
+  // pra "+ Nova Aventura" saber (sem outra consulta) se já bate no limite de
+  // 3 e qual é a mais antiga (a lista já vem ordenada por updated_at desc).
+  let ultimasAventurasCarregadas = [];
+
+  function formatarStatsSlot(estado){
+    const e = estado || {};
+    const v = (x) => x == null ? '?' : x;
+    return `HAB ${v(e.habilidadeAtual)}/${v(e.habilidadeBase)} · EN ${v(e.energiaAtual)}/${v(e.energiaMax)} · SORTE ${v(e.sorteAtual)}/${v(e.sorteMax)} · Ouro ${v(e.ouro)}`;
+  }
+
   async function renderSlotsScreen(){
     const lista = document.getElementById('slots-lista');
     lista.innerHTML = '<p class="hint-text">Carregando...</p>';
@@ -5070,6 +5087,7 @@
 
     if(sessaoAtual){
       const aventuras = await listarAventurasCloud();
+      ultimasAventurasCarregadas = aventuras;
       if(!aventuras.length){
         lista.innerHTML = '<p class="hint-text">Nenhuma aventura salva ainda.</p>';
         return;
@@ -5084,6 +5102,7 @@
           <div class="slot-info">
             <div class="slot-titulo">${nome}</div>
             <div class="slot-meta">Parágrafo ${trecho} · salvo em ${formatarDataSlot(row.updated_at)}</div>
+            <div class="slot-meta">${formatarStatsSlot(row.estado)}</div>
           </div>
           <button class="slot-apagar" title="Apagar esta aventura">🗑</button>
         `;
@@ -5096,7 +5115,9 @@
         lista.appendChild(el);
       });
     } else {
-      // modo convidado: só existe o slot local único.
+      // modo convidado: só existe o slot local único (sem limite de 3 —
+      // decisão de escopo: multi-save só vale pra quem tem conta).
+      ultimasAventurasCarregadas = [];
       if(!temSaveSalvo()){
         lista.innerHTML = '<p class="hint-text">Nenhuma aventura salva ainda.</p>';
         return;
@@ -5122,33 +5143,69 @@
   }
 
   document.getElementById('btn-continuar-aventura').addEventListener('click', renderSlotsScreen);
+
   document.getElementById('btn-slots-nova').addEventListener('click', () => {
+    // Limite de 3 partidas simultâneas (só pra quem tem conta — a lista já
+    // vem ordenada da mais recente pra mais antiga, então a última é a
+    // candidata a ser apagada).
+    if(sessaoAtual && ultimasAventurasCarregadas.length >= 3){
+      const maisAntiga = ultimasAventurasCarregadas[ultimasAventurasCarregadas.length - 1];
+      const nome = (maisAntiga.estado && maisAntiga.estado.nome) || 'Aventureiro sem nome';
+      const wip = document.getElementById('wip-modal');
+      document.getElementById('wip-title').textContent = '⚠ Limite de 3 partidas';
+      document.getElementById('wip-msg').textContent =
+        `Você já tem 3 partidas em aberto. Pra começar uma nova, a mais antiga ("${nome}", salva em ${formatarDataSlot(maisAntiga.updated_at)}) será apagada. Deseja continuar?`;
+      const acts = wip.querySelector('.modal-actions');
+      acts.innerHTML = '';
+      const bConfirmar = document.createElement('button');
+      bConfirmar.className = 'btn btn-primary';
+      bConfirmar.textContent = 'Apagar mais antiga e continuar';
+      bConfirmar.addEventListener('click', async () => {
+        wip.classList.remove('active');
+        await apagarAventuraCloud(maisAntiga.id);
+        aventuraAtualId = null;
+        exibirTela('creation-screen');
+      });
+      const bCancelar = document.createElement('button');
+      bCancelar.className = 'btn btn-secondary';
+      bCancelar.textContent = 'Cancelar';
+      bCancelar.addEventListener('click', () => wip.classList.remove('active'));
+      acts.appendChild(bConfirmar);
+      acts.appendChild(bCancelar);
+      wip.classList.add('active');
+      return;
+    }
     aventuraAtualId = null;
     exibirTela('creation-screen');
   });
-  document.getElementById('btn-slots-voltar').addEventListener('click', () => exibirTela('intro-screen'));
 
-  // No boot, decide se mostra o botão "Continuar Aventura" na tela inicial.
-  // "Criar Personagem" fica desabilitado até essa checagem terminar — sem
-  // isso, um clique rápido (ou uma rede lenta) cria um personagem novo
-  // antes do jogador sequer ver a opção de continuar de onde parou.
-  async function verificarContinuarDisponivel(){
-    const btn = document.getElementById('btn-continuar-aventura');
-    const btnCriar = document.getElementById('btn-goto-creation');
-    const hint = document.getElementById('intro-check-hint');
-    try{
-      // espera a checagem inicial de sessão (getSession) antes de decidir
-      await sb.auth.getSession();
-      const disponivel = sessaoAtual
-        ? (await listarAventurasCloud()).length > 0
-        : temSaveSalvo();
-      btn.style.display = disponivel ? 'block' : 'none';
-    } finally {
-      btnCriar.disabled = false;
-      if(hint) hint.style.display = 'none';
+  document.getElementById('btn-slots-voltar').addEventListener('click', () => {
+    // Quem tem conta chega direto nesta tela ao abrir o livro (não passa
+    // pela introdução) — "Voltar" aqui volta pra biblioteca. Convidado
+    // chega via botão "Continuar Aventura" da introdução — "Voltar" volta
+    // pra lá.
+    if(sessaoAtual) location.href = 'index.html';
+    else exibirTela('intro-screen');
+  });
+
+  // ==================================================
+  // TELA DE ENTRADA — decide, uma única vez, qual tela mostrar primeiro:
+  // quem tem conta cai direto em "Suas Aventuras" (varredura + lista de até
+  // 3 partidas em aberto, como já é o comportamento de renderSlotsScreen);
+  // convidado cai na Introdução. Nada fica ativo/clicável (boot-screen)
+  // até essa checagem terminar — a causa do "flash" era mostrar a
+  // Introdução clicável antes de saber se havia sessão/saves.
+  // ==================================================
+  async function decidirTelaInicial(){
+    await sb.auth.getSession();
+    if(sessaoAtual){
+      await renderSlotsScreen();
+    } else {
+      document.getElementById('btn-continuar-aventura').style.display = temSaveSalvo() ? 'block' : 'none';
+      exibirTela('intro-screen');
     }
   }
-  verificarContinuarDisponivel();
+  decidirTelaInicial();
 
   // Renderiza o diário de aventura (trechos visitados + escolha que levou a
   // cada um, quando conhecida). Reaproveitado tanto pelo botão de rodapé
