@@ -2175,6 +2175,11 @@
       return;
     }
 
+    // sempre inicia a tela do novo parágrafo no topo — sem isso, a rolagem
+    // fica onde o jogador deixou no parágrafo anterior (ex.: no meio de um
+    // texto longo ou perto dos botões de escolha).
+    window.scrollTo(0, 0);
+
     // qualquer navegação implica uma partida em andamento; mostrarFim (chamado
     // mais abaixo, se node.fim existir) reverte isso para false ao encerrar.
     partidaEmAndamento = true;
