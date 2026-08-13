@@ -1089,19 +1089,19 @@
       "texto": "A chave serve na fechadura e abre a porta. Você se vê em uma grande casa flutuante. Diversos barcos, em diferentes etapas de construção, encontram-se em torno. Além da porta atrás de você, há uma outra na parede norte. Quando você entra, os Esqueletos interrompem seu trabalho e giram seus pescoços ossudos para olhar para você. Eles pegam ripas de madeira e martelos e avançam na sua direção. Há cinco deles. Você: Sorri nervosamente e recua pela porta para a passagem? Vá para 129 Diz a eles que você veio para comprar um barco? Vá para 123 Diz a eles que você é o novo patrão e ordena que eles voltem ao trabalho? Vá para 195 Desembainha a sua espada e se prepara para a luta? Vá para 140",
       "escolhas": [
         {
-          "texto": "Você: Sorri nervosamente e recua pela porta para a passagem",
+          "texto": "Você: Sorri nervosamente e recua pela porta para a passagem?",
           "destino": 129
         },
         {
-          "texto": "Diz a eles que você veio para comprar um barco",
+          "texto": "Diz a eles que você veio para comprar um barco?",
           "destino": 123
         },
         {
-          "texto": "Diz a eles que você é o novo patrão",
+          "texto": "Diz a eles que você é o novo patrão e ordena que eles voltem ao trabalho?",
           "destino": 195
         },
         {
-          "texto": "Desembainha a sua espada e se prepara para a luta",
+          "texto": "Desembainha a sua espada e se prepara para a luta?",
           "destino": 140
         }
       ]
@@ -1142,15 +1142,15 @@
       "texto": "A porta abre para um pequeno aposento, confortavelmente mobiliado com uma mesa, várias cadeiras e uma grande estante que ocupa uma das paredes. Sentado à mesa está um velho com uma longa barba grisalha e, acocorado no ombro do velho, há um pequeno animal alado. Este ser não tem mais do que seis centímetros de altura. Possui dois braços e duas pernas; sua pele é de uma cor cinzenta e empoeirada. Tem pequenos dentes afiados e suas asas estão fechadas atrás das costas. O velho não diz nada quando você entra pela porta, mas ele sinaliza para que você se sente à mesa. Ele está brincando com dois objetos brancos que segura em suas mãos. Você: Senta como ele está indicando? Vá para 204 Sai do aposento e retorna à encruzilhada? Vá para 280 Desembainha sua espada e avança? Vá para 377.",
       "escolhas": [
         {
-          "texto": "Você: Senta como ele está indicando",
+          "texto": "Você: Senta como ele está indicando?",
           "destino": 204
         },
         {
-          "texto": "Sai do aposento e retorna à encruzilhada",
+          "texto": "Sai do aposento e retorna à encruzilhada?",
           "destino": 280
         },
         {
-          "texto": "Desembainha sua espada e avança",
+          "texto": "Desembainha sua espada e avança?",
           "destino": 377
         }
       ]
@@ -1209,7 +1209,7 @@
           "destino": 216
         },
         {
-          "texto": "Do contrário você pode passar por ela",
+          "texto": "Do contrário você pode passar por ela e sair por uma porta na parede norte",
           "destino": 384
         }
       ]
@@ -1218,7 +1218,7 @@
       "texto": "Você sobe pela abertura e chega ao topo de uma estreita escadaria que desce. Cuidadosamente, você desce as escadas\\... Vá para 286.",
       "escolhas": [
         {
-          "texto": "Cuidadosamente, você desce as escadas\\",
+          "texto": "Cuidadosamente, você desce as escadas...",
           "destino": 286
         }
       ]
@@ -1227,7 +1227,7 @@
       "texto": "Você abre a porta que dá para uma passagem estreita e segue na direção norte. Alguns metros adiante seguindo a passagem, há uma curva para o leste e, depois, outra para o norte. Porém, nesta segunda curva, há uma pequena alcova na rocha. Parece um esconderijo bastante conveniente e uma grande rocha forma um assento confortável. Você pode parar aqui e comer uma parte das Provisões, se você quiser. Quando tiver descansado, continue para o norte. Vá para 253.",
       "escolhas": [
         {
-          "texto": "Quando tiver descansado, continue para o norte",
+          "texto": "Quando tiver descansado, continue para o norte.",
           "destino": 253
         }
       ]
@@ -1292,15 +1292,15 @@
       "texto": "Uma voz pede para você: \"Entre!\", e você entra em um pequeno compartimento mobiliado com uma mesa e uma cadeira, prateleiras, cristaleiras e móveis antigos, todos bastante usados. Pratos, cumbucas, xícaras e centenas de livros velhos ocupam as prateleiras. No meio de todo este entulho, você vê um velhinho usando um camisolão surrado e se balançando em uma cadeira de balanço, cantarolando feliz consigo mesmo e com os filhos em você, mas parecendo estar em paz com o mundo. Ele diz: \"Bom dia.\" E você: Começa a conversar com ele? Vá para 334 Desembainha a sua espada e o ataca? Vá para 247 Resolve não perder tempo com ele e sai, indo na direção norte? Vá para 292",
       "escolhas": [
         {
-          "texto": "Ele diz: \"Bom dia.\" E você: Começa a conversar com ele",
+          "texto": "Ele diz: \"Bom dia.\" E você: Começa a conversar com ele?",
           "destino": 334
         },
         {
-          "texto": "Desembainha a sua espada e o ataca",
+          "texto": "Desembainha a sua espada e o ataca?",
           "destino": 247
         },
         {
-          "texto": "Resolve não perder tempo com ele e sai, indo na direção norte",
+          "texto": "Resolve não perder tempo com ele e sai, indo na direção norte?",
           "destino": 292
         }
       ]
@@ -1349,15 +1349,15 @@
       "texto": "A porta não está trancada e abre. O aposento à sua frente parece ser uma pequena câmara de tortura, com vários instrumentos de tortura pendurados nas paredes. No centro da sala, duas pequenas criaturas corcundas estão satisfazendo seus instintos demoníacos com um Anão, que está amarrado pelos pulsos a um gancho preso no teto. Os dois corcundas o estão cutucando e cortando cruelmente com suas espadas. O Anão solta um último gemido e silencia, com os olhos fechados. Seus algozes emitem ruídos decepcionados e olham para você com raiva, como se fosse culpa sua que o Anão tivesse desfalecido. Você tem que agir imediatamente. Você: Fecha a porta rapidamente e continua subindo o corredor? Vá para 303 Puxa sua espada e tenta lutar contra os seres? Volte para 19 Caminha até o Anão, dá-lhe uma estocada com sua espada e exibe um sorriso cruel aos torturadores? Volte para 68",
       "escolhas": [
         {
-          "texto": "Você: Fecha a porta rapidamente e continua subindo o corredor",
+          "texto": "Você: Fecha a porta rapidamente e continua subindo o corredor?",
           "destino": 303
         },
         {
-          "texto": "Puxa sua espada e tenta lutar contra os seres",
+          "texto": "Puxa sua espada e tenta lutar contra os seres?",
           "destino": 19
         },
         {
-          "texto": "Caminha até o Anão, dá-lhe uma estocada com sua espada",
+          "texto": "Caminha até o Anão, dá-lhe uma estocada com sua espada e exibe um sorriso cruel aos torturadores?",
           "destino": 68
         }
       ]
@@ -1418,11 +1418,11 @@
       "texto": "A passagem à sua frente segue para o norte por algum tempo. Você pode descansar ao longo da passagem para comer umas Provisões. Depois, ela faz uma curva para o oeste e começa a ficar bem estreita. Você chega a um pequeno arco rochoso que forçará você a se agachar para ir em frente. Do outro lado do arco, você pára e olha à sua volta. Você está em uma grande caverna que desaparece na escuridão densa. A caverna é parcialmente iluminada por luz natural, que penetra por um buraco no teto. Você não consegue enxergar nenhum caminho para atravessá-la. Ao lançar a luz de sua lanterna circularmente pela caverna, você ouve um ronco. Uma luz fosca surge na escuridão. De repente, um jato de fogo irrompe das profundezas da caverna, quase atingindo você e indo chamuscar os musgos da parede! Você se atira ao chão e olha para a frente: um grande DRAGÃO se aproxima na sua direção, vindo da escuridão. Da suas narinas brotam rolos de fumaça. Sua pele vermelha e coberta de escamas brilha sob uma substância oleosa que a recobre. A fera tem uns 15 metros de comprimento! Como você vai atacar este monstro? Desembainha a sua espada e se prepara para atacar? Vá para 152 Procura na sua memória um outro meio de ataque? Vá para 126",
       "escolhas": [
         {
-          "texto": "Desembainha a sua espada e se prepara para atacar",
+          "texto": "Desembainha a sua espada e se prepara para atacar?",
           "destino": 152
         },
         {
-          "texto": "Procura na sua memória um outro meio de ataque",
+          "texto": "Procura na sua memória um outro meio de ataque?",
           "destino": 126
         }
       ]
@@ -1506,11 +1506,11 @@
       "texto": "Você não vê nada no aposento que possa ajudá-lo na batalha. Você: Desembainha a sua espada, cerra os dentes e avança? Vá para 142 Vasculha a sua mochila em busca de uma arma para usar? Volte para 105",
       "escolhas": [
         {
-          "texto": "Você: Desembainha a sua espada, cerra os dentes e avança",
+          "texto": "Você: Desembainha a sua espada, cerra os dentes e avança?",
           "destino": 142
         },
         {
-          "texto": "Vasculha a sua mochila em busca de uma arma para usar",
+          "texto": "Vasculha a sua mochila em busca de uma arma para usar?",
           "destino": 105
         }
       ]
@@ -1541,7 +1541,7 @@
       "texto": "Os pobres coitados mortos a seus pés até parecem felizes de terem sido aliviados do peso de Viver. Mas, ao olhar bem para eles, você sente que não é o único a tomar conhecimento de suas mortes. Examinando o aposento, você pode: Investigar as armas espalhadas em volta Volte para 95 Ir até o cadáver no canto nordeste Vá para 313 Verificar os barris Vá para 330",
       "escolhas": [
         {
-          "texto": "Examinando o aposento, você pode: Investigar as armas espalhadas em",
+          "texto": "Examinando o aposento, você pode: Investigar as armas espalhadas em volta",
           "destino": 95
         },
         {
@@ -1626,15 +1626,15 @@
       "texto": "Você acorda com a cabeça latejando e olha em volta. O aposento tem uns oito metros quadrados, com portas para o norte e para o sul. Você foi jogado no canto sudoeste. De pé, imóveis no centro do aposento, estão quatro homens. Pelo menos, eles parecem ser homens. Possuem uma pele de cor cinza-esverdeada. Suas roupas estão rasgadas e em farrapos - e estão todos olhando fixamente para o teto com olhos vazios. Um possui um porrete, outro uma foice, o terceiro uma picareta e o último um machado. Estão ignorando você completamente. Espalhadas pelo aposento, há várias armas do estilo camponês (forcados, cabos de machados, varas pontudas, etc.), um ou dois escudos e diversos barris. No canto nordeste, há um cadáver de um ser humano com uma espada em uma das mãos e um escudo na outra. Você toca a cabeça com a mão, em busca de sinais de sangue, e fica aliviado ao descobrir que você não está sangrando. Porém, ao mexer a mão, os estranhos seres que estão no centro do aposento viram os olhos na sua direção. Você: Tenta conversar com eles? Vá para 268. Fica de pé e os ataca com sua espada? Vá para 282 Corre para escapar pela porta sul? Volte para 13.",
       "escolhas": [
         {
-          "texto": "Você: Tenta conversar com eles",
+          "texto": "Você: Tenta conversar com eles?",
           "destino": 268
         },
         {
-          "texto": "Fica de pé e os ataca com sua espada",
+          "texto": "Fica de pé e os ataca com sua espada?",
           "destino": 282
         },
         {
-          "texto": "Corre para escapar pela porta sul",
+          "texto": "Corre para escapar pela porta sul?",
           "destino": 13
         }
       ]
@@ -1793,7 +1793,7 @@
       "texto": "Você está em um corredor que vai do norte para o sul e termina em um beco sem saída. Você examina a superfície da rocha em busca de sinais de alguma coisa interessante quando, repentinamente, uma rocha se solta acima de você e cai na sua cabeça. Embora a pancada não tenha sido particularmente forte, você começa a se sentir tonto. Você luta para não perder a consciência, mas não consegue evitar isso. Você cai no chão. Quando abre os olhos, está em uma encruzilhada. Volte para 52.",
       "escolhas": [
         {
-          "texto": "Quando abre os olhos, está em uma encruzilhada",
+          "texto": "Quando abre os olhos, está em uma encruzilhada.",
           "destino": 52
         }
       ]
@@ -1819,7 +1819,7 @@
       "texto": "A Criatura está caída como um fardo no canto do aposento. Você se aproxima de sua escrivaninha e abre a caixa. Há dezoito Peças de Ouro dentro da caixa. Você pode levá-las consigo - anote isso em sua Folha de Aventuras. Você pode adicionar 2 pontos à sua SORTE por ter derrotado a Criatura e também descansar um pouco para comer algumas Provisões. Quando estiver pronto, poderá sair pela porta norte. Vá para 360.",
       "escolhas": [
         {
-          "texto": "Quando estiver pronto, poderá sair pela porta norte",
+          "texto": "Quando estiver pronto, poderá sair pela porta norte.",
           "destino": 360
         }
       ],
@@ -1959,7 +1959,7 @@
       "texto": "A caixa caiu no chão durante a sua luta com a Serpente, e de dentro dela caiu uma chave de cor de bronze com o número 99 gravado nela. Você pode levar esta chave com você (anote isto na sua Lista de Equipamento) e sair do aposento. Adicione 1 ponto de SORTE e vá para 363.",
       "escolhas": [
         {
-          "texto": "Adicione 1 ponto de SORTE e",
+          "texto": "Adicione 1 ponto de SORTE",
           "destino": 363
         }
       ],
@@ -1989,7 +1989,7 @@
       "ouro": 1,
       "escolhas": [
         {
-          "texto": "Ganhe 2 pontos de SORTE e",
+          "texto": "Ganhe 2 pontos de SORTE",
           "destino": 208
         }
       ]
@@ -2007,7 +2007,7 @@
       "texto": "Enquanto observa o mural vivo, você não tem consciência da rapidez com que a sua vela está queimando. De repente, a luz da vela treme e se apaga! Você começa outra vez a ouvir os gritos cortantes que aumentam até um nível insuportável. Você cai de joelhos com as mãos apertando os ouvidos e se arrasta na direção da parede. Na direção de que parede você se arrastará: A parede leste? Vá para 181 A parede norte? Vá para 265 A parede oeste? Vá para 355",
       "escolhas": [
         {
-          "texto": "Na direção de que parede você se arrastará: A parede leste",
+          "texto": "Na direção de que parede você se arrastará: A parede leste?",
           "destino": 181
         },
         {
@@ -2209,15 +2209,15 @@
       "texto": "O velho agradece e amarra as botas dele muito timidamente. Você explica que não pretendia fazer nenhum mal e ele se acalma, apaziguando também seu cachorro. Ele conta que esta área é a única passagem para as câmaras interiores. Há alguns anos passados, um degelo de primavera particularmente intenso fez com que o rio enchesse e cortasse o fornecimento dos suprimentos vindos do mundo exterior. Todos os habitantes da área morreram de fome, mas o Senhor, compreendendo que precisava de defesas contra o mundo exterior, jogou uma maldição sobre a área. Os últimos seres que restaram tornaram-se os Mortos-Vivos que agora guardam as passagens de ligação com o exterior. Ele começa a lhe fazer perguntas sobre você. Você: É sincero com ele e fala sobre a sua busca? Volte para 141 Agradece pela conversa e sai pela porta sul? Volte para 66 Tenta pegar as chaves e sair pela porta mais próxima? Vá para 249",
       "escolhas": [
         {
-          "texto": "Você: É sincero com ele e fala sobre a sua busca",
+          "texto": "Você: É sincero com ele e fala sobre a sua busca?",
           "destino": 141
         },
         {
-          "texto": "Agradece pela conversa e sai pela porta sul",
+          "texto": "Agradece pela conversa e sai pela porta sul?",
           "destino": 66
         },
         {
-          "texto": "Tenta pegar as chaves e sair pela porta mais próxima",
+          "texto": "Tenta pegar as chaves e sair pela porta mais próxima?",
           "destino": 249
         }
       ]
@@ -2256,7 +2256,7 @@
           "destino": 187
         },
         {
-          "texto": "Se decidir que é melhor não atravessar a porta secreta, feche-a",
+          "texto": "Se decidir que é melhor não atravessar a porta secreta, feche-a e retorne pela passagem para a encruzilhada",
           "destino": 359
         }
       ]
@@ -2269,11 +2269,11 @@
           "destino": 372
         },
         {
-          "texto": "Salta sobre o Chefe, na esperança de que o servo virá ajudar você",
+          "texto": "Salta sobre o Chefe, na esperança de que o servo virá ajudar você?",
           "destino": 65
         },
         {
-          "texto": "Sai do aposento e se dirige de volta à encruzilhada",
+          "texto": "Sai do aposento e se dirige de volta à encruzilhada?",
           "destino": 293
         }
       ]
@@ -2314,15 +2314,15 @@
       "texto": "Os olhos do velho se abrem, piscando. Ele vê você e imediatamente pega um remo que está no chão, ao lado de seu banco. Você diz a ele que não pretende lhe fazer mal nenhum, mas ele permanece em guarda e olha para você cautelosamente. Embora ele pareça bastante inofensivo o seu cachorro pode ser perigoso. As botas do velho estão desamarradas. Você: Ataca o cachorro com sua arma na mão? Vá para 249 Faz perguntas ao homem relacionadas ao seu objetivo? Volte para 141 Diz a ele que suas botas estão desamarradas? Volte para 165",
       "escolhas": [
         {
-          "texto": "Você: Ataca o cachorro com sua arma na mão",
+          "texto": "Você: Ataca o cachorro com sua arma na mão?",
           "destino": 249
         },
         {
-          "texto": "Faz perguntas ao homem relacionadas ao seu objetivo",
+          "texto": "Faz perguntas ao homem relacionadas ao seu objetivo?",
           "destino": 141
         },
         {
-          "texto": "Diz a ele que suas botas estão desamarradas",
+          "texto": "Diz a ele que suas botas estão desamarradas?",
           "destino": 165
         }
       ]
@@ -2508,7 +2508,7 @@
       },
       "escolhas": [
         {
-          "texto": "Acrescente 2 pontos de SORTE",
+          "texto": "Acrescente 2 pontos de SORTE.",
           "destino": 162
         }
       ]
@@ -2618,11 +2618,11 @@
       "texto": "Você retesa o arco e dispara, mas se desespera quando a flecha voa pelo ar diretamente até ele, pára a centímetros de seu peito e cai no chão. Ele olha para você e sorri de modo maligno e cruel. O que você pode fazer? Desembainhar a espada e avançar? Volte para 142 Tentar tirar alguma outra coisa da sua mochila? Volte para 105",
       "escolhas": [
         {
-          "texto": "Desembainhar a espada e avançar",
+          "texto": "Desembainhar a espada e avançar?",
           "destino": 142
         },
         {
-          "texto": "Tentar tirar alguma outra coisa da sua mochila",
+          "texto": "Tentar tirar alguma outra coisa da sua mochila?",
           "destino": 105
         }
       ]
@@ -2865,7 +2865,7 @@
       "texto": "Pouco tempo depois na passagem, você chega a uma outra encruzilhada, onde pode seguir sempre em frente para o oeste (vá para 225) ou para o norte (vá para 357).",
       "escolhas": [
         {
-          "texto": "Pouco tempo depois na passagem, você chega a uma outra encruzilhada",
+          "texto": "Pouco tempo depois na passagem, você chega a uma outra encruzilhada, onde pode seguir sempre em frente para o oeste",
           "destino": 225
         },
         {
@@ -2942,11 +2942,11 @@
       "texto": "Você procura a vara em sua mochila, mas descobre que ela se partiu em dois pedaços! Quebrou-se durante a sua aventura. O que mais você pode tentar? Desembainhar a espada e avançar? Volte para 142 Tentar tirar alguma outra coisa de sua mochila? Volte para 105",
       "escolhas": [
         {
-          "texto": "Desembainhar a espada e avançar",
+          "texto": "Desembainhar a espada e avançar?",
           "destino": 142
         },
         {
-          "texto": "Tentar tirar alguma outra coisa de sua mochila",
+          "texto": "Tentar tirar alguma outra coisa de sua mochila?",
           "destino": 105
         }
       ]
@@ -2972,7 +2972,7 @@
       "texto": "A estaca erra cabeça do Vampiro por pouco. Ao observar a trajetória dela, o seu olhar cruza com o do ser do mal outra vez. Ele sinaliza para que você se aproxime dele novamente. Sua resistência desapareceu. Volte para 118.",
       "escolhas": [
         {
-          "texto": "Sua resistência desapareceu",
+          "texto": "Sua resistência desapareceu.",
           "destino": 118
         }
       ]
@@ -3011,7 +3011,7 @@
       "texto": "Ele fica enfurecido com as suas brincadeiras. Faz um gesto com a mão no ar, murmura algumas sílabas estranhas e depois aponta para você. Você sente a cabeça rodar e desmaia. Acorda em uma passagem que dá em um beco sem saída. Volte para 171.",
       "escolhas": [
         {
-          "texto": "Acorda em uma passagem que dá em um beco sem saída",
+          "texto": "Acorda em uma passagem que dá em um beco sem saída.",
           "destino": 171
         }
       ]
@@ -3098,23 +3098,23 @@
       "texto": "A porta se abre e você entra em um pequeno aposento cheio de fumaça. Há quatro homens minúsculos sentados em torno de uma mesa de madeira dentro do aposento, cada um com cerca de um metro de altura, mas todos parecem completamente adultos, com a pele marcada pelo tempo e longas barbas espessas. Eles xingam, riem e fazem piadas enquanto jogam cartas. Cada um deles está recostado em sua minúscula cadeira, fumando um longo cachimbo de barro. Há várias moedas de cobre e quatro canecos de cerveja sobre a mesa. Quando você entra, acaba a alegria. Eles estão na defensiva mas não parecem ser perigosos demais. Um deles se levanta e faz algum comentário sobre a sua falta de educação, por não ter batido antes de entrar. Os outros balançam a cabeça, concordando. Você: Conversa com eles e tenta ficar amigo deles? Volte para 131 Pede desculpas, inclina-se e sai do aposento? Vá para 291 Oferece-se para entrar no jogo de cartas deles? Volte para 100 Desembainha a sua espada e ataca o líder? Volte para 20 Se você já esteve neste aposento antes, agora o encontrará vazio. Vá para 291.",
       "escolhas": [
         {
-          "texto": "Você: Conversa com eles e tenta ficar amigo deles",
+          "texto": "Você: Conversa com eles e tenta ficar amigo deles?",
           "destino": 131
         },
         {
-          "texto": "Pede desculpas, inclina-se e sai do aposento",
+          "texto": "Pede desculpas, inclina-se e sai do aposento?",
           "destino": 291
         },
         {
-          "texto": "Oferece-se para entrar no jogo de cartas deles",
+          "texto": "Oferece-se para entrar no jogo de cartas deles?",
           "destino": 100
         },
         {
-          "texto": "Desembainha a sua espada e ataca o líder",
+          "texto": "Desembainha a sua espada e ataca o líder?",
           "destino": 20
         },
         {
-          "texto": "Se você já esteve neste aposento antes, agora o encontrará vazio",
+          "texto": "Se você já esteve neste aposento antes, agora o encontrará vazio.",
           "destino": 291
         }
       ]
@@ -3295,11 +3295,11 @@
       "texto": "A porta abre e revela um pequeno aposento na penumbra. As paredes são cobertas de cortinas ornamentadas, com passamanarias de ouro e prata. Uma única chama queima em um dos cantos, lançando luz sobre uma mesa baixa no meio do assoalho. Há uma grande arca nessa mesa. Você avança para investigar a arca e de todos os lados, mas ao mesmo tempo de lugar nenhum, sai um som que enche o aposento. Parece o estrondo de trovoadas que se preparam para se transformar em uma tempestade. Você se aproxima da arca e pode ver que três fechaduras a mantém fechada. Conforme você se aproxima, o ruído fica mais alto ainda. Você: Dá um golpe de espada na caixa para tentar cortá-la em duas? Vá para 379 Procura em sua mochila para ver se encontra chaves que possam servir? Volte para 139",
       "escolhas": [
         {
-          "texto": "Você: Dá um golpe de espada na caixa para tentar cortá-la em duas",
+          "texto": "Você: Dá um golpe de espada na caixa para tentar cortá-la em duas?",
           "destino": 379
         },
         {
-          "texto": "Procura em sua mochila para ver se encontra chaves que possam servir",
+          "texto": "Procura em sua mochila para ver se encontra chaves que possam servir?",
           "destino": 139
         }
       ]
@@ -3460,11 +3460,11 @@
       "texto": "A passagem termina em outra porta de madeira, desta vez uma pequena com uma maçaneta entalhada de osso. Você escuta, mas não ouve nada vindo do lado de dentro. Você tenta a maçaneta e a porta abre para um aposento em forma de uma pêra com um assoalho de pedra áspera, o que torna caminhar sobre ele de certa forma uma coisa desconfortável. Há uma pilha de detritos em um dos cantos, sobretudo poeira e pedras, mas há também dois pedaços de madeira de formato incomum e um pedaço de corda. Uma porta na parede norte dá para fora. Você: Examinará os pedaços de madeira? Vá para 328 Analisará o pedaço de corda? Volte para 125 Sairá pela porta norte? Volte para 73",
       "escolhas": [
         {
-          "texto": "Você: Examinará os pedaços de madeira",
+          "texto": "Você: Examinará os pedaços de madeira?",
           "destino": 328
         },
         {
-          "texto": "Analisará o pedaço de corda",
+          "texto": "Analisará o pedaço de corda?",
           "destino": 125
         },
         {
@@ -3477,15 +3477,15 @@
       "texto": "O silêncio é mortal. Você fica sobressaltado com um gotejar lento enquanto caminha cautelosamente em torno dos caixões. Lindas tapeçarias pendem das paredes, embora estejam puídas em alguns lugares. Há três caixões no aposento. Um ruído de algo que range faz com que você se vire rapidamente, e a luz de sua lanterna cai sobre o ataúde maior. Está se abrindo! Enquanto você observa, um homem alto com um rosto pálido senta-se ereto. Seus olhos se abrem e pousam em você. Sua expressão se transforma de uma tranquilidade serena para um ódio mortal. Sua boca se abre e um silvo aterrorizante sai de sua garganta. Seus dentes parecem de lobo. Ele sinaliza para que você se aproxime. Você: Aproxima-se dele como ele quer?Vá para 352 Desembainha a sua espada e se prepara para lutar? Vá para 333 Procura em sua mochila um outro meio de atacar? Vá para 279 Corre para a porta oeste?Vá para 380",
       "escolhas": [
         {
-          "texto": "Você: Aproxima-se dele como ele quer",
+          "texto": "Você: Aproxima-se dele como ele quer?",
           "destino": 352
         },
         {
-          "texto": "Desembainha a sua espada e se prepara para lutar",
+          "texto": "Desembainha a sua espada e se prepara para lutar?",
           "destino": 333
         },
         {
-          "texto": "Procura em sua mochila um outro meio de atacar",
+          "texto": "Procura em sua mochila um outro meio de atacar?",
           "destino": 279
         },
         {
@@ -3547,7 +3547,7 @@
       "permite_provisao": true,
       "escolhas": [
         {
-          "texto": "Finalmente, você sai do aposento",
+          "texto": "Finalmente, você sai do aposento.",
           "destino": 54
         }
       ]
@@ -3556,7 +3556,7 @@
       "texto": "Enquanto você nada para a margem, afastando-se do Crocodilo, olha para trás e vê a misteriosa \"turbulência\" aproximar-se do corpo do réptil, irromper em movimento frenético e depois afastar-se sem deixar sinal do animal. Agradecido por não estar lá para descobrir o que era, você sai da água e sobe pela margem norte. Adicione 1 ponto de HABILIDADE e 2 de SORTE. Volte para 7.",
       "escolhas": [
         {
-          "texto": "Adicione 1 ponto de HABILIDADE e 2 de SORTE",
+          "texto": "Adicione 1 ponto de HABILIDADE e 2 de SORTE.",
           "destino": 7
         }
       ],
@@ -3591,7 +3591,7 @@
       "texto": "Subindo a passagem por algum tempo, você atinge outra encruzilhada onde pode escolher ir na direção leste (volte para 199) ou virar para o oeste (volte para 251).",
       "escolhas": [
         {
-          "texto": "Subindo a passagem por algum tempo, você atinge outra encruzilhada",
+          "texto": "Subindo a passagem por algum tempo, você atinge outra encruzilhada onde pode escolher ir na direção leste",
           "destino": 199
         },
         {
@@ -3607,7 +3607,7 @@
       },
       "escolhas": [
         {
-          "texto": "Acrescente 1 ponto de SORTE",
+          "texto": "Acrescente 1 ponto de SORTE.",
           "destino": 314
         }
       ]
@@ -3624,7 +3624,7 @@
           "destino": 80
         },
         {
-          "texto": "Do contrário, você terá que retornar à margem do rio e tentar de novo",
+          "texto": "Do contrário, você terá que retornar à margem do rio e tentar de novo.",
           "destino": 129
         }
       ]
@@ -3645,7 +3645,7 @@
       },
       "escolhas": [
         {
-          "texto": "Acrescente 1 ponto de SORTE e",
+          "texto": "Acrescente 1 ponto de SORTE",
           "destino": 237
         }
       ],
@@ -3699,7 +3699,7 @@
       "texto": "Você entra na caverna e olha em volta para ver dezenas de estalactites e estalagmites de cores lindas. Ouve-se ruídos variados de gotas que caem, mas o lugar todo parece uma gruta mágica. Perto da parte de trás da caverna, você encontra um par de botas que parecem ter sido feitas bem recentemente. Você: Continua a investigar a caverna? Volte para 61 Experimenta as botas? Vá para 394 Sai da caverna e retorna à encruzilhada? Vá para 375",
       "escolhas": [
         {
-          "texto": "Você: Continua a investigar a caverna",
+          "texto": "Você: Continua a investigar a caverna?",
           "destino": 61
         },
         {
@@ -3707,7 +3707,7 @@
           "destino": 394
         },
         {
-          "texto": "Sai da caverna e retorna à encruzilhada",
+          "texto": "Sai da caverna e retorna à encruzilhada?",
           "destino": 375
         }
       ]
@@ -3751,15 +3751,15 @@
       "texto": "Você sai da caverna por um corredor longo e estreito. Depois de algumas centenas de metros, ele termina em uma grande porta de madeira que está entreaberta. Cautelosamente, você vai abrindo a porta um pouco mais e põe a cabeça por ela para ver o que há no aposento do outro lado. Você vê um velho pequeno sentado em uma mesa distraído e sozinho, jogando cartas. Ele parece uma boa alma inofensiva, de barba e cabelos grisalhos. Está sentado. O que você fará? Irromper pela porta, com a espada na mão, para surpreender o velho? Vá para 324 Bater na porta e entrar, cumprimentando o velho educadamente? Vá para 356 Agachar-se e tentar entrar no aposento de quatro sem ser notado? Volte para 98",
       "escolhas": [
         {
-          "texto": "Irromper pela porta, com a espada na mão, para surpreender o velho",
+          "texto": "Irromper pela porta, com a espada na mão, para surpreender o velho?",
           "destino": 324
         },
         {
-          "texto": "Bater na porta e entrar, cumprimentando o velho educadamente",
+          "texto": "Bater na porta e entrar, cumprimentando o velho educadamente?",
           "destino": 356
         },
         {
-          "texto": "Agachar-se e tentar entrar no aposento de quatro sem ser notado",
+          "texto": "Agachar-se e tentar entrar no aposento de quatro sem ser notado?",
           "destino": 98
         }
       ]
@@ -3920,7 +3920,7 @@
       "texto": "Uma escadaria estreita cortada na rocha desce cerca de vinte degraus. No pé da escada, uma passagem leva a uma grande câmara aberta. Esta câmara cheira mal, tem cheiro de carne podre. O cheiro é tão ruim que você sente vontade de voltar. Há três corpos na câmara. Você pode revistar os cadáveres ou sair silenciosamente na ponta dos pés, atravessando o aposento. Você: Revista o primeiro corpo? Vá para 294 Revista o segundo corpo? Volte para 275 Revista o terceiro corpo? Volte para 148 Atravessa o aposento na ponta dos pés? Volte para 107",
       "escolhas": [
         {
-          "texto": "Você: Revista o primeiro corpo",
+          "texto": "Você: Revista o primeiro corpo?",
           "destino": 294
         },
         {
@@ -3932,7 +3932,7 @@
           "destino": 148
         },
         {
-          "texto": "Atravessa o aposento na ponta dos pés",
+          "texto": "Atravessa o aposento na ponta dos pés?",
           "destino": 107
         }
       ]
@@ -4074,11 +4074,11 @@
       "texto": "A ponte é escorregadia por causa dos respingos da água. Em um determinado ponto, você escorrega em um tufo de musgo úmido que cobria a madeira. Jogue um dado. Se o número for 6, significa que você escorregou da ponte e caiu na água lá embaixo, começando a nadar para a margem mais próxima - volte para 86. Qualquer outro resultado traz sorte: você conseguiu se segurar e chegar à margem esquerda (volte para 7).",
       "escolhas": [
         {
-          "texto": "Se o número for 6, significa que você escorregou da ponte",
+          "texto": "Se o número for 6, significa que você escorregou da ponte e caiu na água lá embaixo, começando a nadar para a margem mais próxima",
           "destino": 86
         },
         {
-          "texto": "Qualquer outro resultado traz sorte: você conseguiu se segurar",
+          "texto": "Qualquer outro resultado traz sorte: você conseguiu se segurar e chegar à margem esquerda",
           "destino": 7
         }
       ]
@@ -4174,7 +4174,7 @@
           "destino": "161-de-306"
         },
         {
-          "texto": "Se você conseguir matar o ser que encontrar, pode voltar pelo corredor",
+          "texto": "Se você conseguir matar o ser que encontrar, pode voltar pelo corredor.",
           "destino": 291
         }
       ]
@@ -4249,15 +4249,15 @@
       "texto": "A passagem termina em uma porta junto à qual você pára, mas não ouve nada. Ao tentar a maçaneta, você descobre que a porta abre para revelar um aposento grande e quadrado. O aposento está completamente vazio, mas o chão está coberto por um mosaico de azulejos. Duas formas se destacam no assoalho: azulejos em forma de estrela e azulejos em forma de mão. O único caminho para seguir adiante é uma porta na parede oposta. Você: Atravessa o aposento na direção da porta? Volte para 305 Atravessa o aposento pisando somente nas estrelas? Volte para 178 Atravessa o aposento pisando somente nas mãos? Volte para 108",
       "escolhas": [
         {
-          "texto": "Você: Atravessa o aposento na direção da porta",
+          "texto": "Você: Atravessa o aposento na direção da porta?",
           "destino": 305
         },
         {
-          "texto": "Atravessa o aposento pisando somente nas estrelas",
+          "texto": "Atravessa o aposento pisando somente nas estrelas?",
           "destino": 178
         },
         {
-          "texto": "Atravessa o aposento pisando somente nas mãos",
+          "texto": "Atravessa o aposento pisando somente nas mãos?",
           "destino": 108
         }
       ]
@@ -4319,7 +4319,7 @@
           "destino": 151
         },
         {
-          "texto": "Se a jogada dos dados totalizar mais do que o seu índice de ENERGIA",
+          "texto": "Se a jogada dos dados totalizar mais do que o seu índice de ENERGIA, você resolve não se arriscar e retorna à margem sul",
           "destino": 218
         }
       ],
@@ -4481,7 +4481,7 @@
       "texto": "Os barris contêm um líquido marrom-claro. Você cheira e percebe o odor de rum. Você prova. É rum. Você coloca as mãos em concha, pega um pouco e bebe. Você engasga - puxa, mas é bom mesmo! Recupere 6 pontos de ENERGIA e 1 de SORTE. Volte para 81.",
       "escolhas": [
         {
-          "texto": "Recupere 6 pontos de ENERGIA e 1 de SORTE",
+          "texto": "Recupere 6 pontos de ENERGIA e 1 de SORTE.",
           "destino": 81
         }
       ],
@@ -4561,11 +4561,11 @@
           "destino": 66
         },
         {
-          "texto": "Bater na porta atrás de você",
+          "texto": "Bater na porta atrás de você e pigarrear várias vezes para acordar o velho",
           "destino": 172
         },
         {
-          "texto": "Saltar para dentro do aposento com a espada em punho para atacar o",
+          "texto": "Saltar para dentro do aposento com a espada em punho para atacar o cachorro",
           "destino": 249
         }
       ]
@@ -4691,7 +4691,7 @@
       "texto": "Você segue a passagem para o leste por vários metros, depois ela faz uma curva para o norte. Em pouco tempo você chega a outra encruzilhada onde você pode seguir em frente (vá para 381) ou virar à direita em uma passagem que segue na direção leste e logo faz uma curva para o norte (volte para 311).",
       "escolhas": [
         {
-          "texto": "Em pouco tempo você chega a outra encruzilhada onde você pode segui",
+          "texto": "Em pouco tempo você chega a outra encruzilhada onde você pode seguir em frente",
           "destino": 381
         },
         {
@@ -4838,7 +4838,7 @@
       "texto": "O velho olha para você, aceita seus cumprimentos e pede que você se sente. Você senta na mesa e repara que ele está olhando fixamente para você. Seu olhar penetrante está se tornando hipnótico, mas você compreende isso a tempo e rompe o contato de olhos nos olhos que estabeleceu. Ele abre a boca para falar e para a sua admiração, ao invés de uma voz de velho, o aposento inteiro ressoa com a voz poderosa que parece estar vindo das próprias paredes. Você olha de novo para o homem e pode vê-lo se transformando diante de seus olhos. Sua altura agora é imponente. Seus trapos velhos e esfarrapados tornaram-se vestimentas de veludo e ouro. Seus olhos negros estão fixados diretamente em você. Ele já esperava a sua visita\\... Vá para 358.",
       "escolhas": [
         {
-          "texto": "Ele já esperava a sua visita\\",
+          "texto": "Ele já esperava a sua visita...",
           "destino": 358
         }
       ]
@@ -4860,15 +4860,15 @@
       "texto": "A batalha vai requerer todas as suas reservas de força e raciocínio. Seu adversário evaporou e está agora na extremidade oposta do aposento, em frente a uma porta com duas fechaduras. Como você se aproximará dele? Segurando a sua espada firmemente e avançando na sua direção? Volte para 142 Vai procurar em sua mochila uma outra arma para usar? Volte para 105 Vai procurar pelo aposento outros meios de ataque ou defesa? Vá para 389",
       "escolhas": [
         {
-          "texto": "Segurando a sua espada firmemente e avançando na sua direção",
+          "texto": "Segurando a sua espada firmemente e avançando na sua direção?",
           "destino": 142
         },
         {
-          "texto": "Vai procurar em sua mochila uma outra arma para usar",
+          "texto": "Vai procurar em sua mochila uma outra arma para usar?",
           "destino": 105
         },
         {
-          "texto": "Vai procurar pelo aposento outros meios de ataque ou defesa",
+          "texto": "Vai procurar pelo aposento outros meios de ataque ou defesa?",
           "destino": 389
         }
       ]
@@ -5092,7 +5092,7 @@
       "texto": "Você está na extremidade sul de uma passagem que vai do norte para o sul - em um beco sem saída. Se for na direção norte, chegará a uma encruzilhada. Volte para 85.",
       "escolhas": [
         {
-          "texto": "Se for na direção norte, chegará a uma encruzilhada",
+          "texto": "Se for na direção norte, chegará a uma encruzilhada.",
           "destino": 85
         }
       ]
@@ -5120,7 +5120,7 @@
       "texto": "Você pode recolher todas as peças de cobre que estão na mesa. Elas valem um total de quatro Peças de Ouro. Em seguida, pode sair pela porta. Volte para 291. Você também pode parar para comer umas Provisões e adicionar 3 pontos à sua SORTE.",
       "escolhas": [
         {
-          "texto": "Em seguida, pode sair pela porta",
+          "texto": "Em seguida, pode sair pela porta.",
           "destino": 291
         }
       ]
@@ -5264,7 +5264,7 @@
       },
       "escolhas": [
         {
-          "texto": "Pegue a sua espada e",
+          "texto": "Pegue a sua espada",
           "destino": 90
         }
       ]
@@ -5298,7 +5298,7 @@
           "destino": 52
         },
         {
-          "texto": "Verificar se há outras passagens secretas enquanto segue para o norte",
+          "texto": "Verificar se há outras passagens secretas enquanto segue para o norte?",
           "destino": 362
         }
       ]
@@ -5398,7 +5398,7 @@
       "texto": "A correnteza é forte e leva você rapidamente rio abaixo. Você é arrastado, passando através de uma abertura estreita que sai em uma caverna grande com margens em ambos os lados. A correnteza joga você direto para a margem sul. Volte para 218.",
       "escolhas": [
         {
-          "texto": "A correnteza joga você direto para a margem sul",
+          "texto": "A correnteza joga você direto para a margem sul.",
           "destino": 218
         }
       ]
