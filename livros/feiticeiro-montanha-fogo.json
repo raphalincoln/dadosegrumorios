@@ -5332,12 +5332,17 @@
     },
     "394": {
       "texto": "As botas são de boa qualidade, em couro vermelho vivo. São muito mais resistentes de que as suas e servem bem nos seus pés. Você tenta dar alguns passos, mas fica horrorizado ao descobrir que não consegue se mexer, pois as botas parecem estar segurando os seus pés com uma força considerável. Enquanto luta para se libertar, você ouve um ruído seguido de um baque quando uma estalactite se solta e cai do teto: você se vira e vê uma grande forma negra que avança na sua direção. Enquanto ela se aproxima, você fica gelado de medo. Há alguns metros de distância está uma ARANHA GIGANTE, de pelo menos um metro de diâmetro, vindo exatamente para onde você está com suas pernas peludas e as mandíbulas se roçando nervosamente no gozo antecipado de sua próxima refeição. Você desembainha a sua espada para se defender enquanto ela vai chegando cada vez mais perto. Você não pode se mexer e portanto terá que subtrair 2 pontos de cada jogada de dados que fizer para calcular sua Força de Ataque. ARANHA GIGANTE HABILIDADE 7 ENERGIA 8 Se vencer a batalha, volte para 232",
-      "escolhas": [
-        {
-          "texto": "ARANHA GIGANTE HABILIDADE 7 ENERGIA 8 Se vencer a batalha",
-          "destino": 232
-        }
-      ]
+      "combate": {
+        "monstros": [
+          {
+            "nome": "ARANHA GIGANTE",
+            "habilidade": 7,
+            "energia": 8
+          }
+        ],
+        "bonus_ataque": -2,
+        "vitoria_destino": 232
+      }
     },
     "395": {
       "texto": "Você pula por cima dos ossos espalhados no assoalho para olhar mais detidamente a Casa Flutuante. Você pega e examina umas ferramentas que também estão espalhadas: martelos, pregos, formões e coisas desse tipo, aparentemente bastante comuns. Você ouve um estampido vindo do outro lado da porta norte e tem tempo para revistar mais alguma coisa antes de agir. Você examina as gavetas das bancadas do aposento (volte para 322) ou examina as ferramentas ainda mais cuidadosamente (volte para 34)?",
