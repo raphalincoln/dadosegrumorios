@@ -48,6 +48,56 @@
   .topbar .who{ opacity:0.9; }
   .topbar .sep{ opacity:0.4; }
 
+  /* ---------- Tela inicial (hero) ---------- */
+  .landing-hero{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 56px 16px 48px;
+    position: relative;
+  }
+  /* brilho dourado sutil atrás da logo — só CSS, sem imagem nova */
+  .landing-hero::before{
+    content:'';
+    position:absolute;
+    top: 20px;
+    left:50%;
+    transform: translateX(-50%);
+    width: 420px;
+    max-width: 90vw;
+    height: 240px;
+    background: radial-gradient(ellipse at center, rgba(217,180,95,0.20), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .landing-logo{
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 6px 24px rgba(0,0,0,0.5));
+  }
+  .landing-tagline{
+    position: relative;
+    z-index: 1;
+    max-width: 420px;
+    color: var(--parchment-line);
+    font-size: 15.5px;
+    line-height: 1.55;
+    margin-bottom: 28px;
+  }
+  .landing-cta{
+    position: relative;
+    z-index: 1;
+    max-width: 300px;
+    font-size: 14px;
+    padding: 15px 28px;
+    letter-spacing: 0.08em;
+  }
+
   header{ text-align:center; margin: 8px 0 28px; }
   .eyebrow{
     font-family:'Cinzel', serif; letter-spacing:0.32em; text-transform:uppercase;
@@ -168,7 +218,16 @@
   <div class="wrap">
     <div class="topbar" id="auth-status"></div>
 
-    <header>
+    <!-- Tela inicial — só aparece antes de logar/escolher convidado. O botão
+         abre o mesmo modal (showAuthGate('voluntary')) já usado quando um
+         convidado decide criar conta depois. -->
+    <div id="landing-hero" class="landing-hero">
+      <img src="icons/logo-dados-e-grimorios-transparente.png" alt="Dados e Grimórios" class="landing-logo">
+      <p class="landing-tagline">Livros-jogo de RPG solo — sua próxima aventura está a uma escolha de distância.</p>
+      <button class="btn btn-primary landing-cta" id="btn-landing-entrar">Entrar / Criar Conta</button>
+    </div>
+
+    <header id="biblioteca-header" style="display:none">
       <p class="eyebrow">⬩ Biblioteca ⬩</p>
       <h1>Dados e Grimórios</h1>
       <p class="sub">Escolha a sua aventura</p>
@@ -250,6 +309,8 @@
   const authGate = document.getElementById('auth-gate');
   const appContent = document.getElementById('app-content');
   const authStatus = document.getElementById('auth-status');
+  const landingHero = document.getElementById('landing-hero');
+  const bibliotecaHeader = document.getElementById('biblioteca-header');
   const cards = {
     main: document.getElementById('card-main'),
     signup: document.getElementById('card-signup'),
@@ -263,23 +324,40 @@
     cards[name].style.display = 'block';
   }
 
-  function showAuthGate(mode){ // mode: 'blocking' | 'voluntary'
-    authGate.style.display = 'block';
-    authGate.dataset.mode = (mode === 'voluntary') ? 'overlay' : 'inline';
-    const dismissable = mode === 'voluntary';
-    closeButtons.forEach(b => { if(b) b.style.display = dismissable ? 'block' : 'none'; });
-    showCard('main');
+  // mode 'blocking': ninguém logou/escolheu nada ainda — mostra a tela
+  // inicial (hero); o modal de login só abre quando o botão for clicado.
+  // mode 'voluntary': modal por cima de tudo (overlay), com botão de
+  // fechar — usado tanto pelo CTA do hero quanto por quem já está jogando
+  // como convidado e decide criar conta depois.
+  function showAuthGate(mode){
     if(mode !== 'voluntary'){
+      landingHero.style.display = 'flex';
+      bibliotecaHeader.style.display = 'none';
       appContent.style.display = 'none';
+      authGate.style.display = 'none';
+      return;
     }
+    authGate.style.display = 'block';
+    authGate.dataset.mode = 'overlay';
+    closeButtons.forEach(b => { if(b) b.style.display = 'block'; });
+    showCard('main');
   }
 
   function hideAuthGate(){
     authGate.style.display = 'none';
-    appContent.style.display = 'block';
+    // só entra na biblioteca se realmente há sessão ou o convidado confirmou
+    // — fechar o modal sem escolher nada volta pro hero, não pra um grid vazio.
+    if(currentUser || localStorage.getItem(GUEST_FLAG) === '1'){
+      landingHero.style.display = 'none';
+      bibliotecaHeader.style.display = 'block';
+      appContent.style.display = 'block';
+    } else {
+      landingHero.style.display = 'flex';
+    }
   }
 
   closeButtons.forEach(b => { if(b) b.addEventListener('click', hideAuthGate); });
+  document.getElementById('btn-landing-entrar').addEventListener('click', () => showAuthGate('voluntary'));
 
   // ---------- Fluxo de autenticação ----------
   async function initAuth(){
