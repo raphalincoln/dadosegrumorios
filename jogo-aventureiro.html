@@ -2934,6 +2934,44 @@
       personagem.ouro = 0;
       notificar('💸', `Você joga fora todas as suas ${perdido} Peças de Ouro`);
     }
+    // zerar_provisoes (Calabouço §10/§112/§146/§209): provisões encharcadas/estragadas,
+    // zera independente da quantia atual (irmão do zerar_ouro acima).
+    if(node.zerar_provisoes && personagem.provisoes > 0){
+      personagem.provisoes = 0;
+      notificar('💔', 'Suas Provisões ficaram encharcadas e imprestáveis');
+    }
+    // perde_todos_itens (Calabouço §306 — Leprechauns roubam a mochila inteira):
+    // esvazia o inventário de itens (não mexe em ouro/provisões/poções separadamente
+    // controladas). Registra cada item perdido em itensPerdidos, como item_perdido.
+    if(node.perde_todos_itens && personagem.itens.length > 0){
+      const perdidos = personagem.itens.slice();
+      personagem.itensPerdidos.push(...perdidos);
+      personagem.itens = [];
+      notificar('🗑', `Você perde tudo o que carregava: ${perdidos.join(', ')}`);
+    }
+    // dano_aleatorio (Calabouço §16/§199/§223/§246/§247/§350/§394 e outros): dano de
+    // magnitude ALEATÓRIA (rola dado(s)) mas com fluxo linear — não decide destino,
+    // só desconta do atributo. Fórmula: (soma dos dados + bonus) * multiplicador.
+    // Ex.: "jogue 1 dado, some 1, reduza da ENERGIA" = {qtd:1, bonus:1}.
+    // Ex.: "jogue 1 dado; cada ponto = 2 de dano" = {qtd:1, multiplicador:2}.
+    if(node.dano_aleatorio){
+      const da = node.dano_aleatorio;
+      const qtd = da.qtd || 1;
+      const bonus = da.bonus || 0;
+      const mult = da.multiplicador || 1;
+      let soma = 0;
+      for(let i = 0; i < qtd; i++) soma += rollDie();
+      const dano = (soma + bonus) * mult;
+      const atributo = da.atributo || 'energia_atual';
+      const mapaAtrib = {
+        energia_atual:    { campo: 'energiaAtual', max: 'energiaMax',     icone: '💔', rotulo: 'Energia' },
+        habilidade_atual: { campo: 'habilidadeAtual', max: 'habilidadeBase', icone: '💔', rotulo: 'Habilidade' },
+        sorte_atual:      { campo: 'sorteAtual',    max: 'sorteMax',       icone: '💔', rotulo: 'Sorte' }
+      };
+      const m = mapaAtrib[atributo] || mapaAtrib.energia_atual;
+      personagem[m.campo] = clamp(personagem[m.campo] - dano, personagem[m.max]);
+      notificar(m.icone, `${da.label || 'Dano sofrido'}: dado ${soma}${bonus?` +${bonus}`:''}${mult>1?` ×${mult}`:''} = -${dano} ${m.rotulo}`);
+    }
     // estado_temporario (§313 — Fruta do Silêncio): bloqueia a PRÓXIMA opção de
     // magia que surgir; renderListaEscolhas consome e limpa esse estado sozinho.
     if(node.estado_temporario && node.estado_temporario.magia_bloqueada_proxima){
@@ -3437,7 +3475,17 @@
     // valendo só para esta ocorrência.
     let encontrouOpcaoDeMagia = false;
     (lista || []).forEach(esc => {
-      const temItem = esc.requer_item ? personagem.itens.includes(esc.requer_item) : true;
+      // requer_item aceita string (um item) OU array (qualquer um deles serve — OR).
+      const temItem = esc.requer_item
+        ? (Array.isArray(esc.requer_item)
+            ? esc.requer_item.some(i => personagem.itens.includes(i))
+            : personagem.itens.includes(esc.requer_item))
+        : true;
+      // requer_itens_todos: precisa ter TODOS os itens da lista ao mesmo tempo (AND) —
+      // diferente de requer_item em array, que é "qualquer um" (OR).
+      const temItensTodos = esc.requer_itens_todos
+        ? esc.requer_itens_todos.every(i => personagem.itens.includes(i))
+        : true;
       const temConhecimento = esc.requer_conhecimento ? personagem.conhecimentos.includes(esc.requer_conhecimento) : true;
       const semConhecimento = esc.requer_ausencia_conhecimento ? !personagem.conhecimentos.includes(esc.requer_ausencia_conhecimento) : true;
       const temOuro = esc.requer_ouro ? personagem.ouro >= esc.requer_ouro : true;
@@ -3447,7 +3495,7 @@
       const temFeitico = esc.requer_feitico && personagem.magiaBloqueadaProxima
         ? false
         : (temFeiticoReal || !!itemSubstituto);
-      const disponivel = temItem && temConhecimento && semConhecimento && temOuro && temFeitico;
+      const disponivel = temItem && temItensTodos && temConhecimento && semConhecimento && temOuro && temFeitico;
 
       const btn = document.createElement('div');
       btn.className = 'choice-btn' + (disponivel ? '' : ' choice-inativo');
@@ -3465,7 +3513,9 @@
             ? `${nomeF} (magia bloqueada agora)`
             : `Encanto: ${nomeF}`;
         } else if(!temItem){
-          faltando = esc.requer_item;
+          faltando = Array.isArray(esc.requer_item) ? esc.requer_item.join(' ou ') : esc.requer_item;
+        } else if(!temItensTodos){
+          faltando = esc.requer_itens_todos.filter(i => !personagem.itens.includes(i)).join(' e ');
         } else {
           faltando = `${esc.requer_ouro} Peças de Ouro`;
         }
@@ -4396,6 +4446,10 @@
       lutandoSozinho: false, // vira true se a réplica perder e derrota_luta_sozinho=true, ou se o aliado morrer
       fuga_destino: node.combate.fuga_destino || null,
       fuga_apos_rodadas: node.combate.fuga_apos_rodadas || 0,
+      // desbloqueia a fuga só depois de causar N ferimentos (ex: Calabouço §148 —
+      // só pode fugir depois de matar o primeiro Cão de Guarda de uma dupla).
+      // Diferente de fuga_apos_rodadas, que conta rodadas transcorridas, não acertos.
+      fuga_apos_ferimentos: node.combate.fuga_apos_ferimentos || 0,
       fuga_efeito: node.combate.fuga_efeito || null,
       vitoria_destino: node.combate.vitoria_destino,
       pendingLuck: null,
@@ -4410,6 +4464,10 @@
       modo_especial:        node.combate.modo_especial        || null,
       id_monstro:           node.combate.id_monstro           || null,
       derrota_por_ferimentos: node.combate.derrota_por_ferimentos || null,
+      // morte/desfecho instantâneo se a Força de Ataque do INIMIGO nesta rodada
+      // atingir um valor específico (ex: Calabouço §143 — pinças do Escorpião: FA 22).
+      // Diferente de derrota_por_ferimentos (conta ferimentos ao longo do combate).
+      forca_ataque_letal:    node.combate.forca_ataque_letal   || null,
       destino_parcial:      node.combate.destino_parcial      || null,
       conhecimento_se_feriu: node.combate.conhecimento_se_feriu || null,
       // a cada N ferimentos recebidos, reduz 1 de habilidade permanentemente
@@ -4485,10 +4543,12 @@
     const btnFugir = document.getElementById('btn-flee');
     if(combateAtual.fuga_destino){
       btnFugir.style.display = 'inline-block';
-      btnFugir.disabled = combateAtual.fuga_apos_rodadas > 0;
+      btnFugir.disabled = combateAtual.fuga_apos_rodadas > 0 || combateAtual.fuga_apos_ferimentos > 0;
       btnFugir.title = combateAtual.fuga_apos_rodadas > 0
         ? `Fuga disponível após ${combateAtual.fuga_apos_rodadas} rodadas`
-        : '';
+        : combateAtual.fuga_apos_ferimentos > 0
+          ? `Fuga disponível depois de acertar ${combateAtual.fuga_apos_ferimentos} golpe(s)`
+          : '';
     } else {
       btnFugir.style.display = 'none';
     }
@@ -4744,6 +4804,19 @@
         ? `<span class="log-enemy">${m.nome}: Força de Ataque fixa = ${forçaInimigo}</span>`
         : `<span class="log-enemy">${m.nome}: ${de1}+${de2} + ${m.habilidade}${reducaoInimigo?` −${reducaoInimigo}`:''} = ${forçaInimigo}</span>`);
 
+      // forca_ataque_letal: desfecho instantâneo se a FA do inimigo atingir o valor
+      // configurado nesta rodada (ex: Calabouço §143 — pinças do Escorpião, FA 22).
+      if(combateAtual.forca_ataque_letal && forçaInimigo >= combateAtual.forca_ataque_letal.valor){
+        const cfgFal = combateAtual.forca_ataque_letal;
+        addLog(`<span class="log-damage">✗ Força de Ataque fatal! (${forçaInimigo})</span>`);
+        setControlesCombate(false);
+        const destino = cfgFal.destino;
+        const msg = cfgFal.mensagem || 'Um golpe decisivo do inimigo encerra o combate.';
+        combateAtual = null;
+        mostrarResultado(false, '✗ Golpe fatal!', msg, () => irPara(destino));
+        return;
+      }
+
       // --- modo invisibilidade ---
       if(combateAtual.modo_especial === 'invisibilidade'){
         combateAtual._invisivel_hits = (combateAtual._invisivel_hits || 0);
@@ -4772,6 +4845,17 @@
 
       if(forçaJogador > forçaInimigo){
         combateAtual.ferimentos_causados++;
+        // desbloquear fuga após N ferimentos CAUSADOS (Calabouço §148 — só foge
+        // depois de matar o primeiro Cão de Guarda). Irmão do desbloqueio por
+        // rodadas em pós_rodada(), mas contando acertos, não tempo.
+        if(combateAtual.fuga_apos_ferimentos > 0 && combateAtual.ferimentos_causados >= combateAtual.fuga_apos_ferimentos){
+          const btnFugirFC = document.getElementById('btn-flee');
+          if(btnFugirFC.disabled){
+            btnFugirFC.disabled = false;
+            btnFugirFC.title = '';
+            addLog(`<span class="log-system">Você pode agora tentar Fugir.</span>`);
+          }
+        }
         // parar após N ferimentos causados. Dois formatos usados pelos livros:
         // número simples (Feiticeiro §41: para na 1ª e segue para vitoria_destino) ou
         // objeto { apos, destino, mensagem? } (Cidadela §30: para na Nª e vai a um
@@ -4782,7 +4866,20 @@
           if(combateAtual.ferimentos_causados >= limite){
             addLog(`<span class="log-success">✓ Você causou o ferimento decisivo!</span>`);
             setControlesCombate(false);
-            if(typeof paf === 'object' && paf.destino != null){
+            // paf.teste_sorte (Calabouço §225→§21 — Besta Sangrenta): em vez de ir
+            // direto a um destino fixo, testa a Sorte pra decidir o desfecho.
+            if(typeof paf === 'object' && paf.teste_sorte){
+              const teste = personagem.testarSorte();
+              atualizarExibicaoPersonagem();
+              const sucesso = !!(teste && teste.sucesso);
+              const destino = sucesso ? paf.teste_sorte.sucesso : paf.teste_sorte.falha;
+              combateAtual = null;
+              mostrarResultado(
+                sucesso, sucesso ? '✓ Sortudo!' : '✗ Azarado!',
+                sucesso ? 'A sorte esteve ao seu lado.' : 'Dessa vez a sorte não ajudou.',
+                () => irPara(destino)
+              );
+            } else if(typeof paf === 'object' && paf.destino != null){
               const destino = paf.destino;
               const msg = paf.mensagem || 'Você feriu a criatura o suficiente para seguir em frente.';
               combateAtual = null;
