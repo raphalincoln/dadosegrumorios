@@ -397,6 +397,71 @@
   }
   .diario-escolha em{ font-style: italic; }
 
+  /* ---------- Mapa da Jornada (trilha visual, mesma fonte de dados do
+     Diário — historico — mas compacta, sem o texto completo do trecho) ---------- */
+  .mapa-trilha{
+    position: relative;
+    padding-left: 26px;
+  }
+  /* linha vertical contínua conectando os marcadores */
+  .mapa-trilha::before{
+    content:'';
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(184,146,63,0.6), rgba(184,146,63,0.15));
+  }
+  .mapa-marco{
+    position: relative;
+    padding-bottom: 22px;
+  }
+  .mapa-marco:last-child{ padding-bottom: 0; }
+  .mapa-marco::before{
+    content:'';
+    position: absolute;
+    left: -26px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--parchment);
+    border: 2px solid var(--oxblood);
+    box-sizing: border-box;
+  }
+  .mapa-marco.mapa-atual::before{
+    background: var(--gold-bright, var(--gold));
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(184,146,63,0.25);
+  }
+  .mapa-marco-num{
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--oxblood);
+  }
+  .mapa-marco.mapa-atual .mapa-marco-num{ color: var(--gold); }
+  .mapa-marco-escolha{
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    font-style: italic;
+  }
+  .mapa-aqui-tag{
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    border-radius: 10px;
+    padding: 1px 8px;
+    margin-left: 8px;
+  }
+
   .slot-item{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
     margin-bottom:10px;
@@ -1498,6 +1563,18 @@
     <div id="diario-conteudo" style="overflow-y:auto;flex:1;padding-right:8px;"></div>
     <div class="modal-actions" style="margin-top:16px;">
       <button class="btn btn-primary" id="btn-close-diario">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE MAPA -->
+<div id="mapa-modal" class="modal">
+  <div class="modal-content" style="max-width:520px;text-align:left;max-height:85vh;display:flex;flex-direction:column;">
+    <h2 style="text-align:center;margin-top:0;">🗺️ Mapa da Jornada</h2>
+    <p style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:-8px;margin-bottom:16px;font-family:'Cinzel',serif;letter-spacing:0.1em;">TRILHA PERCORRIDA</p>
+    <div id="mapa-conteudo" style="overflow-y:auto;flex:1;padding-right:8px;"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-primary" id="btn-close-mapa">Fechar</button>
     </div>
   </div>
 </div>
@@ -5596,6 +5673,37 @@
     document.getElementById('diario-modal').classList.remove('active');
   });
 
+  // Renderiza o Mapa da Jornada — mesma fonte de dados do Diário
+  // (historico), mas como trilha compacta (número do parágrafo + a escolha
+  // que levou até ele), não o texto completo. Não existe dado de
+  // localização/sala nos livros, então isto é uma trilha de progresso, não
+  // um mapa geográfico.
+  function renderMapa(){
+    const conteudo = document.getElementById('mapa-conteudo');
+    if(historico.length === 0){
+      conteudo.innerHTML = '<p style="color:var(--text-dim);font-style:italic;">Sua trilha aparece aqui assim que você começar a avançar pela história.</p>';
+      return;
+    }
+    conteudo.innerHTML = `<div class="mapa-trilha">${historico.map((h, i) => {
+      const ehAtual = i === historico.length - 1;
+      const numero = /^\d+$/.test(String(h.num)) ? h.num : '—';
+      return `
+        <div class="mapa-marco${ehAtual ? ' mapa-atual' : ''}">
+          <div class="mapa-marco-num">⬩ Parágrafo ${numero}${ehAtual ? '<span class="mapa-aqui-tag">Você está aqui</span>' : ''}</div>
+          ${h.escolha ? `<div class="mapa-marco-escolha">Você escolheu: "${h.escolha}"</div>` : ''}
+        </div>
+      `;
+    }).join('')}</div>`;
+    setTimeout(() => conteudo.scrollTop = conteudo.scrollHeight, 50);
+  }
+
+  // (listener de #foot-mapas fica no segundo <script>, junto dos outros
+  // botões de rodapé — o elemento só existe no DOM depois que este bloco
+  // de script termina de rodar; ver "ligações do rodapé" mais abaixo)
+  document.getElementById('btn-close-mapa').addEventListener('click', () => {
+    document.getElementById('mapa-modal').classList.remove('active');
+  });
+
   // ==================================================
   // EVENT LISTENERS - COMBATE (genérico)
   // ==================================================
@@ -5632,7 +5740,7 @@
     <button class="footer-btn" id="foot-diario"><span class="footer-ico">📖</span><span>Diário</span></button>
     <button class="footer-btn" id="foot-regras"><span class="footer-ico">📜</span><span>Regras</span></button>
     <button class="footer-btn em-construcao" id="foot-salvos"><span class="footer-ico">💾</span><span>Salvos</span></button>
-    <button class="footer-btn em-construcao" id="foot-mapas"><span class="footer-ico">🗺️</span><span>Mapas</span></button>
+    <button class="footer-btn" id="foot-mapas"><span class="footer-ico">🗺️</span><span>Mapas</span></button>
     <button class="footer-btn" id="foot-sair"><span class="footer-ico">🚪</span><span>Sair</span></button>
   </div>
 </div>
@@ -5703,6 +5811,10 @@
   // ligações do rodapé
   document.getElementById('foot-ficha').addEventListener('click', abrirFicha);
   document.getElementById('foot-diario').addEventListener('click', () => document.getElementById('btn-open-diario').click());
+  document.getElementById('foot-mapas').addEventListener('click', () => {
+    renderMapa();
+    document.getElementById('mapa-modal').classList.add('active');
+  });
   document.getElementById('foot-regras').addEventListener('click', () => {
     const r=document.getElementById('rules-modal'); if(r) r.classList.add('active');
   });
@@ -5725,7 +5837,6 @@
       mostrarWIP('💾 Jogos Salvos', 'Ainda não há progresso salvo. O jogo salva automaticamente a cada parágrafo.');
     }
   });
-  document.getElementById('foot-mapas').addEventListener('click', () => mostrarWIP('🗺️ Mapas e Rotas', 'O mapa da Montanha de Fogo e o registro de rotas estão em construção.'));
 
   // mostra o rodapé apenas na tela de história
   const footer = document.getElementById('app-footer');
