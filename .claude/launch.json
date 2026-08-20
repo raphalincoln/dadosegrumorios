@@ -6,6 +6,24 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8765"],
       "port": 8765
+    },
+    {
+      "name": "cdhu-processos-tc",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5173", "--directory", "C:/Users/rlmreis/Desktop/cdhu-processos-tc"],
+      "port": 5173
+    },
+    {
+      "name": "treino-app",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4321", "--directory", "C:/Users/rlmreis/Desktop/treino-app"],
+      "port": 4321
+    },
+    {
+      "name": "balaustre-glmm",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["C:/Users/rlmreis/Desktop/balaustre-glmm/ferramentas/servidor_dev.py", "4455"],
+      "port": 4455
     }
   ]
 }

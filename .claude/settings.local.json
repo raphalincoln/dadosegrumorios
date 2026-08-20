@@ -12,7 +12,17 @@
       "Bash(mkdir -p \"/c/Users/rlmreis/Desktop/startApk/.claude\" 2>/dev/null; echo ok)",
       "Bash(python3)",
       "Bash(iconv -f utf-8 -t utf-8)",
-      "Bash(awk -F: '$1>2618 && $1<2850')"
+      "Bash(awk -F: '$1>2618 && $1<2850')",
+      "Bash(python gerar_sprites_cidadela.py)",
+      "Read(//c/Users/rlmreis/Desktop/cdhu-processos-tc/**)",
+      "Bash(python -m http.server 5901)",
+      "Bash(python -m http.server 6001)",
+      "Bash(python -m http.server 6101)",
+      "Bash(python -m http.server 6201)",
+      "Bash(python -m http.server 6301)",
+      "Read(//c/Users/rlmreis/Documents/CDHU - Sistema de Vigilância do Imobiliario/V3/**)",
+      "Bash(awk '/<style>/,/<\\\\/style>/' Prototipo_14_46.html)",
+      "Bash(node -e \"console.log\\(require\\('docx'\\).Document ? 'docx OK' : 'missing'\\)\")"
     ]
   }
 }
