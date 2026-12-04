@@ -73,13 +73,25 @@ self.addEventListener('fetch', event => {
   }
 
   if (isDoc || isJSON || isSupabaseCacheable) {
-    // network-first
+    // network-first. Só guarda respostas boas, para um erro do servidor não
+    // sobrescrever a cópia offline (opaque = imagem de outro domínio, ex. capas).
+    // A página inicial só serve de substituta para navegação: pedido de dados
+    // sem rede e sem cache tem que falhar como erro, não receber HTML.
     event.respondWith(
       fetch(req).then(resp => {
-        const copy = resp.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
+        if (resp.ok || resp.type === 'opaque') {
+          const copy = resp.clone();
+          caches.open(CACHE).then(c => c.put(req, copy));
+          return resp;
+        }
+        if (resp.status >= 500) {
+          return caches.match(req).then(hit => hit || resp);
+        }
         return resp;
-      }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
+      }).catch(() => caches.match(req).then(hit => {
+        if (hit) return hit;
+        return isDoc ? caches.match('./index.html') : Response.error();
+      }))
     );
   } else {
     // cache-first (fontes, ícones, imagens)

@@ -1182,6 +1182,18 @@
     </div>
   </div>
 
+  <!-- ===== AVISO: LIVRO NÃO CARREGOU (bloqueia o jogo, que não funciona sem ele) ===== -->
+  <div id="falha-livro-modal" class="modal" role="alertdialog" aria-labelledby="falha-livro-titulo">
+    <div class="modal-content" style="max-width:420px; margin:16px; padding:28px 22px;">
+      <h2 id="falha-livro-titulo">Não foi possível abrir o livro</h2>
+      <p>Verifique sua conexão e tente de novo. Se o problema continuar, o serviço pode estar fora do ar por alguns minutos.</p>
+      <div class="modal-actions" style="flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" id="btn-falha-livro-tentar">Tentar novamente</button>
+        <button class="btn btn-secondary" id="btn-falha-livro-biblioteca">📚 Voltar à Biblioteca</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== TELA 0: INTRODUÇÃO (só pra quem joga sem conta) ===== -->
   <div id="intro-screen" class="screen">
     <div class="stage-header">
@@ -1869,6 +1881,12 @@
   }
 
   const livroCarregado = carregarLivro();
+
+  document.getElementById('btn-falha-livro-tentar').addEventListener('click', () => location.reload());
+  document.getElementById('btn-falha-livro-biblioteca').addEventListener('click', () => { location.href = 'index.html'; });
+  livroCarregado.then(ok => {
+    if(!ok) document.getElementById('falha-livro-modal').classList.add('active');
+  });
 
   // ==================================================
   // FUNÇÕES UTILITÁRIAS
