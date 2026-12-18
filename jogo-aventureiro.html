@@ -156,6 +156,8 @@
     margin-top:0;
     color: var(--parchment);
   }
+  /* dentro do pergaminho, a cor clara do h2 sumiria no fundo */
+  .sheet h2{ color: var(--oxblood); }
 
   .subtitle{
     color: #a99a80;
@@ -929,8 +931,8 @@
   .face-1 .pip.g{ display:block; }
   .face-2 .pip.a,.face-2 .pip.b{ display:block; }
   .face-3 .pip.a,.face-3 .pip.g,.face-3 .pip.b{ display:block; }
-  .face-4 .pip.a,.face-4 .pip.c,.face-4 .pip.d,.face-4 .pip.f{ display:block; }
-  .face-5 .pip.a,.face-5 .pip.c,.face-5 .pip.g,.face-5 .pip.d,.face-5 .pip.f{ display:block; }
+  .face-4 .pip.a,.face-4 .pip.c,.face-4 .pip.d,.face-4 .pip.b{ display:block; }
+  .face-5 .pip.a,.face-5 .pip.c,.face-5 .pip.g,.face-5 .pip.d,.face-5 .pip.b{ display:block; }
   .face-6 .pip.a,.face-6 .pip.c,.face-6 .pip.e,.face-6 .pip.f,.face-6 .pip.d,.face-6 .pip.b{ display:block; }
 
   .dado-label{
@@ -1168,8 +1170,156 @@
     100%{ transform: scale(1.6); opacity:0; }
   }
 </style>
+
+<!-- ===== TEMA RPG CLÁSSICO (para voltar ao visual antigo, apague este bloco) ===== -->
+<style id="tema-rpg">
+  :root{
+    --ink:#0b0820; --ink-2:#14123a;
+    --parchment:#f4eed8; --parchment-2:#1a2459; --parchment-line:#6a78b8;
+    --text:#f4eed8; --text-dim:#b9c0e6;
+    --oxblood:#ff9a7a; --oxblood-dark:#7a2a20;
+    --gold:#ffd24a; --gold-bright:#ffe27a; --ember:#ff9a3a; --success:#6fe08a;
+    --painel:#1a2459; --painel-2:#26316e;
+    --moldura:0 -3px 0 0 #f4eed8,0 3px 0 0 #f4eed8,-3px 0 0 0 #f4eed8,3px 0 0 0 #f4eed8,
+              0 -6px 0 0 #000,0 6px 0 0 #000,-6px 0 0 0 #000,6px 0 0 0 #000;
+    --fonte:'Courier New',ui-monospace,Consolas,monospace;
+  }
+  html,body{ background:var(--ink); }
+  body, body *:not(svg):not(svg *){ font-family:var(--fonte) !important; }
+  h1,h2,h3{ text-shadow:3px 3px 0 #000; letter-spacing:.06em; }
+  h1{ font-size:clamp(24px,6vw,36px); color:var(--parchment); }
+  .eyebrow{ letter-spacing:.2em; }
+  .subtitle{ color:var(--text-dim); }
+  svg.ico{ width:1.15em; height:1.15em; fill:none; stroke:currentColor; stroke-width:2.2;
+    stroke-linecap:square; stroke-linejoin:miter; vertical-align:-.2em; }
+
+  /* janelas */
+  .sheet{ background:var(--painel); border:0; border-radius:0; box-shadow:var(--moldura); margin-left:6px; margin-right:6px; padding:22px 18px; }
+  .sheet::before,.sheet::after{ display:none; }
+  .sheet h2{ color:var(--gold); }
+  .divider{ color:var(--parchment-line); opacity:1; }
+
+  /* barra de atributos */
+  .stage-header{ margin-bottom:14px; }
+  .hero-stats-mini{ background:var(--painel); box-shadow:var(--moldura); justify-content:space-around; padding:8px; margin:14px 6px 0; gap:6px; }
+  .mini-stat{ background:none; border:0; border-radius:0; padding:0; font-size:14px; font-weight:700; text-shadow:2px 2px 0 #000; }
+  .mini-stat-ico{ color:var(--gold); opacity:1; font-size:14px; }
+
+  /* retrato */
+  .hero-medalhao{ border-radius:0; border:3px solid var(--parchment); box-shadow:0 0 0 3px #000; background:var(--painel); }
+  .hero-medalhao svg{ image-rendering:auto; }
+  .hero-medalhao svg:has(image){ width:190%; height:190%; flex:none; transform:translate(-9%,24%); }
+
+  /* escolha do herói e retrato no rosto */
+  .heroi-escolha{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:420px; margin:0 auto; }
+  .heroi-opcao{ aspect-ratio:1; padding:4px; cursor:pointer; background:var(--painel-2); border:3px solid var(--parchment-line); box-shadow:0 4px 0 #000; }
+  .heroi-opcao svg{ width:100%; height:100%; display:block; }
+  .heroi-opcao .sg{ animation:none; }
+  .heroi-opcao.marcado{ border-color:var(--gold); background:#3a47a8; }
+  .heroi-opcao.marcado .sg{ animation:bi .8s ease-in-out infinite; }
+  .hero-medalhao svg.rosto{ width:100% !important; height:100% !important; transform:none !important; }
+
+  /* cenário */
+  .cena{ position:relative; height:clamp(130px,24vh,220px); margin:0 6px 20px; overflow:hidden; box-shadow:var(--moldura);
+    background:linear-gradient(#120a2e 0 58%,#2b1a3a 58% 100%); }
+  .cena::before,.arena::before{ content:""; position:absolute; left:0; right:0; top:58%; bottom:0;
+    background:repeating-linear-gradient(90deg,#3b2a4a 0 38px,#2b1d3a 38px 40px); }
+  .cena::after{ content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 30%,#ffb34733,transparent 55%); pointer-events:none; }
+  @media (max-height:900px){
+    body{ padding-top:12px; }
+    .stage-header{ margin-bottom:8px; }
+    .hero-header-row .eyebrow{ display:none; }
+    .hero-header-row h1{ margin:0; font-size:22px; }
+    .hero-medalhao{ width:52px; height:52px; min-width:52px; }
+    .hero-stats-mini{ margin-top:10px; padding:6px; }
+    .cena{ height:clamp(110px,18vh,170px); margin-bottom:14px; }
+  }
+  .tocha{ position:absolute; top:28px; width:10px; height:30px; background:#5a3a1a; box-shadow:0 0 26px 12px #ff9a2a77; }
+  .tocha::before{ content:""; position:absolute; left:-3px; top:-12px; width:16px; height:16px; background:#ffb02e; box-shadow:0 0 0 3px #ff6a1a; animation:chama .5s steps(2) infinite; }
+  .tocha.e{ left:22px; } .tocha.d{ right:22px; }
+  @keyframes chama{ 50%{ transform:scale(.85); } }
+  .cena-heroi,.cena-monstro{ position:absolute; bottom:6px; height:80%; aspect-ratio:1; z-index:2; }
+  .cena-heroi{ left:14%; } .cena-monstro{ right:14%; }
+  .cena.so-heroi .cena-heroi{ left:50%; transform:translateX(-50%); }
+  .cena-heroi svg,.cena-monstro svg{ width:100%; height:100%; filter:drop-shadow(0 6px 0 #0008); }
+
+  /* texto e escolhas */
+  #paragrafo-label{ color:var(--gold) !important; opacity:1 !important; letter-spacing:.15em !important; }
+  #narrative-panel{ padding:14px 14px 12px; }
+  #paragrafo-label{ margin-bottom:10px !important; }
+  .pager-controls{ margin-bottom:8px; }
+  .narrativa-texto{ font-size:14.5px; line-height:1.5; margin-bottom:10px; text-align:left; font-weight:700; text-shadow:2px 2px 0 #000; }
+  .choice-btn{ position:relative; background:var(--painel-2); border:2px solid var(--parchment-line); border-radius:0;
+    padding:12px 14px 12px 34px; font-size:15px; font-weight:700; box-shadow:0 4px 0 #000; }
+  .choice-btn::before{ content:"▶"; position:absolute; left:12px; color:var(--gold); }
+  .choice-btn:hover,.choice-btn:focus{ background:#33409a; border-color:var(--gold); transform:none; }
+  .choice-btn.choice-inativo:hover{ background:var(--painel-2); border-color:var(--parchment-line); }
+  .choice-btn.selecionavel.selecionado{ background:#1f5a3a; border-color:var(--success); }
+  .pager-nav,.slot-item .slot-apagar{ border-radius:0; border-color:var(--parchment); color:var(--gold); }
+
+  /* botões */
+  .roll-btn,.btn,.pager-nav{ border-radius:0; box-shadow:0 4px 0 #000; }
+  .roll-btn,.btn{ background:var(--painel-2); color:var(--parchment); border:3px solid var(--parchment); text-shadow:2px 2px 0 #000; font-weight:700; }
+  .roll-btn:hover:not(:disabled),.btn:hover:not(:disabled){ transform:none; box-shadow:0 4px 0 #000; border-color:var(--gold); color:var(--gold); }
+  .btn-primary,.btn-success{ background:#8a2a1a; border-color:var(--gold); color:#fff; }
+  .btn-secondary,.btn-danger{ background:var(--painel-2); color:var(--parchment); }
+  .roll-btn.rolled{ background:#1f5a3a; }
+
+  /* criação de personagem, itens, listas */
+  .stat-card,.item-card,.equip-card{ background:var(--painel-2); border:2px solid var(--parchment-line); border-radius:0; box-shadow:0 4px 0 #000; }
+  .item-card:hover{ background:#33409a; border-color:var(--gold); }
+  .item-card.selected{ background:#1f5a3a; border-color:var(--success); box-shadow:0 4px 0 #000; }
+  #char-name{ color:var(--parchment); border-bottom-color:var(--gold); }
+  .intro-text p::first-letter{ color:var(--gold); }
+  .stat-value{ color:var(--parchment); }
+
+  /* avisos, ficha e rodapé */
+  .modal{ background:rgba(5,3,14,.85); }
+  .modal-content{ background:var(--painel); border-radius:0; box-shadow:var(--moldura); padding:28px 20px; width:calc(100% - 32px); }
+  .modal-content h2{ color:var(--gold); font-size:22px; }
+  #char-sheet{ background:var(--painel); border-top:4px solid var(--parchment); border-radius:0; }
+  #char-sheet .sheet-title{ color:var(--gold); }
+  #app-footer{ background:var(--painel); border-top:4px solid var(--parchment); box-shadow:0 -4px 0 #000; }
+  .footer-btn{ font-weight:700; }
+  .footer-btn .footer-ico{ color:var(--gold); }
+  .notif-item{ border-radius:0 !important; }
+  /* dados em pixel art: contorno preto em degraus, face com luz e sombra, pontos quadrados */
+  .dado{ --canto:polygon(0 14%,7% 14%,7% 7%,14% 7%,14% 0,86% 0,86% 7%,93% 7%,93% 14%,100% 14%,100% 86%,93% 86%,93% 93%,86% 93%,86% 100%,14% 100%,14% 93%,7% 93%,7% 86%,0 86%);
+    --face:#f4eed8; --luz:#fffdf0; --sombra:#c2b48c; --ponto:#1a2459; --brilho:#8a2a1a;
+    background:#000 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; clip-path:var(--canto); }
+  .dado::before{ content:""; position:absolute; inset:7%; background:var(--face); clip-path:var(--canto);
+    box-shadow:inset 3px 3px 0 var(--luz), inset -5px -5px 0 var(--sombra); }
+  .pip{ position:relative; z-index:1; border-radius:0 !important; background:var(--ponto) !important; box-shadow:2px 2px 0 var(--brilho); }
+  #combat-dice-enemy .dado{ --face:#b93a2a; --luz:#e0604a; --sombra:#7a1f14; --ponto:#fff3dc; --brilho:#4a0f08; }
+  .dado-wrap,#combat-dice-player,#combat-dice-enemy{ filter:drop-shadow(0 5px 0 #000a); }
+  .dado.animando{ animation-timing-function:steps(8) !important; }
+  .log-player{ color:#8fe08a !important; }
+  .log-enemy{ color:#ff9a7a !important; }
+
+  /* combate */
+  #combat-modal-inner{ background:var(--painel) !important; border:0 !important; border-radius:0 !important; box-shadow:var(--moldura); width:calc(100% - 20px) !important; }
+  #enemy-name{ color:var(--gold) !important; }
+  .arena{ position:relative; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 8px; box-shadow:0 0 0 3px var(--parchment);
+    background:linear-gradient(#120a2e 0 58%,#2b1a3a 58% 100%); }
+  .arena::before{ top:120px; bottom:auto; height:44px; }
+  .lutador{ position:relative; text-align:center; font-weight:700; }
+  .lutador .quem{ font-size:11px; letter-spacing:.15em; text-transform:uppercase; margin-bottom:4px; }
+  .lutador .rot{ font-size:11px; color:var(--text-dim); margin-top:4px; }
+  .lutador .val{ font-size:22px; color:var(--parchment); text-shadow:2px 2px 0 #000; line-height:1.1; }
+  .lutador .max{ font-size:10px; color:var(--text-dim); }
+  #hero-sprite,#enemy-sprite{ width:124px !important; height:124px !important; }
+  #hero-sprite svg,#enemy-sprite svg{ width:124px; height:124px; filter:drop-shadow(0 6px 0 #0008); }
+  .vida{ height:12px; background:#000; box-shadow:0 0 0 2px var(--parchment); margin:4px 6px 6px; }
+  .vida i{ display:block; height:100%; width:100%; transition:width .3s steps(6);
+    background:repeating-linear-gradient(90deg,#4cd964 0 8px,#2f9e44 8px 10px); }
+  .vida.inimigo i{ background:repeating-linear-gradient(90deg,#ff5a5a 0 8px,#c03030 8px 10px); }
+  #battle-log{ background:#0b0820 !important; border:2px solid var(--parchment) !important; border-radius:0 !important; font-size:12px !important; }
+  #combat-main-actions{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  #combat-main-actions .btn{ min-width:0; padding:13px 8px; }
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 12 6a5.5 5.5 0 0 0-10 2.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-clover" viewBox="0 0 24 24"><path d="M12 12c-3-5-8-3-6 0s5 0 6 0zm0 0c5-3 3-8 0-6s0 5 0 6zm0 0c3 5 8 3 6 0s-5 0-6 0zm0 0c-5 3-3 8 0 6s0-5 0-6zM12 12v10"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 13H5zM9 8V6a3 3 0 0 1 6 0v2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-7"/><path d="M20 4v14h-6"/></symbol><symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h11v1M8 4a3 3 0 0 0-3 3v9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol><symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V3h10l4 2v16zM14 12h.01"/></symbol></defs></svg>
 
 <div class="stage">
 
@@ -1241,7 +1391,7 @@
     <div class="stage-header">
       <p class="eyebrow">⬩ Bem-vindo ao Grimório ⬩</p>
       <h1>Criação de Personagem</h1>
-      <p class="subtitle">Traçe o destino de seu aventureiro</p>
+      <p class="subtitle">Trace o destino de seu aventureiro</p>
     </div>
 
     <div class="sheet">
@@ -1249,6 +1399,11 @@
         <div class="name-field">
           <label for="char-name">Nome do Aventureiro</label>
           <input type="text" id="char-name" placeholder="Digite seu nome..." maxlength="50">
+        </div>
+
+        <div class="name-field">
+          <label>Escolha seu Herói</label>
+          <div id="heroi-escolha" class="heroi-escolha"></div>
         </div>
 
         <div class="divider"><span>⬩</span></div>
@@ -1359,10 +1514,10 @@
         </div>
       </div>
       <div class="hero-stats-mini">
-        <span class="mini-stat"><span class="mini-stat-ico">⚔</span><span id="mini-habilidade">—</span></span>
-        <span class="mini-stat"><span class="mini-stat-ico">❤</span><span id="mini-energia">—</span></span>
-        <span class="mini-stat"><span class="mini-stat-ico">🍀</span><span id="mini-sorte">—</span></span>
-        <span class="mini-stat"><span class="mini-stat-ico">💰</span><span id="mini-ouro">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico"><svg class="ico"><use href="#i-sword"/></svg></span><span id="mini-habilidade">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico"><svg class="ico"><use href="#i-heart"/></svg></span><span id="mini-energia">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico"><svg class="ico"><use href="#i-clover"/></svg></span><span id="mini-sorte">—</span></span>
+        <span class="mini-stat"><span class="mini-stat-ico"><svg class="ico"><use href="#i-coin"/></svg></span><span id="mini-ouro">—</span></span>
       </div>
     </div>
 
@@ -1426,6 +1581,13 @@
       </div>
     </div>
 
+    <!-- CENÁRIO: herói e, quando o trecho tem combate, o inimigo -->
+    <div class="cena so-heroi" id="cena" aria-hidden="true">
+      <i class="tocha e"></i><i class="tocha d"></i>
+      <div class="cena-heroi" id="cena-heroi"></div>
+      <div class="cena-monstro" id="cena-monstro"></div>
+    </div>
+
     <!-- PAINEL NARRATIVO -->
     <div class="sheet" id="narrative-panel" style="margin-bottom: 24px;">
       <div class="sheet-inner">
@@ -1465,26 +1627,26 @@
     </div>
 
     <!-- containers jogador / inimigo -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <!-- JOGADOR -->
-      <div style="background:rgba(74,107,63,0.15);border:1px solid rgba(74,107,63,0.4);border-radius:10px;padding:12px;text-align:center;">
-        <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#8fbf7a;margin-bottom:6px;">Você</div>
-        <div id="hero-sprite" style="margin:0 auto 8px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
-        <div style="font-size:10px;color:var(--text-dim);margin-bottom:2px;">ENERGIA</div>
-        <div id="battle-player-energy" style="font-family:'Cinzel Decorative',serif;font-size:26px;color:var(--parchment);line-height:1.1;">—</div>
-        <div id="battle-player-max" style="font-size:9px;color:var(--text-dim);">Max: —</div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:6px;margin-bottom:2px;">SORTE</div>
-        <div id="battle-player-luck" style="font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--oxblood);">—</div>
+    <div class="arena">
+      <div class="lutador">
+        <div class="quem" style="color:#8fe08a;">Você</div>
+        <div id="hero-sprite" style="margin:0 auto 8px;display:flex;align-items:center;justify-content:center;"></div>
+        <div class="rot">ENERGIA</div>
+        <div id="battle-player-energy" class="val">—</div>
+        <div class="vida"><i id="vida-jogador"></i></div>
+        <div id="battle-player-max" class="max">Max: —</div>
+        <div class="rot">SORTE</div>
+        <div id="battle-player-luck" class="val">—</div>
       </div>
-      <!-- INIMIGO -->
-      <div style="background:rgba(124,43,40,0.15);border:1px solid rgba(124,43,40,0.4);border-radius:10px;padding:12px;text-align:center;">
-        <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:#c4622f;margin-bottom:6px;">Inimigo</div>
-        <div id="enemy-sprite" style="margin:0 auto 8px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
-        <div style="font-size:10px;color:var(--text-dim);margin-bottom:2px;">ENERGIA</div>
-        <div id="battle-enemy-energy" style="font-family:'Cinzel Decorative',serif;font-size:26px;color:var(--parchment);line-height:1.1;">—</div>
-        <div id="battle-enemy-max" style="font-size:9px;color:var(--text-dim);">Max: —</div>
-        <div style="font-size:10px;color:var(--text-dim);margin-top:6px;margin-bottom:2px;">HABILIDADE</div>
-        <div id="battle-enemy-skill" style="font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--parchment);">—</div>
+      <div class="lutador">
+        <div class="quem" style="color:#ff9a7a;">Inimigo</div>
+        <div id="enemy-sprite" style="margin:0 auto 8px;display:flex;align-items:center;justify-content:center;"></div>
+        <div class="rot">ENERGIA</div>
+        <div id="battle-enemy-energy" class="val">—</div>
+        <div class="vida inimigo"><i id="vida-inimigo"></i></div>
+        <div id="battle-enemy-max" class="max">Max: —</div>
+        <div class="rot">HABILIDADE</div>
+        <div id="battle-enemy-skill" class="val">—</div>
       </div>
     </div>
 
@@ -1720,6 +1882,7 @@
     // carrega sprites do livro (se existirem), senão usa os do motor
     if(dados.sprites){
       if(dados.sprites.herois)   HERO_SPRITES = dados.sprites.herois;
+      renderEscolhaHeroi();
       if(dados.sprites.monstros) SPRITES_MONSTROS = dados.sprites.monstros;
       if(dados.sprites.mapeamento) SPRITES_MAPEAMENTO = dados.sprites.mapeamento;
     }
@@ -2164,6 +2327,7 @@
     POTIONS_LIST.forEach(potion => {
       const card = document.createElement('div');
       card.className = 'item-card';
+      if(personagem.pocao === potion.id) card.classList.add('selected');
       card.innerHTML = `
         <div class="item-icon">${potion.icon}</div>
         <div class="item-body">
@@ -2213,6 +2377,7 @@
     const retrato = document.getElementById('hero-portrait');
     if(retrato && typeof HERO_SPRITES !== 'undefined' && HERO_SPRITES.length){
       retrato.innerHTML = HERO_SPRITES[heroSpriteIdx] || HERO_SPRITES[0];
+      focarRosto(retrato);
     }
     document.getElementById('disp-habilidade').textContent = personagem.habilidadeAtual;
     document.getElementById('disp-habilidade-max').textContent = personagem.habilidadeBase;
@@ -2673,6 +2838,40 @@
     // sintéticos gerados na conversão (ex: ids com hífen) exibem como estão.
     const exibicao = /^\d+$/.test(numero) ? numero.padStart(2, '0') : numero;
     label.textContent = `Parágrafo ${exibicao}`;
+    atualizarCena(nodeAtual);
+  }
+
+  function renderEscolhaHeroi(){
+    const caixa = document.getElementById('heroi-escolha');
+    if(!caixa) return;
+    if(!HERO_SPRITES[heroSpriteIdx]) heroSpriteIdx = 0;
+    caixa.innerHTML = '';
+    HERO_SPRITES.forEach((arte, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'heroi-opcao' + (i === heroSpriteIdx ? ' marcado' : '');
+      b.setAttribute('aria-label', 'Herói ' + (i + 1));
+      b.setAttribute('aria-pressed', i === heroSpriteIdx);
+      b.innerHTML = arte;
+      b.addEventListener('click', () => { heroSpriteIdx = i; renderEscolhaHeroi(); });
+      caixa.appendChild(b);
+    });
+  }
+
+  // retrato redondo/quadrado: recorta a arte no rosto, quando o livro informa onde ele está
+  function focarRosto(el){
+    const arte = el.querySelector('svg[data-rosto]');
+    if(!arte) return;
+    const [x, y] = arte.getAttribute('data-rosto').split(' ').map(Number);
+    arte.setAttribute('viewBox', `${x - 28} ${y - 22} 56 56`);
+    arte.classList.add('rosto');
+  }
+
+  function atualizarCena(node){
+    const inimigo = node && node.combate && node.combate.monstros && node.combate.monstros[0];
+    document.getElementById('cena').classList.toggle('so-heroi', !inimigo);
+    document.getElementById('cena-heroi').innerHTML = HERO_SPRITES[heroSpriteIdx] || HERO_SPRITES[0] || '';
+    document.getElementById('cena-monstro').innerHTML = inimigo ? getSpriteInimigo(inimigo.nome) : '';
   }
 
   // ==================================================
@@ -2708,7 +2907,7 @@
     const footer = document.getElementById('app-footer');
     const alturaFooter = (footer && getComputedStyle(footer).display !== 'none') ? footer.offsetHeight : 0;
     // reserva espaço pros controles de página + opções abaixo + respiro/padding do card
-    const reserva = 190;
+    const reserva = 130;
     const disponivel = window.innerHeight - topo - alturaFooter - reserva;
     paginaAlturaFixa = Math.max(220, disponivel);
     pager.style.height = paginaAlturaFixa + 'px';
@@ -5578,7 +5777,8 @@
     personagem.ouro = REGRAS.ouro.inicial;
     personagem.provisoes = REGRAS.provisoes.inicial;
 
-    heroSpriteIdx = Math.floor(Math.random() * HERO_SPRITES.length);
+    // o herói é o que o jogador marcou na tela de criação
+    if(!HERO_SPRITES[heroSpriteIdx]) heroSpriteIdx = 0;
 
     // Livro com sistema de magia? Passa pela tela de escolha de encantos antes.
     if(livroMeta && livroMeta.magia){
@@ -5835,6 +6035,17 @@
   renderEquipment();
   renderPotions();
   atualizarDica();
+
+  // As chamadas acima desenham os padrões do motor, antes de o livro chegar.
+  // Com o livro carregado, redesenha com as poções e o equipamento dele.
+  livroCarregado.then(ok => {
+    if(!ok) return;
+    // poção escolhida cedo demais e que não existe neste livro é descartada
+    if(!POTIONS_LIST.some(p => p.id === personagem.pocao)) personagem.pocao = null;
+    renderEquipment();
+    renderPotions();
+    atualizarDica();
+  });
 </script>
 
 <!-- ===== FX ESCUDO DE FERRO ===== -->
@@ -5851,12 +6062,12 @@
 <!-- ===== RODAPÉ COM ÍCONES DE MENU ===== -->
 <div id="app-footer">
   <div class="footer-inner">
-    <button class="footer-btn" id="foot-ficha"><span class="footer-ico">🎒</span><span>Ficha</span></button>
-    <button class="footer-btn" id="foot-diario"><span class="footer-ico">📖</span><span>Diário</span></button>
-    <button class="footer-btn" id="foot-regras"><span class="footer-ico">📜</span><span>Regras</span></button>
-    <button class="footer-btn em-construcao" id="foot-salvos"><span class="footer-ico">💾</span><span>Salvos</span></button>
-    <button class="footer-btn" id="foot-mapas"><span class="footer-ico">🗺️</span><span>Mapas</span></button>
-    <button class="footer-btn" id="foot-sair"><span class="footer-ico">🚪</span><span>Sair</span></button>
+    <button class="footer-btn" id="foot-ficha"><span class="footer-ico"><svg class="ico"><use href="#i-bag"/></svg></span><span>Ficha</span></button>
+    <button class="footer-btn" id="foot-diario"><span class="footer-ico"><svg class="ico"><use href="#i-book"/></svg></span><span>Diário</span></button>
+    <button class="footer-btn" id="foot-regras"><span class="footer-ico"><svg class="ico"><use href="#i-scroll"/></svg></span><span>Regras</span></button>
+    <button class="footer-btn em-construcao" id="foot-salvos"><span class="footer-ico"><svg class="ico"><use href="#i-save"/></svg></span><span>Salvos</span></button>
+    <button class="footer-btn" id="foot-mapas"><span class="footer-ico"><svg class="ico"><use href="#i-map"/></svg></span><span>Mapas</span></button>
+    <button class="footer-btn" id="foot-sair"><span class="footer-ico"><svg class="ico"><use href="#i-door"/></svg></span><span>Sair</span></button>
   </div>
 </div>
 
@@ -6051,5 +6262,19 @@
 })();
 </script>
 
+<script>
+  // tema RPG: barras de vida do combate
+  [['jogador','player'],['inimigo','enemy']].forEach(([barra, lado]) => {
+    const atual = document.getElementById('battle-' + lado + '-energy');
+    const max = document.getElementById('battle-' + lado + '-max');
+    const atualizar = () => {
+      const v = parseInt(atual.textContent, 10);
+      const m = parseInt(max.textContent.replace(/\D/g, ''), 10);
+      if(!isNaN(v) && m > 0) document.getElementById('vida-' + barra).style.width = Math.max(0, Math.min(100, v / m * 100)) + '%';
+    };
+    const obs = new MutationObserver(atualizar);
+    [atual, max].forEach(el => obs.observe(el, { childList:true, characterData:true, subtree:true }));
+  });
+</script>
 </body>
 </html>
