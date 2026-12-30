@@ -300,6 +300,16 @@
   const SUPABASE_URL = 'https://hcferypkyvfsnvabnipd.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhjZmVyeXBreXZmc252YWJuaXBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1NTQ3MzEsImV4cCI6MjEwMjEzMDczMX0.pB0GSHm7hzHVcY4kNMsEp3jTJTt0PEPsiRyH5zarGOI';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // conta o acesso (1 por aparelho por dia; sem IP nem dados pessoais)
+  (function(){
+    if(['localhost','127.0.0.1'].includes(location.hostname)) return;
+    try{
+      let id = localStorage.getItem('visitante-id');
+      if(!id){ id = crypto.randomUUID(); localStorage.setItem('visitante-id', id); }
+      const livro = (new URLSearchParams(location.search).get('livro') || '').slice(0, 80);
+      sb.from('acessos').insert({ visitante: id, pagina: 'inicio', livro: /^[a-z0-9-]*$/.test(livro) ? livro : '' }).then(() => {}, () => {});
+    }catch(e){ /* contagem nunca atrapalha o jogo */ }
+  })();
   const GUEST_FLAG = 'grimorio-guest-ok';
 
   let currentUser = null;

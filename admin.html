@@ -46,6 +46,14 @@
   }
   .sub{ color:var(--parchment-line); font-size:14px; }
 
+  .acessos{ border:1px solid rgba(184,146,63,0.30); border-radius:12px; padding:14px; margin-bottom:18px; }
+  .acessos h2{ font-family:'Cinzel', serif; font-size:15px; color:var(--gold-bright); margin-bottom:10px; }
+  .numeros{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center; font-size:12px; color:var(--parchment-line); }
+  .numeros b{ display:block; font-size:24px; color:var(--parchment); }
+  .acessos h3{ font-size:12px; color:var(--parchment-line); margin:14px 0 4px; }
+  .acessos table{ width:100%; font-size:13px; border-collapse:collapse; }
+  .acessos td:last-child{ text-align:right; }
+
   .msg{ text-align:center; color:var(--text-dim); padding:30px; }
   .msg.restrito{ color:var(--ember); font-family:'Cinzel',serif; }
 
@@ -207,10 +215,28 @@
     document.getElementById('btn-logout').addEventListener('click', () => sb.auth.signOut().then(() => location.href='index.html'));
     renderPainel();
     carregarLivros();
+    carregarAcessos();
+  }
+
+  async function carregarAcessos(){
+    const caixa = document.getElementById('acessos');
+    const { data, error } = await sb.rpc('resumo_acessos');
+    if(error || !data){ caixa.innerHTML = '<div class="msg">Não foi possível carregar os acessos.</div>'; return; }
+    const num = (rotulo, v) => `<div><b>${Number(v) || 0}</b>${rotulo}</div>`;
+    const limpa = t => String(t).replace(/[^a-z0-9-]/gi, '');
+    const linhas = (lista, nome) => lista.length
+      ? '<table>' + lista.map(x => `<tr><td>${nome(x)}</td><td>${Number(x.pessoas)}</td></tr>`).join('') + '</table>'
+      : '<p class="sub">Ainda sem registros.</p>';
+    caixa.innerHTML = `
+      <h2>Pessoas que acessaram</h2>
+      <div class="numeros">${num('hoje', data.hoje)}${num('7 dias', data.semana)}${num('30 dias', data.mes)}${num('total', data.total)}</div>
+      <h3>Por dia (últimos 14)</h3>${linhas(data.por_dia, x => limpa(x.dia).split('-').reverse().join('/'))}
+      <h3>Por livro</h3>${linhas(data.por_livro, x => limpa(x.livro))}`;
   }
 
   function renderPainel(){
     conteudo.innerHTML = `
+      <div class="acessos" id="acessos"><div class="msg">Carregando acessos…</div></div>
       <div class="toolbar"><button class="btn btn-primary" id="btn-novo-livro">+ Novo livro</button></div>
       <div id="lista-livros"><div class="msg">Carregando livros…</div></div>
     `;
