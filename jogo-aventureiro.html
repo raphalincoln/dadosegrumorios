@@ -1801,6 +1801,10 @@
 
   function getSpriteInimigo(nome){
     const n = nome.toLowerCase();
+    // o Sósia é a cópia do jogador: usa o herói escolhido, espelhado
+    if((n.includes('sósia') || n.includes('sosia')) && HERO_SPRITES[heroSpriteIdx]){
+      return HERO_SPRITES[heroSpriteIdx].replace('<svg ', '<svg style="transform:scaleX(-1)" ');
+    }
     for(const [chave, categoria] of Object.entries(SPRITES_MAPEAMENTO)){
       if(n.includes(chave)){
         return SPRITES_MONSTROS[categoria] || SPRITES_MONSTROS['generico'] || '';
